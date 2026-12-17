@@ -605,13 +605,17 @@ button:active{transform:scale(.97)}
 <script>
 const SUPABASE_URL="https://zdkfzmuuqvypyijjixyv.supabase.co";
 const SUPABASE_KEY="sb_publishable_tbBM84YIpM6p5o0ZiO6QhA_JJhlBBVc";
-const D1_URL="";
-const D1_KEY="";
-const R2_URL="";
+const D1_URL="https://jsmart.jsmart567890.workers.dev";
+const R2_URL="https://pub-c787b92ea8db4e3d83c7bc0ffa50e3d3.r2.dev";
+const R2_UPLOAD_URL="https://jsmart.jsmart567890.workers.dev";
+
 async function uploadToR2(file,path){
-let fd=new FormData();fd.append('file',file);
-let r=await fetch(R2_URL+'/upload?path='+path,{method:'POST',body:fd});
-let j=await r.json();return j.url;
+  let fd=new FormData();
+  fd.append('file',file);
+  fd.append('path',path);
+  let r=await fetch(R2_UPLOAD_URL+'/upload',{method:'POST',body:fd});
+  let j=await r.json();
+  return j.url;
 }
 async function deleteFromR2(url){
 if(!url||!R2_URL)return;
