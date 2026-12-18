@@ -739,7 +739,7 @@ let vouchers=[];
 let appliedVoucher=null;let voucherDiscount=0;
 let cartSel=[];let cartQty={};
 let chats={};let sellerChats={};let chatMode='user';let unread={};
-let myUID=localStorage.getItem('js_uid')||('JS-'+Math.floor(1000+Math.random()*9000));localStorage.setItem('js_uid',myUID);
+let myUID=localStorage.getItem('js_uid')||('JS-'+Date.now().toString().slice(-6)+Math.floor(100+Math.random()*900));localStorage.setItem('js_uid',myUID);
 let PROC_LOCK=false;
 function lockOn(){if(PROC_LOCK)return false;PROC_LOCK=true;return true;}
 function lockOff(){PROC_LOCK=false;}
@@ -964,7 +964,7 @@ U.logged=true;
 localStorage.setItem('JS_UID',myUID);
 saveU();save();
 setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);
-fillSettings();render();showPage('home');
+fillSettings();render();if(!finishAuth())showPage('home');
 }catch(err){m.innerText='Internet masla, Log In nahi hua';}
 }
 function loginWithEmail(){loginByID();}
@@ -983,12 +983,14 @@ if(GOOGLE_CLIENT_ID=="PASTE_YOUR_GOOGLE_CLIENT_ID_HERE"){
 alert('Pehle Google Cloud se Client ID yahan paste karo');
 return;
 }
-if(!_googleInit){
-_googleInit=true;
-google.accounts.id.initialize({
+let tc=google.accounts.oauth2.initTokenClient({
 client_id:GOOGLE_CLIENT_ID,
-callback:async(res)=>{
-let payload=JSON.parse(atob(res.credential.split('.')[1]));
+scope:'openid email profile',
+error_callback:function(e){alert('Google window band ho gayi, dobara dabao');},
+callback:async(tr)=>{
+if(!tr||!tr.access_token){alert('Google login cancel ho gaya');return;}
+let ur=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tr.access_token}});
+let payload=await ur.json();
 let gid=payload.sub||'';
 if(!gid){alert('Google ID nahi mili');return;}
 let name=payload.name||payload.given_name||'Guest';
@@ -1035,15 +1037,10 @@ U.googleId=gid;U.loginFrom='google';
 U.logged=true;
 localStorage.setItem('JS_UID',myUID);
 saveU();save();
-setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render();showPage('home');
+setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render();if(!finishAuth())showPage('home');
 }
 });
-}
-google.accounts.id.prompt(function(n){
-if(n.isNotDisplayed()||n.isSkippedMoment()){
-alert('Google window nahi khuli. Wajah: '+n.getNotDisplayedReason()+' / '+n.getSkippedReason());
-}
-});
+tc.requestAccessToken();
 }
 const FACEBOOK_APP_ID="PASTE_YOUR_FACEBOOK_APP_ID_HERE";
 let _fbMode='signup';
@@ -1117,7 +1114,7 @@ U.phone='';U.payPhone='';U.pin='';U.payPin='';U.payActive=false;
 U.fbId=_fbUser.fid;U.loginFrom='facebook';U.logged=true;
 localStorage.setItem('JS_UID',myUID);
 saveU();save();
-setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render();showPage('home');
+setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render();if(!finishAuth())showPage('home');
 }
 function confirmFbGmail(){
 let email=document.getElementById('fbGmailInput').value.trim();
@@ -1919,7 +1916,7 @@ saveU();location.reload();
 }catch(e){}
 })();
 (async function(){
-if(U.logged && U.email){
+if(U.logged && (U.email||U.googleId||U.fbId)){
 try{
 let q='';
 if(U.googleId)q='google_id=eq.'+U.googleId;
