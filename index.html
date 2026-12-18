@@ -360,9 +360,7 @@ button:active{transform:scale(.97)}
 <div class="pay-opt" id="pay-binance" onclick="selectDep('binance')"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Binance_logo.png/320px-Binance_logo.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><b style="display:none;color:#f0b90b;font-size:18px">BINANCE</b><b>Binance USDT</b></div>
 <div class="pay-opt" id="pay-bank" onclick="selectDep('bank')"><div style="font-size:24px;font-weight:900;color:#0a7a3d;line-height:48px">Raast</div><b>Bank / Raast</b></div>
 </div>
-<input type="number" id="depAmount" placeholder="Amount - e.g. 1000" oninput="updateDepInfo()">
-<p id="depInfo" style="font-size:12px;color:#666"></p>
-<input type="text" id="depTrx" placeholder="Trx ID">
+<input type="number" id="depAmount" placeholder="Amount - e.g. 1000">
 <button onclick="submitDeposit()">Submit</button>
 <div class="success" id="depMsg">Request Sent! Balance will come after admin approval.</div>
 </div>
@@ -1357,15 +1355,17 @@ setTimeout(()=>{let s=document.getElementById('sellerID');if(s)s.innerText='ID: 
 
 function daysSince(key){let t=0;if(key=='js_name_changed')t=U.nameChangedAt;if(key=='js_shop_changed')t=U.shopChangedAt;if(key=='js_shop_loc_changed')t=U.shopLocChangedAt;if(!t)return 999;return (Date.now()-parseInt(t))/(1000*60*60*24);}
 let curChange='';
+let _fillAt=0;
 async function fillSettings(){
-if(U.googleId){
+if(U.googleId&&Date.now()-_fillAt>60000){
+_fillAt=Date.now();
 try{
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?google_id=eq.'+U.googleId+'&select=*',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
 let rows=await r.json();
 if(rows&&rows[0]){
 let d=rows[0];
 myUID=d.uid||myUID;
-U.name=d.name||U.name;U.email=d.email||U.email;U.dp=d.dp||U.dp;
+U.name=d.name||U.name;U.email=d.email||U.email;U.dp=(U.dp&&U.dp.includes('r2.dev'))?U.dp:(d.dp||U.dp);
 U.phone=d.phone||U.phone||'';U.addr=d.address||U.addr||'';
 U.shopName=d.shop_name||U.shopName||'';U.shopCity=d.shop_city||U.shopCity||'';
 localStorage.setItem('JS_UID',myUID);
@@ -1452,24 +1452,19 @@ renderCart();updateDots();
 async function changeDP(input){
 let f=input.files[0];
 if(!f)return;
-let oldDP=U.dp||'';
-let reader=new FileReader();
-reader.onload=function(e){
-U.dp=e.target.result;
-saveU();updateUI();fillSettings();renderQR();
-};
-reader.readAsDataURL(f);
+input.value='';
 try{
 let small=await compressPhoto(f);
 let url=await uploadToR2(small,'dp/'+myUID+'_'+Date.now()+'.jpg');
-if(url){
+if(!url){alert('Photo upload nahi hui, dobara try karo');return;}
+let r=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({dp:url})});
+if(!r.ok){alert('DP database me save nahi hui');return;}
+let oldDP=U.dp||'';
 U.dp=url;
 saveU();updateUI();fillSettings();renderQR();
-await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({dp:url})});
-if(oldDP&&oldDP.includes('http')&&oldDP!=url){await deleteFromR2(oldDP);}
-}
-}catch(e){}
-input.value='';
+alert('DP lag gayi');
+if(oldDP&&oldDP.includes('r2.dev')&&oldDP!=url){await deleteFromR2(oldDP);}
+}catch(e){alert('DP nahi lagi: '+e.message);}
 }
 function updateSeller(){
 document.getElementById('statProd').innerText=myProds.length;
@@ -1600,8 +1595,9 @@ async function loadJSOrders(){
   let j=await r.json(); 
   try{JS_ORDERS=j.results[0].response.result.rows.map(x=>JSON.parse(x[0].value));}catch(e){JS_ORDERS=JSON.parse(localStorage.getItem('JS_ORDERS')||'[]');}
 }
-loadJSOrders();
+let _ordersLoaded=false;
 function renderJSOrders(){
+if(!_ordersLoaded){_ordersLoaded=true;loadJSOrders().then(()=>{renderJSOrders();renderToPayShip();});}
 let el=document.getElementById('myOrders');if(!el)return;
 let mine=JS_ORDERS.filter(o=>o.seller_uid==myUID||o.seller==(U.name||'Seller'));
 el.innerHTML=mine.length?mine.map(o=>`<div class="hist-item" style="display:block"><b>${o.orderNo}</b> - ${o.product.name} x ${o.product.qty} - Rs ${o.product.price}<br><span style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Location: ${o.buyer.location}<br>Courier: ${o.courier.name} - Rs ${o.courier.price} - Payment: ${o.payMethod} - ${o.payStatus}<br>Status: ${o.status}</span><br>${o.status=='to_pay'?`<span style="font-size:12px;color:#e60016">Waiting for Payment</span>`:''}${o.status=='to_ship'?`<button onclick="sellerPickupOrder('${o.id}')" style="background:#e60016;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:bold">Pickup</button>`:''}</div>`).join(''):'No order yet.';
@@ -1947,7 +1943,7 @@ if(!finishAuth())showPage('home');
 showPage('signup');
 }
 })();
-setInterval(()=>{render();},60000);
+setInterval(()=>{renderFlash();},1000);
 // TO PAY - Pay Karne Ke Baad To Ship Me Jayega
 async function deleteOrderFromDB(id){
   try{
