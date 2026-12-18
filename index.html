@@ -699,26 +699,50 @@ button:active{transform:scale(.97)}
 <script>
 const SUPABASE_URL="https://zdkfzmuuqvypyijjixyv.supabase.co";
 const SUPABASE_KEY="sb_publishable_tbBM84YIpM6p5o0ZiO6QhA_JJhlBBVc";
-const D1_URL="https://jsmart.jsmart567890.workers.dev";
+const D1_URL="https://jsmart-upload.vercel.app/api/d1";
 const R2_URL="https://pub-c787b92ea8db4e3d83c7bc0ffa50e3d3.r2.dev";
-const R2_UPLOAD_URL="https://jsmart.jsmart567890.workers.dev";
+const R2_UPLOAD_URL="https://jsmart-upload.vercel.app";
 
+const CLIENT_KEY="JSmart-8f4K2mQ9x7Lp3Vn6Rt5Yz1";
 async function uploadToR2(file,path){
-  let fd=new FormData();
-  fd.append('file',file);
-  fd.append('path',path);
-  let r=await fetch(R2_UPLOAD_URL+'/upload',{method:'POST',body:fd});
+  let r=await fetch(R2_UPLOAD_URL+'/api/upload?path='+encodeURIComponent(path),{method:'POST',headers:{'Content-Type':file.type||'image/jpeg'},body:file});
   let j=await r.json();
+  if(!r.ok||!j.url)throw new Error(j.error||'upload fail');
   return j.url;
 }
 async function deleteFromR2(url){
-if(!url||!url.includes('http'))return;
-try{await fetch(R2_UPLOAD_URL+'/delete?url='+encodeURIComponent(url),{method:'DELETE'});}catch(e){}
+if(!url||!url.includes('r2.dev'))return;
+try{await fetch(R2_UPLOAD_URL+'/api/delete?url='+encodeURIComponent(url),{method:'DELETE',headers:{'x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY}});}catch(e){}
 }
 async function d1Save(table,data){
-if(!D1_URL)return;
 try{
-await fetch(D1_URL+'/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({table:table,data:data})});
+let payload={};
+payload.table=table;
+payload.data=data;
+let r=await fetch(D1_URL+'/save',{method:'POST',headers:{'Content-Type':'application/json','x-client-key':CLIENT_KEY},body:JSON.stringify(payload)});
+if(!r.ok)alert('Product D1 me save nahi hua: '+r.status);
+}catch(e){alert('Product D1 me save nahi hua: '+e.message);}
+}
+async function d1Delete(table,id){
+try{
+let payload={};
+payload.table=table;
+payload.id=id;
+await fetch(D1_URL+'/delete',{method:'POST',headers:{'Content-Type':'application/json','x-client-key':CLIENT_KEY},body:JSON.stringify(payload)});
+}catch(e){}
+}
+async function d1LoadProducts(){
+try{
+let r=await fetch(D1_URL+'/list?table=products',{headers:{'x-client-key':CLIENT_KEY}});
+if(!r.ok)return;
+let j=await r.json();
+let rows=Array.isArray(j)?j:(j.data||j.rows||j.products||[]);
+if(!rows.length)return;
+products=rows.map(function(x){
+try{return x.data?JSON.parse(x.data):x;}catch(e){return x;}
+}).filter(function(p){return p&&p.id;});
+myProds=products.filter(function(p){return p.seller_uid==myUID;});
+render();
 }catch(e){}
 }
 async function updateSupabaseMoney(newBalance,newEarning){
@@ -823,8 +847,10 @@ function renderPage(p){
   document.querySelectorAll('.bottom div').forEach(e=>e.classList.remove('active'));
   let nav=document.getElementById('nav-'+p);
   if(nav)nav.classList.add('active');
-  let bot=document.querySelector('.bottom');
-  if(bot)bot.style.display=(p=='signup'||p=='login')?'none':'flex';
+  let hideBot=(p=='signup'||p=='login'||p=='fb-gmail');
+  document.querySelectorAll('.bottom,.bottom-nav,#bottomNav').forEach(function(bot){
+    bot.style.setProperty('display',hideBot?'none':'flex','important');
+  });
   try{
     if(p=='qr'){renderQR();openCamera();}
     else stopCamera();
@@ -1576,7 +1602,7 @@ if(p)p.stock=newStock;
 if(p&&newStock<=0){
 if(p.imgs)for(let u of p.imgs){await deleteFromR2(u);}
 if(p.videoUrl){await deleteFromR2(p.videoUrl);}
-if(D1_URL){try{await fetch(D1_URL+'/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({table:'products',id:p.id})});}catch(e){}}
+await d1Delete('products',p.id);
 products=products.filter(x=>String(x.id)!==String(p.id));
 myProds=myProds.filter(x=>String(x.id)!==String(p.id));
 }else{if(p)await d1Save('products',p);}
@@ -1588,10 +1614,15 @@ let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);
 const TURSO_URL="https://jsmart-jsmart.aws-ap-south-1.turso.io";
 const TURSO_TOKEN="eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTc1MDkwMDEsImlkIjoiMDFhMjgzZTEtNWYwMS03NmRlLWI4MzAtYTE4ZGMxZjBkZTQ0Iiwia2lkIjoiX0Rsb0JTT1hqQU90Wk50NEpPenNsREJqZ1BaYmVrZkRucUNZYU8tUzktQSIsInJpZCI6IjE4NTdmN2NjLWM0ZTEtNGYwZC1hNTViLTdjMDE3MzY1ODI5MiJ9.ql17THdn96XHWjMRd9zQ30pCfyE4e3pqxHhjuCWvt8QmQYO-7e0ZN_3kk_f8rBbkPXpXV9GI03kpJ-s38oJHCA";
 let JS_ORDERS=[];
-async function saveJSOrders(){ 
-  // Turso me Save
-  await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"INSERT OR REPLACE INTO orders (id,data) VALUES (?,?)",args:[{type:"text",value:String(JS_ORDERS[JS_ORDERS.length-1]?.id||"")},{type:"text",value:JSON.stringify(JS_ORDERS[JS_ORDERS.length-1]||{})}]}}]})});
+async function saveJSOrders(){
   localStorage.setItem('JS_ORDERS',JSON.stringify(JS_ORDERS));
+  if(!JS_ORDERS.length)return;
+  let reqs=JS_ORDERS.map(function(o){
+    return {type:"execute",stmt:{sql:"INSERT OR REPLACE INTO orders (id,data) VALUES (?,?)",args:[{type:"text",value:String(o.id)},{type:"text",value:JSON.stringify(o)}]}};
+  });
+  try{
+    await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:reqs})});
+  }catch(e){}
 }
 async function loadJSOrders(){
   let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT data FROM orders"}}]})});
@@ -1857,7 +1888,7 @@ async function sellerAddProduct(){
 if(!lockOn())return;let n=document.getElementById('sName').value;let pr=parseInt(document.getElementById('sPrice').value);if(!n||!pr){alert('Enter name and price');lockOff();return;}let comm=Math.floor(pr*0.10);let finalPrice=pr+comm+50;let flashFinal=0;if(document.getElementById('isFlash').checked){let fp=parseInt(document.getElementById('flashPrice').value||0);flashFinal=fp+Math.floor(fp*0.10)+50;}let nid=Date.now().toString()+Math.floor(Math.random()*1000);
 let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(document.getElementById('sStock').value||0),cat:document.getElementById('sCat').value,brand:document.getElementById('sBrand').value,img:compressedImgs[0]||"",imgs:compressedImgs,flashPrice:flashFinal||0,flashEnd:document.getElementById('isFlash').checked?document.getElementById('flashEnd').value:'',seller:U.name||'Seller',
 seller_uid:myUID,
-sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false};if(editIdx>=0){let oldId=myProds[editIdx].id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
+sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false};if(editIdx>=0){let oldP=myProds[editIdx];for(let u of (oldP.imgs||[])){if(!compressedImgs.includes(u))await deleteFromR2(u);}if(oldP.videoUrl&&oldP.videoUrl!=selVideoUrl)await deleteFromR2(oldP.videoUrl);let oldId=oldP.id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
 await d1Save('products',p);
 save();render();document.getElementById('sellerMsg').style.display='block';document.getElementById('sName').value='';document.getElementById('sPrice').value='';document.getElementById('sBrand').value='';document.getElementById('sStock').value='';document.getElementById('sCat').value='Mobile';document.getElementById('isFlash').checked=false;document.getElementById('flashFields').style.display='none';document.getElementById('flashPrice').value='';document.getElementById('flashEnd').value='';compressedImgs=[];document.getElementById('picPreview').innerHTML='';document.getElementById('picCount').innerText='0 / 4 Photos';selVideoUrl='';document.getElementById('sVideo').value='';document.getElementById('videoInfo').innerHTML='';lockOff();}
 function editProduct(idx){let p=myProds[idx];editIdx=idx;document.getElementById('sName').value=p.name;document.getElementById('sPrice').value=p.origPrice||p.price;document.getElementById('sBrand').value=p.brand||'';document.getElementById('sCat').value=p.cat;document.getElementById('sStock').value='';compressedImgs=(p.imgs||[]).slice();document.getElementById('picPreview').innerHTML=compressedImgs.map(u=>`<img src="${u}">`).join('');document.getElementById('picCount').innerText=compressedImgs.length+' / 4 Photos';selVideoUrl=p.videoUrl||'';document.getElementById('videoInfo').innerHTML=selVideoUrl?'Video Selected':'';openSellerPage('seller-add');window.scrollTo(0,0);}
@@ -1892,6 +1923,7 @@ function sendAIMsg(){let inp=document.getElementById('aiInput');let t=inp.value.
 function askAIChip(t){document.getElementById('aiInput').value=t;sendAIMsg();}
 updateCSGreet();
 render();
+d1LoadProducts();
 (async function(){
 let au=localStorage.getItem('js_auth_uid');
 if(!au||U.logged)return;
