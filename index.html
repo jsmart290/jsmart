@@ -338,7 +338,27 @@ button:active{transform:scale(.97)}
 <div class="head2"><button onclick="goBack()">←</button><b>PIN</b></div>
 <div class="box">
 <h3>Enter PIN</h3>
-<input type="password" id="trPin" placeholder="4 Digit PIN" maxlength="4">
+<div style="display:flex;gap:10px;justify-content:center;margin:20px 0">
+<div id="pin0" style="width:50px;height:50px;border:2px solid #ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold"></div>
+<div id="pin1" style="width:50px;height:50px;border:2px solid #ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold"></div>
+<div id="pin2" style="width:50px;height:50px;border:2px solid #ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold"></div>
+<div id="pin3" style="width:50px;height:50px;border:2px solid #ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold"></div>
+</div>
+<input type="hidden" id="trPin">
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:0 auto">
+<button onclick="pinPress('1')" style="padding:16px;font-size:20px;border-radius:12px">1</button>
+<button onclick="pinPress('2')" style="padding:16px;font-size:20px;border-radius:12px">2</button>
+<button onclick="pinPress('3')" style="padding:16px;font-size:20px;border-radius:12px">3</button>
+<button onclick="pinPress('4')" style="padding:16px;font-size:20px;border-radius:12px">4</button>
+<button onclick="pinPress('5')" style="padding:16px;font-size:20px;border-radius:12px">5</button>
+<button onclick="pinPress('6')" style="padding:16px;font-size:20px;border-radius:12px">6</button>
+<button onclick="pinPress('7')" style="padding:16px;font-size:20px;border-radius:12px">7</button>
+<button onclick="pinPress('8')" style="padding:16px;font-size:20px;border-radius:12px">8</button>
+<button onclick="pinPress('9')" style="padding:16px;font-size:20px;border-radius:12px">9</button>
+<button onclick="pinClear()" style="padding:16px;font-size:16px;border-radius:12px">C</button>
+<button onclick="pinPress('0')" style="padding:16px;font-size:20px;border-radius:12px">0</button>
+<button onclick="pinBack()" style="padding:16px;font-size:16px;border-radius:12px">⌫</button>
+</div>
 <button onclick="confirmTrPin()">Confirm</button>
 </div>
 </div>
@@ -1596,7 +1616,7 @@ else{box=document.getElementById('qrRealBox');if(box)box.innerHTML='';}
 if(!phone){box.innerHTML='<b style="color:#e60016;font-size:13px">Pehle JS Pay Activate karo</b>';return;}
 new QRCode(box,{text:'JSPAY:'+phone+':'+myUID,width:194,height:194,correctLevel:QRCode.CorrectLevel.M});
 }
-function saveQR(){let c=document.getElementById('qrCanvas');let a=document.createElement('a');a.download=myUID+'-QR.png';a.href=c.toDataURL();a.click();}
+function saveQR(){let box=document.getElementById('qrRealBox');if(!box){alert('Pehle QR kholo');return;}let img=box.querySelector('img');if(!img){alert('QR abhi bana nahi');return;}let a=document.createElement('a');a.download=myUID+'-QR.png';a.href=img.src;a.click();}
 async function openCamera(){
 document.getElementById('scanBtn').style.background='#1a8cff';
 document.getElementById('qrPayBtn').style.background='transparent';
@@ -1776,7 +1796,7 @@ document.getElementById('depFrame').src='about:blank';
 }
 const DEPOSIT_LINK='https://jsmart290.github.io/Payment/';
 function selectDep(m){depMethod=m;document.querySelectorAll('.pay-opt').forEach(e=>e.classList.remove('sel'));document.getElementById('pay-'+(m=='jazzcash'?'jazz':m=='easypaisa'?'easy':m)).classList.add('sel');updateDepInfo();}
-function updateDepInfo(){let amt=document.getElementById('depAmount').value||0;document.getElementById('depInfo').innerHTML=depMethod?('Selected: '+depMethod+' | Rs '+amt):'';}
+function updateDepInfo(){let el=document.getElementById('depInfo');if(!el)return;let amt=document.getElementById('depAmount').value||0;el.innerHTML=depMethod?('Selected: '+depMethod+' | Rs '+amt):'';}
 async function submitDeposit(){
 if(!lockOn())return;
 let amt=parseInt(document.getElementById('depAmount').value);
@@ -1856,6 +1876,10 @@ if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Submit';}
 alert(e.message||'Data nahi gaya');
 }
 }
+let _pinVal='';
+function pinPress(d){ if(_pinVal.length>=4) return; _pinVal+=d; document.getElementById('trPin').value=_pinVal; for(let i=0;i<4;i++){ let e=document.getElementById('pin'+i); if(e) e.innerText = i<_pinVal.length ? '•' : ''; } if(_pinVal.length==4){ setTimeout(()=>confirmTrPin(),300); } }
+function pinBack(){ _pinVal=_pinVal.slice(0,-1); document.getElementById('trPin').value=_pinVal; for(let i=0;i<4;i++){ let e=document.getElementById('pin'+i); if(e) e.innerText = i<_pinVal.length ? '•' : ''; } }
+function pinClear(){ _pinVal=''; document.getElementById('trPin').value=''; for(let i=0;i<4;i++){ let e=document.getElementById('pin'+i); if(e) e.innerText=''; } }
 async function confirmTrPin(){
 if(!lockOn())return;
 let pin=document.getElementById('trPin').value;
@@ -1926,6 +1950,7 @@ function showTransferReceipt(){
   document.getElementById('rcMethod').innerText=trMethod;
   showPage('receipt');
 }
+_pinVal=''; for(let i=0;i<4;i++){ let e=document.getElementById('pin'+i); if(e) e.innerText=''; }
 async function receiptImage(){
   let el=document.getElementById('receiptShot');
   let canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true});
@@ -1934,30 +1959,21 @@ async function receiptImage(){
 async function saveReceiptGallery(){
   try{
     let canvas=await receiptImage();
-    let a=document.createElement('a');
-    a.download='JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png';
-    a.href=canvas.toDataURL('image/png');
-    a.click();
-    alert('Receipt Saved to Gallery / Download');
+    let dataUrl=canvas.toDataURL('image/png');
+    if(window.JSApp && JSApp.saveImage){ JSApp.saveImage(dataUrl,'JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png'); alert('Receipt Gallery me Save ho gayi'); return; }
+    let a=document.createElement('a'); a.download='JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png'; a.href=dataUrl; a.click();
+    alert('Receipt Download');
   }catch(e){ alert('Save Failed'); }
 }
 async function shareReceipt(){
   try{
     let canvas=await receiptImage();
+    let dataUrl=canvas.toDataURL('image/png');
+    if(window.JSApp && JSApp.shareImage){ JSApp.shareImage(dataUrl,'JS-Mart-Receipt.png'); return; }
     let blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
     let file=new File([blob],'JS-Mart-Receipt.png',{type:'image/png'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:'JS Mart Receipt',text:'JS Mart Transfer Receipt'});
-      return;
-    }
-    if(navigator.share){
-      await navigator.share({title:'JS Mart Receipt',text:'JS Mart Transfer - Rs '+_lastReceipt.amt+' | Trx: '+_lastReceipt.trx});
-      return;
-    }
-    let a=document.createElement('a');
-    a.download='JS-Mart-Receipt.png';
-    a.href=canvas.toDataURL('image/png');
-    a.click();
+    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'JS Mart Receipt',text:'JS Mart Transfer Receipt'}); return; }
+    alert('Is phone me Share nahi hai, Save dabao');
   }catch(e){}
 }
 function showTrTab(n){[1,2].forEach(i=>{document.getElementById('tr-tab'+i).style.display=i==n?'block':'none';document.getElementById('trtab'+i).classList.toggle('active',i==n);});}
@@ -2067,8 +2083,6 @@ function getAIReply(q){let o=q.toLowerCase();if(csMode=='cs'){if(o.includes('ord
 function sendAIMsg(){let inp=document.getElementById('aiInput');let t=inp.value.trim();if(!t)return;let box=document.getElementById('aiChatBox');box.innerHTML+='<div class="ai-msg ai-user">'+t+'</div>';inp.value='';let r=getAIReply(t);setTimeout(()=>{box.innerHTML+='<div class="ai-msg ai-bot"><b>'+(csMode=='cs'?csName+' (CS)':'JS Mart AI')+':</b> '+r+'</div>';if(r.includes('Timer')){box.innerHTML+='<div class="ai-msg ai-bot" id="csWait">CS dosre user ke sath hai, Wait: 3:00</div>';}box.scrollTop=box.scrollHeight;},400);}
 function askAIChip(t){document.getElementById('aiInput').value=t;sendAIMsg();}
 updateCSGreet();
-render();
-d1LoadProducts();
 (async function(){
 let au=localStorage.getItem('js_auth_uid');
 if(!au||U.logged)return;
@@ -2138,9 +2152,12 @@ async function deleteOrderFromDB(id){
     await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"DELETE FROM orders WHERE id=?",args:[{type:"text",value:String(id)}]}}]})});
   }catch(e){}
 }
-function payNowOrder(id){
+async function payNowOrder(id){
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
 if(o.status!=='to_pay'){alert('Ye Order To Pay me nahi hai');return;}
+if(balance < o.total){alert('Low balance, pehle Deposit karo');showPage('jspay');return;}
+balance -= o.total; await updateSupabaseMoney(balance, U.earning||0);
+hist.unshift({text:'Order Pay - '+o.orderNo,amt:'- Rs '+o.total});
 o.payStatus='Paid';o.status='to_ship';o.payExpireAt=0;
 saveJSOrders();renderJSOrders();renderToPayShip();
 alert('Pay Ho Gaya - Ab To Ship me chala gaya');
@@ -2160,13 +2177,14 @@ if(changed){JS_ORDERS=JS_ORDERS.filter(o=>o.status!=='expired_clean');saveJSOrde
 },60000);
 function renderToPayShip(){
 let el=document.getElementById('myOrders');if(el)renderJSOrders();
-// To Pay / To Ship / To Receive List Bharo
+// Buyer ka order HO ya Seller ka order HO - dono ko dikhega
+let myOrders = JS_ORDERS.filter(o=> (o.buyer && o.buyer.uid==myUID) || o.seller_uid==myUID || o.seller==(U.name||'Seller'));
 let payEl=document.getElementById('toPayList');
 let shipEl=document.getElementById('toShipList');
 let recEl=document.getElementById('toReceiveList');
-if(payEl) payEl.innerHTML=JS_ORDERS.filter(o=>o.status=='to_pay').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+'</span><b>Rs '+o.total+'</b></div><button onclick="payNowOrder(\''+o.id+'\')">Pay Now</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Pay';
-if(shipEl) shipEl.innerHTML=JS_ORDERS.filter(o=>o.status=='to_ship'||o.status=='accepted'||o.status=='pickup').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+'</span><b>'+o.status+'</b></div><button onclick="openTrackMap(\''+o.id+'\')">Track Map</button>').join('')||'No order in To Ship';
-if(recEl) recEl.innerHTML=JS_ORDERS.filter(o=>o.status=='to_receive').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+'</span><b>To Receive</b></div><button onclick="buyerToReceive(\''+o.id+'\')">Received</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Receive';
+if(payEl) payEl.innerHTML=myOrders.filter(o=>o.status=='to_pay').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(o.seller_uid==myUID?'(SELLER)':'(BUYER)')+'</span><b>Rs '+o.total+'</b></div><button onclick="payNowOrder(\''+o.id+'\')">Pay Now</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Pay';
+if(shipEl) shipEl.innerHTML=myOrders.filter(o=>o.status=='to_ship'||o.status=='accepted'||o.status=='pickup').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(o.seller_uid==myUID?'(SELLER)':'(BUYER)')+'<br>Buyer: '+(o.buyer?o.buyer.name:'')+'</span><b>'+o.status+'</b></div>'+(o.seller_uid==myUID?'<button onclick="sellerPickupOrder(\''+o.id+'\')">Pickup</button>':'')+'<button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Ship';
+if(recEl) recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(o.seller_uid==myUID?'(SELLER)':'(BUYER)')+'</span><b>To Receive</b></div><button onclick="buyerToReceive(\''+o.id+'\')">Received</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Receive';
 }
 function buyerRefundOrder(id){
   let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
@@ -2317,6 +2335,8 @@ async function openTrackMap(id){
     window._mapTimer=setInterval(()=>{ openTrackMap(id); }, 15000);
   },300);
 }
+render();
+d1LoadProducts();
 </script>
 <div id="page-topay" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Pay</b></div><div id="toPayList" class="box"></div></div>
 <div id="page-toship" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Ship</b></div><div id="toShipList" class="box"></div></div>
