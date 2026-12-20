@@ -997,7 +997,7 @@ fillSettings();render();if(!finishAuth())showPage('home');
 }
 function loginWithEmail(){loginByID();}
 
-const GOOGLE_CLIENT_ID = '3058207379-fsc8r02de43dv40p8fu9oggc499c538s.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '3058207379-vft9ngrpsm2lmeanap6dvie98kbbdn5c.apps.googleusercontent.com';
 // APK se Native Login ka jawab yahan aayega - Chrome nahi khulega
 async function onNativeGoogleLogin(jsonStr){
   try{
@@ -1865,7 +1865,45 @@ lockOff();return;
 save();
 document.getElementById('trPin').value='';
 if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Confirm';}
-updateTrMsg();lockOff();showPage('trmsg');
+updateTrMsg();lockOff();
+// Receipt dikhao
+showTransferReceipt();
+}
+let _lastReceipt={};
+function showTransferReceipt(){
+  let num=document.getElementById('trNumber').value.trim();
+  let amt=parseInt(document.getElementById('trAmount').value)||0;
+  let name='-', dp='', uid='-';
+  if(trMethod=='jspay' && trReceiver){
+    name=trReceiver.name||'-'; dp=trReceiver.dp||''; uid=trReceiver.uid||'-';
+  } else {
+    name=num; uid='-';
+  }
+  _lastReceipt={name:name,dp:dp,uid:uid,phone:num,amt:amt,method:trMethod,trx:trTransferID||('TR-'+Date.now()),time:new Date().toLocaleString()};
+  document.getElementById('rcDP').innerHTML=dp?`<img src="${dp}" style="width:70px;height:70px;border-radius:50%;object-fit:cover">`:`<div style="width:70px;height:70px;border-radius:50%;background:#f00016;color:white;display:flex;align-items:center;justify-content:center;font-size:30px">${name[0].toUpperCase()}</div>`;
+  document.getElementById('rcName').innerText=name;
+  document.getElementById('rcID').innerText='ID: '+uid;
+  document.getElementById('rcPhone').innerText=num;
+  document.getElementById('rcAmt').innerText='Rs '+amt;
+  document.getElementById('rcTrx').innerText=_lastReceipt.trx;
+  document.getElementById('rcTime').innerText=_lastReceipt.time;
+  document.getElementById('rcMethod').innerText=trMethod;
+  showPage('receipt');
+}
+async function saveReceiptGallery(){
+  let box=document.getElementById('receiptBox');
+  // Screenshot ke liye canvas banao - simple tarika
+  let txt='JS Mart - Transfer Receipt\n\nTo: '+_lastReceipt.name+'\nID: '+_lastReceipt.uid+'\nPhone: '+_lastReceipt.phone+'\nAmount: Rs '+_lastReceipt.amt+'\nTrx: '+_lastReceipt.trx+'\nTime: '+_lastReceipt.time;
+  try{
+    let blob=new Blob([txt],{type:'text/plain'});
+    let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=_lastReceipt.trx+'.txt'; a.click();
+    alert('Receipt Save ho gayi - Gallery / Download me check karo');
+  }catch(e){ alert('Save fail'); }
+}
+async function shareReceipt(){
+  let txt='JS Mart Transfer ✅\nTo: '+_lastReceipt.name+' ('+_lastReceipt.phone+')\nAmount: Rs '+_lastReceipt.amt+'\nTrx ID: '+_lastReceipt.trx+'\nTime: '+_lastReceipt.time;
+  if(navigator.share){ try{ await navigator.share({title:'JS Mart Receipt', text:txt}); }catch(e){} }
+  else { try{ await navigator.clipboard.writeText(txt); alert('Receipt Copy ho gayi, ab Share kar do'); }catch(e){} }
 }
 function showTrTab(n){[1,2].forEach(i=>{document.getElementById('tr-tab'+i).style.display=i==n?'block':'none';document.getElementById('trtab'+i).classList.toggle('active',i==n);});}
 function updateTrMsg(){let p=trList.filter(x=>x.status=='Pending');let c=trList.filter(x=>x.status=='Confirmed');document.getElementById('trPending').innerHTML=p.length?p.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Pending</b></div>`).join(''):'No pending transfer';document.getElementById('trConfirmed').innerHTML=c.length?c.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Confirmed</b></div>`).join(''):'No confirmed transfer';let b=document.getElementById('msgBadge');if(b){let total=trList.length;if(total>0){b.style.display='flex';b.innerText=total;}else{b.style.display='none';}}}
@@ -2221,5 +2259,26 @@ async function openTrackMap(id){
 <div id="page-toship" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Ship</b></div><div id="toShipList" class="box"></div></div>
 <div id="page-toreceive" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Receive</b></div><div id="toReceiveList" class="box"></div></div>
 <div id="page-refundchat" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Refund Chat</b></div><div class="box"><input type="hidden" id="refundOrderId"><div id="refundChatBox"></div><input id="refundChatInput" placeholder="Shikayat likhen..."><input id="refundPhotos" type="file" accept="image/*" multiple><button onclick="submitRefundChat()">Submit Refund</button></div></div>
+<div id="page-receipt" class="page">
+  <div class="head2"><button onclick="goBack()">←</button><b>Transaction Receipt</b></div>
+  <div class="box" id="receiptBox" style="text-align:center;padding:20px">
+    <div style="font-size:40px">✅</div>
+    <b style="color:#2e7d32;font-size:18px">Transfer Ho Gaya!</b>
+    <div id="rcDP" style="margin:12px 0;display:flex;justify-content:center"></div>
+    <b id="rcName" style="font-size:18px">-</b>
+    <div id="rcID" style="font-size:12px;color:#666">ID: -</div>
+    <div id="rcPhone" style="font-size:13px;margin-top:4px">-</div>
+    <div style="margin:14px 0"><span style="font-size:13px;color:#666">Amount</span><br><b id="rcAmt" style="font-size:26px;color:#f00016">Rs 0</b></div>
+    <div style="text-align:left;font-size:13px;line-height:22px">
+      <div>Trx ID: <b id="rcTrx">-</b></div>
+      <div>Method: <b id="rcMethod">-</b></div>
+      <div>Time: <b id="rcTime">-</b></div>
+      <div>From: <b>Me (JS Pay)</b></div>
+    </div>
+    <button onclick="saveReceiptGallery()" style="background:#1a8cff;color:white;width:100%;padding:12px;border-radius:10px;margin-top:14px">⬇ Gallery me Save</button>
+    <button onclick="shareReceipt()" style="background:#25D366;color:white;width:100%;padding:12px;border-radius:10px;margin-top:8px">↗ Share Receipt</button>
+    <button onclick="showPage('home')" style="background:#333;color:white;width:100%;padding:12px;border-radius:10px;margin-top:8px">Done</button>
+  </div>
+</div>
 </body>
 </html>
