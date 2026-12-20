@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JS Mart</title>
@@ -235,7 +236,8 @@ button:active{transform:scale(.97)}
 <div style="margin:8px 12px;position:relative;background:#f0f0f0;border-radius:12px;overflow:hidden;height:520px;display:flex;align-items:center;justify-content:center">
 <video id="qrVideo" playsinline style="width:100%;height:100%;object-fit:cover;display:none;position:absolute;inset:0"></video>
 <div id="qrView" style="text-align:center;position:relative;z-index:2"><div class="dp" id="qrDP" onclick="document.getElementById('dpInput').click()" style="margin:0 auto">G</div><h3 id="qrName" style="margin-top:10px">Guest</h3><p id="qrPhone" style="font-size:12px;color:#666">0300-XXXXXXX</p><p id="qrID" style="font-size:12px;color:#e60016">ID: JS-0000</p><canvas id="qrCanvas" class="qr-canvas" width="210" height="210"></canvas><div id="qrScanResult" style="font-size:12px;color:#2e7d32;margin-top:8px"></div></div>
-<span onclick="document.getElementById('dpInput').click()" style="position:absolute;top:12px;right:12px;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3"><svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:white;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M4 8l2-2 3 3 4-4 5 6v5H4z" fill="white" stroke="none"/></svg></span>
+<input id="qrUploadInput" type="file" accept="image/*" style="display:none" onchange="uploadQRFromGallery(this)">
+<span onclick="document.getElementById('qrUploadInput').click()" style="position:absolute;top:12px;right:12px;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3"><svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:white;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M4 8l2-2 3 3 4-4 5 6v5H4z" fill="white" stroke="none"/></svg></span>
 <div id="qrGallery" style="display:none"></div>
 <div style="position:absolute;left:10px;right:10px;bottom:10px;background:rgba(0,0,0,.55);border-radius:10px;padding:6px;display:flex;gap:6px;z-index:3"><button id="scanBtn" onclick="openCamera()" style="flex:1;background:#1a8cff;color:white;border:none;padding:13px;border-radius:8px;font-weight:bold;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:white;fill:none;stroke-width:2.2;stroke-linecap:round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M9 9h.01M15 9h.01M9 15h.01M15 15h.01"/></svg> SCAN</button><button id="qrPayBtn" onclick="showMyQR()" style="flex:1;background:transparent;color:white;border:none;padding:13px;border-radius:8px;font-weight:bold;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px"><svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg> QR PAY</button></div>
 </div>
@@ -622,6 +624,7 @@ button:active{transform:scale(.97)}
 <div onclick="openChange('address')" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Address</b><br><b id="vBuyerAddr">-</b></span><span style="color:#e60016">Change ›</span></div>
 <div onclick="openChange('pin')" style="display:flex;justify-content:space-between;padding:14px"><span><b style="font-size:13px;color:#888">JS Pay Pin</b><br><b>••••</b></span><span style="color:#e60016">Change ›</span></div>
 </div>
+<button onclick="logoutUser()" style="width:100%;background:#f00016;color:white;border:none;padding:13px;border-radius:10px;font-weight:bold;font-size:15px;margin-top:14px">Log Out</button>
 </div>
 </div>
 <div id="page-seller-settings" class="page">
@@ -634,6 +637,7 @@ button:active{transform:scale(.97)}
 <div onclick="openChange('phone')" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Phone</b><br><b id="vSellerPhone">-</b></span><span style="color:#e60016">Change ›</span></div>
 <div onclick="openChange('location')" style="display:flex;justify-content:space-between;padding:14px"><span><b style="font-size:13px;color:#888">Location</b><br><b id="vShopLoc">-</b></span><span style="color:#e60016">Change ›</span></div>
 </div>
+<button onclick="logoutUser()" style="width:100%;background:#f00016;color:white;border:none;padding:13px;border-radius:10px;font-weight:bold;font-size:15px;margin-top:14px">Log Out</button>
 </div>
 </div>
 <div id="page-change" class="page">
@@ -662,7 +666,7 @@ button:active{transform:scale(.97)}
 <div id="sellerChatsList"></div>
 </div>
 <!-- SIGN UP PAGE -->
-<div id="page-signup" class="page active" style="background:white;padding-bottom:0">
+<div id="page-signup" class="page" style="background:white;padding-bottom:0">
 <div style="display:flex;align-items:center;gap:12px;padding:14px"><span style="margin-left:auto;width:28px;height:28px;border:1.5px solid #e60016;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#e60016;font-weight:bold">?</span></div>
 <div style="text-align:center;padding:20px 0 10px"><div class="brand-logo" style="margin:0 auto;width:72px;height:72px;border-radius:18px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><text x="4" y="69" font-size="65" font-weight="900" fill="white">J</text><text x="40" y="69" font-size="65" font-weight="900" fill="#ff1717">S</text></svg></div><div style="font-size:22px;font-weight:900;margin-top:8px">JS <span style="color:#f00016">Mart</span></div></div>
 <div class="box" style="box-shadow:none;margin:0 12px">
@@ -1504,6 +1508,21 @@ saveU();
 m.style.color='#2e7d32';m.innerText='Ho Gaya!';
 setTimeout(()=>{fillSettings();render();goBack();},600);
 }
+function logoutUser(){
+  if(!confirm('Are you sure you want to Log Out?')) return;
+  localStorage.removeItem('js_u');
+  localStorage.removeItem('JS_UID');
+  localStorage.removeItem('js_uid');
+  localStorage.removeItem('js_auth_uid');
+  localStorage.removeItem('js_auth_uid');
+  myUID = 'JS-' + Date.now().toString().slice(-6) + Math.floor(100 + Math.random()*900);
+  localStorage.setItem('js_uid', myUID);
+  U = {name:'Guest',email:'',dp:'',logged:false,loginFrom:'google',googleId:'',fbId:'',sellerStatus:'none',shopName:'My Shop',shopCity:'Peshawar',payActive:false,payPhone:'',payPin:'',phone:'0300-XXXXXXX',addr:'',nameChangedAt:0,shopChangedAt:0,shopLocChangedAt:0,qrScan:0,earning:0,pin:''};
+  balance = 0; cart = []; cartSel = []; cartQty = {}; hist = [];
+  saveU(); save(); fillSettings(); render();
+  historyStack = ['signup'];
+  showPage('signup');
+}
 function render(){
 let html="";products.forEach((p,i)=>{html+=`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name} ${p.brand?'- '+p.brand:''}</div><div class="p">Rs ${getDisplayPrice(p)} ${p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()?'<span style="font-size:11px;color:#888;text-decoration:line-through">Rs '+p.price+'</span>':''}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.seller||'Seller'}</div><button onclick="event.stopPropagation();addCart(${i})" style="display:flex;align-items:center;justify-content:center;gap:6px"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2.5 12h11L21 7H6"/></svg> Add to Cart</button></div>`;});
 document.getElementById('products').innerHTML=html;document.getElementById('products2').innerHTML=products.map((p,i)=>`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${i})" style="flex:1">Add to Cart</button></div></div>`).join('');
@@ -1590,7 +1609,7 @@ qrStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environme
 v.srcObject=qrStream;
 await v.play();
 let msg=document.getElementById('qrScanResult');
-if(msg)msg.innerText='Camera On - Dusre user ka QR Scan karo';
+if(msg)msg.innerText='';
 if(!window.BarcodeDetector){if(msg)msg.innerText='Is phone me Scan nahi hai, Number dal ke Transfer karo';return;}
 let det=new BarcodeDetector({formats:['qr_code']});
 let timer=setInterval(async()=>{
@@ -1599,24 +1618,41 @@ let codes=await det.detect(v);
 if(!codes.length)return;
 clearInterval(timer);
 let raw=codes[0].rawValue||'';
-stopCamera();
-if(!raw.startsWith('JSPAY:')){alert('Ye JS Pay QR nahi hai');showMyQR();return;}
-let parts=raw.split(':');
-let phone=parts[1]||'';
-let uid=parts[2]||'';
-if(uid==myUID){alert('Ye tumhara apna QR hai');showMyQR();return;}
-trMethod='jspay';
-showPage('transfer');
-selectTr('jspay');
-document.getElementById('trNumber').value=phone;
-searchTrUser();
-document.getElementById('trAmount').focus();
+handleScannedQR(raw);
 }catch(e){}
 },700);
 }catch(e){
 let msg=document.getElementById('qrScanResult');
 if(msg)msg.innerText='Camera Permission Denied';
 }
+}
+async function uploadQRFromGallery(input){
+  let f = input.files[0];
+  input.value = '';
+  if(!f) return;
+  try{
+    if(!window.BarcodeDetector){ alert('This phone does not support QR Scan'); return; }
+    let bmp = await createImageBitmap(f);
+    let det = new BarcodeDetector({formats:['qr_code']});
+    let codes = await det.detect(bmp);
+    if(!codes.length){ alert('No QR Code found in this photo'); return; }
+    let raw = codes[0].rawValue || '';
+    handleScannedQR(raw);
+  }catch(e){ alert('QR Scan Failed'); }
+}
+function handleScannedQR(raw){
+  stopCamera();
+  if(!raw.startsWith('JSPAY:')){ alert('This is not a JS Pay QR'); showMyQR(); return; }
+  let parts = raw.split(':');
+  let phone = parts[1] || '';
+  let uid = parts[2] || '';
+  if(uid == myUID){ alert('This is your own QR'); showMyQR(); return; }
+  trMethod = 'jspay';
+  showPage('transfer');
+  selectTr('jspay');
+  document.getElementById('trNumber').value = phone;
+  searchTrUser();
+  document.getElementById('trAmount').focus();
 }
 function stopCamera(){if(qrStream){qrStream.getTracks().forEach(t=>t.stop());qrStream=null;}let v=document.getElementById('qrVideo');v.style.display='none';v.srcObject=null;let qv=document.getElementById('qrView');if(qv)qv.style.display='block';}
 function showMyQR(){stopCamera();renderQR();document.getElementById('qrPayBtn').style.background='#1a8cff';document.getElementById('scanBtn').style.background='transparent';}
@@ -1890,20 +1926,39 @@ function showTransferReceipt(){
   document.getElementById('rcMethod').innerText=trMethod;
   showPage('receipt');
 }
+async function receiptImage(){
+  let el=document.getElementById('receiptShot');
+  let canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true});
+  return canvas;
+}
 async function saveReceiptGallery(){
-  let box=document.getElementById('receiptBox');
-  // Screenshot ke liye canvas banao - simple tarika
-  let txt='JS Mart - Transfer Receipt\n\nTo: '+_lastReceipt.name+'\nID: '+_lastReceipt.uid+'\nPhone: '+_lastReceipt.phone+'\nAmount: Rs '+_lastReceipt.amt+'\nTrx: '+_lastReceipt.trx+'\nTime: '+_lastReceipt.time;
   try{
-    let blob=new Blob([txt],{type:'text/plain'});
-    let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=_lastReceipt.trx+'.txt'; a.click();
-    alert('Receipt Save ho gayi - Gallery / Download me check karo');
-  }catch(e){ alert('Save fail'); }
+    let canvas=await receiptImage();
+    let a=document.createElement('a');
+    a.download='JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+    alert('Receipt Saved to Gallery / Download');
+  }catch(e){ alert('Save Failed'); }
 }
 async function shareReceipt(){
-  let txt='JS Mart Transfer ✅\nTo: '+_lastReceipt.name+' ('+_lastReceipt.phone+')\nAmount: Rs '+_lastReceipt.amt+'\nTrx ID: '+_lastReceipt.trx+'\nTime: '+_lastReceipt.time;
-  if(navigator.share){ try{ await navigator.share({title:'JS Mart Receipt', text:txt}); }catch(e){} }
-  else { try{ await navigator.clipboard.writeText(txt); alert('Receipt Copy ho gayi, ab Share kar do'); }catch(e){} }
+  try{
+    let canvas=await receiptImage();
+    let blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+    let file=new File([blob],'JS-Mart-Receipt.png',{type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'JS Mart Receipt',text:'JS Mart Transfer Receipt'});
+      return;
+    }
+    if(navigator.share){
+      await navigator.share({title:'JS Mart Receipt',text:'JS Mart Transfer - Rs '+_lastReceipt.amt+' | Trx: '+_lastReceipt.trx});
+      return;
+    }
+    let a=document.createElement('a');
+    a.download='JS-Mart-Receipt.png';
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  }catch(e){}
 }
 function showTrTab(n){[1,2].forEach(i=>{document.getElementById('tr-tab'+i).style.display=i==n?'block':'none';document.getElementById('trtab'+i).classList.toggle('active',i==n);});}
 function updateTrMsg(){let p=trList.filter(x=>x.status=='Pending');let c=trList.filter(x=>x.status=='Confirmed');document.getElementById('trPending').innerHTML=p.length?p.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Pending</b></div>`).join(''):'No pending transfer';document.getElementById('trConfirmed').innerHTML=c.length?c.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Confirmed</b></div>`).join(''):'No confirmed transfer';let b=document.getElementById('msgBadge');if(b){let total=trList.length;if(total>0){b.style.display='flex';b.innerText=total;}else{b.style.display='none';}}}
@@ -2037,36 +2092,44 @@ saveU();location.reload();
 }catch(e){}
 })();
 (async function(){
-if(U.logged && (U.email||U.googleId||U.fbId)){
-try{
-let q='';
-if(U.googleId)q='google_id=eq.'+U.googleId;
-else if(U.fbId)q='fb_id=eq.'+U.fbId;
-else q='uid=eq.'+myUID;
-let r=await fetch(SUPABASE_URL+'/rest/v1/users?'+q+'&select=*',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
-let rows=await r.json();
-if(rows&&rows[0]){
-let d=rows[0];
-myUID=d.uid||myUID;
-U.name=d.name||U.name;U.email=d.email||U.email;U.dp=d.dp||U.dp;
-U.phone=d.phone||'';U.payPhone=d.phone||'';
-U.pin=d.pin||'';U.payPin=d.pin||'';
-U.payActive=!!(d.phone&&d.pin);
-U.addr=d.address||U.addr||'';
-U.shopName=d.shop_name||U.shopName||'';
-U.shopCity=d.shop_city||U.shopCity||'';
-U.isSeller=d.is_seller||false;
-U.sellerStatus=d.seller_status||'none';
-if(d.balance!=null)balance=parseFloat(d.balance)||0;
-localStorage.setItem('JS_UID',myUID);
-saveU();save();
+let savedUID = localStorage.getItem('JS_UID') || localStorage.getItem('js_uid') || localStorage.getItem('js_auth_uid') || '';
+let savedU = null;
+try{ savedU = JSON.parse(localStorage.getItem('js_u')||'null'); }catch(e){}
+let isOldUser = !!(savedUID && savedU && savedU.logged === true && (savedU.email || savedU.googleId || savedU.fbId));
+if(isOldUser){
+  myUID = savedUID;
+  localStorage.setItem('JS_UID', myUID);
+  localStorage.setItem('js_uid', myUID);
+  U.logged = true;
+  try{
+    let q = '';
+    if(U.googleId) q = 'google_id=eq.'+U.googleId;
+    else if(U.fbId) q = 'fb_id=eq.'+U.fbId;
+    else q = 'uid=eq.'+myUID;
+    let r = await fetch(SUPABASE_URL+'/rest/v1/users?'+q+'&select=*',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
+    let rows = await r.json();
+    if(rows && rows[0]){
+      let d = rows[0];
+      myUID = d.uid || myUID;
+      U.name = d.name || U.name; U.email = d.email || U.email; U.dp = d.dp || U.dp;
+      U.phone = d.phone || ''; U.payPhone = d.phone || '';
+      U.pin = d.pin || ''; U.payPin = d.pin || '';
+      U.payActive = !!(d.phone && d.pin);
+      U.addr = d.address || U.addr || '';
+      U.shopName = d.shop_name || U.shopName || '';
+      U.shopCity = d.shop_city || U.shopCity || '';
+      U.isSeller = d.is_seller || false;
+      U.sellerStatus = d.seller_status || 'none';
+      if(d.balance != null) balance = parseFloat(d.balance) || 0;
+      localStorage.setItem('JS_UID', myUID);
+      saveU(); save();
+    }
+  }catch(e){}
+  fillSettings(); render();
+  if(!finishAuth()) showPage('home');
+  return;
 }
-}catch(e){}
-fillSettings();render();
-if(!finishAuth())showPage('home');
-}else{
 showPage('signup');
-}
 })();
 setInterval(()=>{renderFlash();},1000);
 // TO PAY - Pay Karne Ke Baad To Ship Me Jayega
@@ -2261,23 +2324,31 @@ async function openTrackMap(id){
 <div id="page-refundchat" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Refund Chat</b></div><div class="box"><input type="hidden" id="refundOrderId"><div id="refundChatBox"></div><input id="refundChatInput" placeholder="Shikayat likhen..."><input id="refundPhotos" type="file" accept="image/*" multiple><button onclick="submitRefundChat()">Submit Refund</button></div></div>
 <div id="page-receipt" class="page">
   <div class="head2"><button onclick="goBack()">←</button><b>Transaction Receipt</b></div>
-  <div class="box" id="receiptBox" style="text-align:center;padding:20px">
-    <div style="font-size:40px">✅</div>
-    <b style="color:#2e7d32;font-size:18px">Transfer Ho Gaya!</b>
-    <div id="rcDP" style="margin:12px 0;display:flex;justify-content:center"></div>
-    <b id="rcName" style="font-size:18px">-</b>
-    <div id="rcID" style="font-size:12px;color:#666">ID: -</div>
-    <div id="rcPhone" style="font-size:13px;margin-top:4px">-</div>
-    <div style="margin:14px 0"><span style="font-size:13px;color:#666">Amount</span><br><b id="rcAmt" style="font-size:26px;color:#f00016">Rs 0</b></div>
-    <div style="text-align:left;font-size:13px;line-height:22px">
-      <div>Trx ID: <b id="rcTrx">-</b></div>
-      <div>Method: <b id="rcMethod">-</b></div>
-      <div>Time: <b id="rcTime">-</b></div>
-      <div>From: <b>Me (JS Pay)</b></div>
+  <div class="box" id="receiptBox" style="text-align:center;padding:20px;background:#ffffff">
+    <div id="receiptShot" style="background:#ffffff;padding:10px">
+      <div style="width:52px;height:52px;background:#e8f8ee;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto">
+        <span style="color:#0a9d4d;font-size:28px;font-weight:900">✓</span>
+      </div>
+      <b style="color:#0a9d4d;font-size:17px;display:block;margin-top:8px">Transfer Successful</b>
+      <div id="rcDP" style="margin:14px 0 8px;display:flex;justify-content:center"></div>
+      <b id="rcName" style="font-size:18px;color:#111">-</b>
+      <div id="rcID" style="font-size:12px;color:#888;margin-top:2px">ID: -</div>
+      <div id="rcPhone" style="font-size:13px;color:#333;margin-top:3px">-</div>
+      <div style="margin:16px 0 6px"><span style="font-size:12px;color:#888">Amount</span><br><b id="rcAmt" style="font-size:28px;color:#f00016">Rs 0</b></div>
+      <div style="text-align:left;font-size:13px;line-height:24px;border-top:1px dashed #eee;margin-top:12px;padding-top:10px;color:#333">
+        <div style="display:flex;justify-content:space-between"><span>Transaction ID</span><b id="rcTrx">-</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Method</span><b id="rcMethod">-</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Date & Time</span><b id="rcTime">-</b></div>
+        <div style="display:flex;justify-content:space-between"><span>From</span><b>JS Pay</b></div>
+        <div style="display:flex;justify-content:space-between"><span>Status</span><b style="color:#0a9d4d">Completed</b></div>
+      </div>
+      <div style="font-size:11px;color:#999;margin-top:12px">JS Mart • Thank You</div>
     </div>
-    <button onclick="saveReceiptGallery()" style="background:#1a8cff;color:white;width:100%;padding:12px;border-radius:10px;margin-top:14px">⬇ Gallery me Save</button>
-    <button onclick="shareReceipt()" style="background:#25D366;color:white;width:100%;padding:12px;border-radius:10px;margin-top:8px">↗ Share Receipt</button>
-    <button onclick="showPage('home')" style="background:#333;color:white;width:100%;padding:12px;border-radius:10px;margin-top:8px">Done</button>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button onclick="saveReceiptGallery()" style="flex:1;background:#1a8cff;color:white;border:none;padding:10px;border-radius:8px;font-size:13px;font-weight:bold">Save to Gallery</button>
+      <button onclick="shareReceipt()" style="flex:1;background:#25D366;color:white;border:none;padding:10px;border-radius:8px;font-size:13px;font-weight:bold">Share Receipt</button>
+    </div>
+    <button onclick="showPage('home')" style="width:100%;background:#333;color:white;border:none;padding:10px;border-radius:8px;font-size:13px;font-weight:bold;margin-top:8px">Done</button>
   </div>
 </div>
 </body>
