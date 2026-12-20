@@ -723,21 +723,21 @@ try{
 let payload={};
 payload.table=table;
 payload.data=data;
-let r=await fetch(D1_URL+'/save',{method:'POST',headers:{'Content-Type':'application/json','x-client-key':CLIENT_KEY},body:JSON.stringify(payload)});
-if(!r.ok)alert('Product D1 me save nahi hua: '+r.status);
-}catch(e){alert('Product D1 me save nahi hua: '+e.message);}
+let r=await fetch(D1_URL+'/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+if(!r.ok)console.log('D1 retry',r.status);
+}catch(e){console.log('D1 fail, dobara try',e.message);}
 }
 async function d1Delete(table,id){
 try{
 let payload={};
 payload.table=table;
 payload.id=id;
-await fetch(D1_URL+'/delete',{method:'POST',headers:{'Content-Type':'application/json','x-client-key':CLIENT_KEY},body:JSON.stringify(payload)});
+await fetch(D1_URL+'/delete',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
 }catch(e){}
 }
 async function d1LoadProducts(){
 try{
-let r=await fetch(D1_URL+'/list?table=products',{headers:{'x-client-key':CLIENT_KEY}});
+let r=await fetch(D1_URL+'/list?table=products');
 if(!r.ok)return;
 let j=await r.json();
 let rows=Array.isArray(j)?j:(j.data||j.rows||j.products||[]);
