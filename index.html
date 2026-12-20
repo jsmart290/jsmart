@@ -781,6 +781,10 @@ function saveU(){try{localStorage.setItem('js_u',JSON.stringify(U));}catch(e){} 
 const IS_AUTH=new URLSearchParams(location.search).get('auth')=='1';
 function finishAuth(){
 if(!IS_AUTH)return false;
+if(window.JSApp && JSApp.finishAuth){
+  JSApp.finishAuth(myUID);
+  return true;
+}
 location.href='jsmart://login?uid='+encodeURIComponent(myUID);
 return true;
 }
@@ -993,11 +997,55 @@ fillSettings();render();if(!finishAuth())showPage('home');
 }
 function loginWithEmail(){loginByID();}
 
-const GOOGLE_CLIENT_ID = '3058207379-mvk5kgbnitvue0k4uagsvido8vo5de0i.apps.googleusercontent.com';
+const GOOGLE_CLIENT_ID = '3058207379-fsc8r02de43dv40p8fu9oggc499c538s.apps.googleusercontent.com';
+// APK se Native Login ka jawab yahan aayega - Chrome nahi khulega
+async function onNativeGoogleLogin(jsonStr){
+  try{
+    let payload = JSON.parse(jsonStr);
+    let gid = payload.sub || payload.id || '';
+    let name = payload.name || 'Guest';
+    let email = payload.email || '';
+    let pic = payload.picture || '';
+    if(!gid){ alert('Google ID nahi mili'); return; }
+    // Yahan se neeche wala purana Supabase wala code hi chalega
+    // Bas gid, name, email, pic upar se aa gaya hai
+    window._nativeGoogle = {gid:gid, name:name, email:email, pic:pic};
+    // Agar pehle se user hai to login, nahi to signup - yehi purani logic
+    // is ke liye signupWithGoogle ka baki hissa dobara call karo
+    handleNativeGoogleUser();
+  }catch(e){ alert('Google login fail'); }
+}
+async function handleNativeGoogleUser(){
+  let g = window._nativeGoogle; if(!g) return;
+  let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+  let r=await fetch(SUPABASE_URL+'/rest/v1/users?or=(google_id.eq.'+g.gid+',email.eq.'+encodeURIComponent(g.email)+')&select=*',{headers:head});
+  let rows=await r.json();
+  let dbUser=(rows&&rows[0])?rows[0]:null;
+  if(dbUser && _googleMode=='signup'){ alert('Ye Google pehle se hai. Log In karo'); showPage('login'); return; }
+  if(!dbUser && _googleMode=='login'){ alert('Ye Google nahi hai. Pehle Sign Up karo'); showPage('signup'); return; }
+  if(dbUser){
+    myUID=dbUser.uid; U.name=dbUser.name||g.name; U.email=dbUser.email||g.email; U.dp=dbUser.dp||g.pic||U.dp;
+    U.phone=dbUser.phone||''; U.payPhone=dbUser.phone||''; U.pin=dbUser.pin||''; U.payPin=dbUser.pin||'';
+    U.payActive=!!(dbUser.phone&&dbUser.pin); U.addr=dbUser.address||''; U.shopName=dbUser.shop_name||''; U.shopCity=dbUser.shop_city||'';
+    U.isSeller=dbUser.is_seller||false; U.sellerStatus=dbUser.seller_status||'none';
+    if(dbUser.balance!=null) balance=parseFloat(dbUser.balance)||0;
+  }else{
+    let r2=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:{...head,'Prefer':'return=representation'},body:JSON.stringify({uid:myUID,google_id:g.gid,name:g.name,email:g.email,dp:g.pic,login_from:'google'})});
+    if(!r2.ok){ alert('Database me save nahi hua'); return; }
+    U.name=g.name; U.email=g.email; if(g.pic) U.dp=g.pic; U.phone=''; U.payPhone=''; U.pin=''; U.payPin=''; U.payActive=false;
+  }
+  U.googleId=g.gid; U.loginFrom='google'; U.logged=true;
+  localStorage.setItem('JS_UID',myUID); saveU(); save();
+  setTxt('userPhone',U.name); setTxt('meUserID','ID: '+myUID); fillSettings(); render(); if(!finishAuth()) showPage('home');
+}
 let _googleInit=false;
 let _googleMode='signup';
 function signupWithGoogle(mode){
-if(window.JSApp&&!IS_AUTH){JSApp.openAuth();return;}
+if(window.JSApp && JSApp.googleLogin){
+  _googleMode=mode||'signup';
+  JSApp.googleLogin();
+  return;
+}
 _googleMode=mode||'signup';
 if(!window.google||!window.google.accounts){
 alert('Check Your Internet');
@@ -1070,7 +1118,11 @@ const FACEBOOK_APP_ID="PASTE_YOUR_FACEBOOK_APP_ID_HERE";
 let _fbMode='signup';
 let _fbUser=null;
 function signupWithFacebook(mode){
-if(window.JSApp&&!IS_AUTH){JSApp.openAuth();return;}
+if(window.JSApp && JSApp.facebookLogin){
+  _fbMode=mode||'signup';
+  JSApp.facebookLogin();
+  return;
+}
 _fbMode=mode||'signup';
 if(!window.FB){alert('Check Your Internet');return;}
 if(FACEBOOK_APP_ID=="PASTE_YOUR_FACEBOOK_APP_ID_HERE"){alert('Pehle Facebook App ID yahan paste karo');return;}
@@ -2170,4 +2222,4 @@ async function openTrackMap(id){
 <div id="page-toreceive" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Receive</b></div><div id="toReceiveList" class="box"></div></div>
 <div id="page-refundchat" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Refund Chat</b></div><div class="box"><input type="hidden" id="refundOrderId"><div id="refundChatBox"></div><input id="refundChatInput" placeholder="Shikayat likhen..."><input id="refundPhotos" type="file" accept="image/*" multiple><button onclick="submitRefundChat()">Submit Refund</button></div></div>
 </body>
-  </html>
+</html>
