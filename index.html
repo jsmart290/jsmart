@@ -1686,7 +1686,7 @@ function closeDepositInApp(){
 document.getElementById('depFrameBox').style.display='none';
 document.getElementById('depFrame').src='about:blank';
 }
-const DEPOSIT_LINK='https://jsmartstore.github.io/Payment/';
+const DEPOSIT_LINK='https://jsmart290.github.io/Payment/';
 function selectDep(m){depMethod=m;document.querySelectorAll('.pay-opt').forEach(e=>e.classList.remove('sel'));document.getElementById('pay-'+(m=='jazzcash'?'jazz':m=='easypaisa'?'easy':m)).classList.add('sel');updateDepInfo();}
 function updateDepInfo(){let amt=document.getElementById('depAmount').value||0;document.getElementById('depInfo').innerHTML=depMethod?('Selected: '+depMethod+' | Rs '+amt):'';}
 async function submitDeposit(){
