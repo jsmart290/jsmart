@@ -1719,9 +1719,12 @@ async function saveJSOrders(){
 }
 async function loadJSOrders(){
   try{
-  let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT data FROM orders"}}]})});
-  let j=await r.json(); 
-  try{JS_ORDERS=j.results[0].response.result.rows.map(x=>JSON.parse(x[0].value));}catch(e){JS_ORDERS=JSON.parse(localStorage.getItem('JS_ORDERS')||'[]');}
+    let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT data FROM orders"}}]})});
+    let j=await r.json();
+    JS_ORDERS=j.results[0].response.result.rows.map(x=>JSON.parse(x[0].value));
+  }catch(e){
+    JS_ORDERS=JSON.parse(localStorage.getItem('JS_ORDERS')||'[]');
+  }
 }
 let _ordersLoaded=false;
 function renderJSOrders(){
