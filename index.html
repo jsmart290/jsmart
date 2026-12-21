@@ -514,19 +514,19 @@ button:active{transform:scale(.97)}
 <div class="box">
 <input id="sName" placeholder="Product Name">
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-<input id="sPic1" type="file" accept="image/*" onchange="handleOnePic(this,0)" style="display:none">
-<button type="button" onclick="document.getElementById('sPic1').click()" style="background:#fff0f0;color:#e60016;border:1px dashed #e60016">Photo 1</button>
-<input id="sPic2" type="file" accept="image/*" onchange="handleOnePic(this,1)" style="display:none">
-<button type="button" onclick="document.getElementById('sPic2').click()" style="background:#fff0f0;color:#e60016;border:1px dashed #e60016">Photo 2</button>
-<input id="sPic3" type="file" accept="image/*" onchange="handleOnePic(this,2)" style="display:none">
-<button type="button" onclick="document.getElementById('sPic3').click()" style="background:#fff0f0;color:#e60016;border:1px dashed #e60016">Photo 3</button>
-<input id="sPic4" type="file" accept="image/*" onchange="handleOnePic(this,3)" style="display:none">
-<button type="button" onclick="document.getElementById('sPic4').click()" style="background:#fff0f0;color:#e60016;border:1px dashed #e60016">Photo 4</button>
+<input id="sPic1" type="file" accept="image/*" onchange="handleOnePic(this,0)" style="position:absolute;opacity:0;width:1px;height:1px">
+<label for="sPic1" style="background:#fff0f0;color:#e60016;border:1px dashed #e60016;text-align:center;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer">Photo 1</label>
+<input id="sPic2" type="file" accept="image/*" onchange="handleOnePic(this,1)" style="position:absolute;opacity:0;width:1px;height:1px">
+<label for="sPic2" style="background:#fff0f0;color:#e60016;border:1px dashed #e60016;text-align:center;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer">Photo 2</label>
+<input id="sPic3" type="file" accept="image/*" onchange="handleOnePic(this,2)" style="position:absolute;opacity:0;width:1px;height:1px">
+<label for="sPic3" style="background:#fff0f0;color:#e60016;border:1px dashed #e60016;text-align:center;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer">Photo 3</label>
+<input id="sPic4" type="file" accept="image/*" onchange="handleOnePic(this,3)" style="position:absolute;opacity:0;width:1px;height:1px">
+<label for="sPic4" style="background:#fff0f0;color:#e60016;border:1px dashed #e60016;text-align:center;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer">Photo 4</label>
 </div>
 <div class="thumb-row" id="picPreview"></div>
 <div id="picCount" style="font-size:12px;color:#888">0 / 4 Photos</div>
-<input id="sVideo" type="file" accept="video/*" onchange="handleVideo(this)" style="display:none">
-<button type="button" onclick="document.getElementById('sVideo').click()" style="background:#fff0f0;color:#e60016;border:1px dashed #e60016">Add Video from Gallery - Max 1</button>
+<input id="sVideo" type="file" accept="video/*" onchange="handleVideo(this)" style="position:absolute;opacity:0;width:1px;height:1px">
+<label for="sVideo" style="display:block;background:#fff0f0;color:#e60016;border:1px dashed #e60016;text-align:center;padding:12px;border-radius:8px;font-weight:bold;cursor:pointer">Add Video from Gallery - Max 1</label>
 <div id="videoInfo" style="font-size:12px;color:#e60016"></div>
 <input id="sPrice" type="number" placeholder="Amount" oninput="calcFee()">
 <select id="sCat"><option>Mobile</option><option>Fashion</option><option>Beauty</option><option>Watch</option><option>Home</option></select>
@@ -728,10 +728,15 @@ const R2_UPLOAD_URL="https://jsmart-upload.vercel.app";
 
 const CLIENT_KEY="JSmart-8f4K2mQ9x7Lp3Vn6Rt5Yz1";
 async function uploadToR2(file,path){
-  let r=await fetch(R2_UPLOAD_URL+'/api/upload?path='+encodeURIComponent(path),{method:'POST',headers:{'Content-Type':file.type||'image/jpeg','x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY},body:file});
-  let j=await r.json();
-  if(!r.ok||!j.url)throw new Error(j.error||'upload fail');
-  return j.url;
+  try{
+    let r=await fetch(R2_UPLOAD_URL+'/api/upload?path='+encodeURIComponent(path),{method:'POST',headers:{'Content-Type':file.type||'image/jpeg','x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY},body:file});
+    let j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.url)throw new Error('Server ne mana kiya: '+r.status+' '+(j.error||''));
+    return j.url;
+  }catch(e){
+    alert('Upload Fail: '+e.message+' | Net check karo, phir dobara Photo dalo');
+    throw e;
+  }
 }
 async function deleteFromR2(url){
 if(!url||!url.includes('r2.dev'))return;
@@ -741,7 +746,10 @@ async function d1Save(table,data){
   let urls=[D1_URL+'/save',D1_URL];
   for(let u of urls){
     try{
-      let r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY},body:JSON.stringify({table:table,data:data})});
+      let payload={};
+      payload.table=table;
+      payload.data=data;
+      let r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY},body:JSON.stringify(payload)});
       if(r.ok) return true;
     }catch(e){}
   }
@@ -2071,11 +2079,17 @@ return new Promise(r=>{c.toBlob(b=>r(b),'image/jpeg',0.6);});
 }
 async function handleOnePic(inp,idx){
 let f=inp.files[0];if(!f)return;
+document.getElementById('picCount').innerText='Photo Upload ho rahi hai... Ruko';
+try{
 let smallFile=await compressPhoto(f);
 let url=await uploadToR2(smallFile,'js-media/'+myUID+'_'+Date.now()+'_'+idx+'.jpg');
 compressedImgs[idx]=url;
 document.getElementById('picPreview').innerHTML=compressedImgs.filter(Boolean).map(u=>`<img src="${u}">`).join('');
 document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos';
+}catch(e){
+document.getElementById('picCount').innerText='Upload Fail - Dobara Photo dalo';
+}
+inp.value='';
 return;
 }
 let selVideoUrl='';
@@ -2099,7 +2113,7 @@ let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(
 seller_uid:myUID,
 sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false,likes:0,views:0};if(editIdx>=0){let oldP=myProds[editIdx];for(let u of (oldP.imgs||[])){if(!compressedImgs.includes(u))await deleteFromR2(u);}if(oldP.videoUrl&&oldP.videoUrl!=selVideoUrl)await deleteFromR2(oldP.videoUrl);if(oldP.img&&oldP.img!=p.img&&!compressedImgs.includes(oldP.img))await deleteFromR2(oldP.img);let oldId=oldP.id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';p.likes=myProds[editIdx].likes||0;p.views=myProds[editIdx].views||0;let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
 let ok = await d1Save('products',p);
-if(!ok){ alert('Save Failed - Try Again'); lockOff(); return; }
+if(!ok){ alert('D1 Server jawab nahi de raha - Product sirf is phone me save hoga, dobara Submit mat dabao'); }
 save();render();document.getElementById('sellerMsg').style.display='block';document.getElementById('sName').value='';document.getElementById('sPrice').value='';document.getElementById('sBrand').value='';document.getElementById('sStock').value='';document.getElementById('sCat').value='Mobile';document.getElementById('isFlash').checked=false;document.getElementById('flashFields').style.display='none';document.getElementById('flashPrice').value='';document.getElementById('flashEnd').value='';compressedImgs=[];document.getElementById('picPreview').innerHTML='';document.getElementById('picCount').innerText='0 / 4 Photos';selVideoUrl='';document.getElementById('sVideo').value='';document.getElementById('videoInfo').innerHTML='';document.getElementById('sDesc').value='';lockOff();}
 function editProduct(idx){let p=myProds[idx];editIdx=idx;document.getElementById('sName').value=p.name;document.getElementById('sPrice').value=p.origPrice||p.price;document.getElementById('sBrand').value=p.brand||'';document.getElementById('sCat').value=p.cat;document.getElementById('sStock').value=p.stock||'';document.getElementById('sDesc').value=p.desc||'';compressedImgs=(p.imgs||[]).slice();document.getElementById('picPreview').innerHTML=compressedImgs.map(u=>`<img src="${u}">`).join('');document.getElementById('picCount').innerText=compressedImgs.length+' / 4 Photos';selVideoUrl=p.videoUrl||'';document.getElementById('videoInfo').innerHTML=selVideoUrl?'Video Selected':'';openSellerPage('seller-add');window.scrollTo(0,0);}
 async function deleteProduct(idx){
