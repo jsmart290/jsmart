@@ -338,27 +338,13 @@ button:active{transform:scale(.97)}
 <div class="head2"><button onclick="goBack()">←</button><b>PIN</b></div>
 <div class="box">
 <h3>Enter PIN</h3>
-<div style="display:flex;gap:10px;justify-content:center;margin:20px 0">
+<div onclick="document.getElementById('trPin').focus()" style="display:flex;gap:10px;justify-content:center;margin:20px 0">
 <div id="pin0" style="width:50px;height:50px;border:2px solid #ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold"></div>
 <div id="pin1" style="width:50px;height:50px;border:2px solid #ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold"></div>
 <div id="pin2" style="width:50px;height:50px;border:2px solid #ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold"></div>
 <div id="pin3" style="width:50px;height:50px;border:2px solid #ddd;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold"></div>
 </div>
-<input type="hidden" id="trPin">
-<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:260px;margin:0 auto">
-<button onclick="pinPress('1')" style="padding:16px;font-size:20px;border-radius:12px">1</button>
-<button onclick="pinPress('2')" style="padding:16px;font-size:20px;border-radius:12px">2</button>
-<button onclick="pinPress('3')" style="padding:16px;font-size:20px;border-radius:12px">3</button>
-<button onclick="pinPress('4')" style="padding:16px;font-size:20px;border-radius:12px">4</button>
-<button onclick="pinPress('5')" style="padding:16px;font-size:20px;border-radius:12px">5</button>
-<button onclick="pinPress('6')" style="padding:16px;font-size:20px;border-radius:12px">6</button>
-<button onclick="pinPress('7')" style="padding:16px;font-size:20px;border-radius:12px">7</button>
-<button onclick="pinPress('8')" style="padding:16px;font-size:20px;border-radius:12px">8</button>
-<button onclick="pinPress('9')" style="padding:16px;font-size:20px;border-radius:12px">9</button>
-<button onclick="pinClear()" style="padding:16px;font-size:16px;border-radius:12px">C</button>
-<button onclick="pinPress('0')" style="padding:16px;font-size:20px;border-radius:12px">0</button>
-<button onclick="pinBack()" style="padding:16px;font-size:16px;border-radius:12px">⌫</button>
-</div>
+<input type="password" id="trPin" inputmode="numeric" pattern="[0-9]*" maxlength="4" oninput="pinTyping(this.value)" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
 <button onclick="confirmTrPin()">Confirm</button>
 </div>
 </div>
@@ -740,12 +726,10 @@ try{await fetch(R2_UPLOAD_URL+'/api/delete?url='+encodeURIComponent(url),{method
 }
 async function d1Save(table,data){
 try{
-let payload={};
-payload.table=table;
-payload.data=data;
-let r=await fetch(D1_URL+'/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-if(!r.ok)console.log('D1 retry',r.status);
-}catch(e){console.log('D1 fail, dobara try',e.message);}
+let r=await fetch(D1_URL+'/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({table:table,data:data})});
+if(!r.ok){ alert('D1 me save nahi hua - Vercel check karo'); return false; }
+return true;
+}catch(e){ alert('D1 me save nahi hua - Internet check karo'); return false; }
 }
 async function d1Delete(table,id){
 try{
@@ -823,6 +807,7 @@ let idx=Math.round(el.scrollLeft/el.clientWidth)+1;
 if(idx!=liveTab){liveTab=idx;[1,2,3].forEach(i=>{document.getElementById('ltab'+i).classList.toggle('active',i==idx);});}
 }
 function renderLive(){
+d1LoadProducts();
 let makeFeed=(filterType)=>{
 let list=products.map((p,i)=>({p,i,type: p.isLive ? 'live' : (p.videoUrl ? 'video' : 'none')}));
 if(filterType=='live') list=list.filter(x=>x.type=='live');
@@ -854,6 +839,8 @@ if(!products.some(p=>p.videoUrl)) fv='<div class="tk-feed"><div style="color:whi
 if(!products.some(p=>p.isLive||p.videoUrl)) fa='<div class="tk-feed"><div style="color:white;text-align:center;padding:80px 20px">No Live / Video Yet</div></div>';
 document.getElementById('tiktokFeed').innerHTML=`<div class="lv-page">${fl}</div><div class="lv-page">${fv}</div><div class="lv-page">${fa}</div>`;
 document.getElementById('tiktokFeed').scrollLeft=(liveTab-1)*document.getElementById('tiktokFeed').clientWidth;
+if(window._liveTimer) clearInterval(window._liveTimer);
+window._liveTimer=setInterval(()=>{ if(currentPage=='live') d1LoadProducts(); },15000);
 }
 function likeLive(k,btn){liveLikes[k]=!liveLikes[k];btn.classList.toggle('on',liveLikes[k]);let n=btn.parentElement.querySelector('.tk-cnum');if(n){let v=parseInt(n.innerText||'0');n.innerText=liveLikes[k]?v+1:v-1;}}
 function followLive(name,btn){liveFollow[name]=!liveFollow[name];btn.innerText=liveFollow[name]?'Following':'Follow';}
@@ -883,7 +870,7 @@ function renderPage(p){
     if(p=='qr'){renderQR();openCamera();}
     else stopCamera();
     if(p!='seller-cnic'&&p!='seller-cnic-back'&&p!='seller-livepic'&&sellerStream){sellerStream.getTracks().forEach(t=>t.stop());sellerStream=null;}
-    if(p!='seller-live')endSellerLive();
+    if(p!='seller-live' && p!='live'){ if(sellerLiveStream){ sellerLiveStream.getTracks().forEach(t=>t.stop()); sellerLiveStream=null; } let vv=document.getElementById('sellerLiveVideo'); if(vv){ vv.style.display='none'; vv.srcObject=null; } }
   }catch(e){}
   if(p=='cart')renderCart();
   if(p=='checkout')renderCheckout();
@@ -1708,8 +1695,6 @@ let p=pIdx>=0?products[pIdx]:null;
 let newStock=p?(parseInt(p.stock||0)-qty):0;
 if(p)p.stock=newStock;
 if(p&&newStock<=0){
-if(p.imgs)for(let u of p.imgs){await deleteFromR2(u);}
-if(p.videoUrl){await deleteFromR2(p.videoUrl);}
 await d1Delete('products',p.id);
 products=products.filter(x=>String(x.id)!==String(p.id));
 myProds=myProds.filter(x=>String(x.id)!==String(p.id));
@@ -1724,7 +1709,7 @@ const TURSO_TOKEN="eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3
 let JS_ORDERS=[];
 async function saveJSOrders(){
   localStorage.setItem('JS_ORDERS',JSON.stringify(JS_ORDERS));
-  if(!JS_ORDERS.length)return;
+  if(!JS_ORDERS.length){ return; }
   let reqs=JS_ORDERS.map(function(o){
     return {type:"execute",stmt:{sql:"INSERT OR REPLACE INTO orders (id,data) VALUES (?,?)",args:[{type:"text",value:String(o.id)},{type:"text",value:JSON.stringify(o)}]}};
   });
@@ -1733,6 +1718,7 @@ async function saveJSOrders(){
   }catch(e){}
 }
 async function loadJSOrders(){
+  try{
   let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT data FROM orders"}}]})});
   let j=await r.json(); 
   try{JS_ORDERS=j.results[0].response.result.rows.map(x=>JSON.parse(x[0].value));}catch(e){JS_ORDERS=JSON.parse(localStorage.getItem('JS_ORDERS')||'[]');}
@@ -1756,7 +1742,7 @@ function sellerPickupOrder(id){
   renderToPayShip();
   alert('Pickup Ho Gaya - To Receive me chala gaya');
 }
-function deleteJSOrder(id){JS_ORDERS=JS_ORDERS.filter(x=>x.id!=id);saveJSOrders();renderJSOrders();}
+async function deleteJSOrder(id){JS_ORDERS=JS_ORDERS.filter(x=>x.id!=id);await deleteOrderFromDB(id);saveJSOrders();renderJSOrders();}
 function buyerCancelOrder(id){let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;if(o.status=='shipped'||o.status=='out_for_delivery'||o.status=='delivered'){alert('Ab Cancel Nahi Ho Sakta');return;}let c=parseInt(localStorage.getItem('js_cancel_count')||'0')+1;localStorage.setItem('js_cancel_count',c);deleteJSOrder(id);if(c>=5)alert('5 Baar Cancel - COD Band Ho Gayi');}
 function buyerToReceive(id){
   let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
@@ -1876,10 +1862,12 @@ if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Submit';}
 alert(e.message||'Data nahi gaya');
 }
 }
-let _pinVal='';
-function pinPress(d){ if(_pinVal.length>=4) return; _pinVal+=d; document.getElementById('trPin').value=_pinVal; for(let i=0;i<4;i++){ let e=document.getElementById('pin'+i); if(e) e.innerText = i<_pinVal.length ? '•' : ''; } if(_pinVal.length==4){ setTimeout(()=>confirmTrPin(),300); } }
-function pinBack(){ _pinVal=_pinVal.slice(0,-1); document.getElementById('trPin').value=_pinVal; for(let i=0;i<4;i++){ let e=document.getElementById('pin'+i); if(e) e.innerText = i<_pinVal.length ? '•' : ''; } }
-function pinClear(){ _pinVal=''; document.getElementById('trPin').value=''; for(let i=0;i<4;i++){ let e=document.getElementById('pin'+i); if(e) e.innerText=''; } }
+function pinTyping(v){
+  v = (v||'').replace(/[^0-9]/g,'').slice(0,4);
+  document.getElementById('trPin').value = v;
+  for(let i=0;i<4;i++){ let e=document.getElementById('pin'+i); if(e) e.innerText = i<v.length ? '•' : ''; }
+  if(v.length==4){ setTimeout(()=>confirmTrPin(),300); }
+}
 async function confirmTrPin(){
 if(!lockOn())return;
 let pin=document.getElementById('trPin').value;
@@ -1996,17 +1984,18 @@ if(!p){return;}
 p.isLive=true; p.liveTitle=title; p.liveStartedAt=Date.now();
 let gp=products.find(x=>String(x.id)===String(id));
 if(gp){gp.isLive=true; gp.liveTitle=title; gp.liveStartedAt=Date.now();}
+await d1Save('products',p);
 save(); document.getElementById('liveStatus').innerText='LIVE ON - '+p.name+' | '+title;
 }
-function endSellerLive(){
+async function endSellerLive(){
 if(sellerLiveStream){sellerLiveStream.getTracks().forEach(t=>t.stop()); sellerLiveStream=null;}
 let v=document.getElementById('sellerLiveVideo');
 if(v){v.style.display='none'; v.srcObject=null;}
 let myId=U.name||'Seller';
-myProds.forEach(p=>{if(p.seller===myId)p.isLive=false;});
+for(let p of myProds){ if(p.seller===myId && p.isLive){ p.isLive=false; await d1Save('products',p); } }
 products.forEach(p=>{if(p.seller===myId)p.isLive=false;});
 save();
-document.getElementById('liveStatus').innerText='Live End Ho Gaya';
+let st=document.getElementById('liveStatus'); if(st) st.innerText='Live End Ho Gaya';
 }
 function openGallery(id){let old=document.getElementById(id);let n=old.cloneNode(true);old.parentNode.replaceChild(n,old);n.click();}
 let compressedImgs=[];
@@ -2047,11 +2036,12 @@ function toggleFlash(){document.getElementById('flashFields').style.display=docu
 let editIdx=-1;
 async function sellerAddProduct(){
 if(!lockOn())return;let n=document.getElementById('sName').value;let pr=parseInt(document.getElementById('sPrice').value);if(!n||!pr){alert('Enter name and price');lockOff();return;}let comm=Math.floor(pr*0.10);let finalPrice=pr+comm+50;let flashFinal=0;if(document.getElementById('isFlash').checked){let fp=parseInt(document.getElementById('flashPrice').value||0);flashFinal=fp+Math.floor(fp*0.10)+50;}let nid=Date.now().toString()+Math.floor(Math.random()*1000);
-let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(document.getElementById('sStock').value||0),cat:document.getElementById('sCat').value,brand:document.getElementById('sBrand').value,img:compressedImgs[0]||"",imgs:compressedImgs,flashPrice:flashFinal||0,flashEnd:document.getElementById('isFlash').checked?document.getElementById('flashEnd').value:'',seller:U.name||'Seller',
+let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(document.getElementById('sStock').value||0),cat:document.getElementById('sCat').value,brand:document.getElementById('sBrand').value,desc:document.getElementById('sDesc').value||'',img:compressedImgs[0]||"",imgs:compressedImgs,flashPrice:flashFinal||0,flashEnd:document.getElementById('isFlash').checked?document.getElementById('flashEnd').value:'',seller:U.name||'Seller',
 seller_uid:myUID,
-sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false};if(editIdx>=0){let oldP=myProds[editIdx];for(let u of (oldP.imgs||[])){if(!compressedImgs.includes(u))await deleteFromR2(u);}if(oldP.videoUrl&&oldP.videoUrl!=selVideoUrl)await deleteFromR2(oldP.videoUrl);let oldId=oldP.id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
-await d1Save('products',p);
-save();render();document.getElementById('sellerMsg').style.display='block';document.getElementById('sName').value='';document.getElementById('sPrice').value='';document.getElementById('sBrand').value='';document.getElementById('sStock').value='';document.getElementById('sCat').value='Mobile';document.getElementById('isFlash').checked=false;document.getElementById('flashFields').style.display='none';document.getElementById('flashPrice').value='';document.getElementById('flashEnd').value='';compressedImgs=[];document.getElementById('picPreview').innerHTML='';document.getElementById('picCount').innerText='0 / 4 Photos';selVideoUrl='';document.getElementById('sVideo').value='';document.getElementById('videoInfo').innerHTML='';lockOff();}
+sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false,likes:0,views:0};if(editIdx>=0){let oldP=myProds[editIdx];for(let u of (oldP.imgs||[])){if(!compressedImgs.includes(u))await deleteFromR2(u);}if(oldP.videoUrl&&oldP.videoUrl!=selVideoUrl)await deleteFromR2(oldP.videoUrl);let oldId=oldP.id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';p.likes=myProds[editIdx].likes||0;p.views=myProds[editIdx].views||0;let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
+let ok = await d1Save('products',p);
+if(!ok){ lockOff(); return; }
+save();render();document.getElementById('sellerMsg').style.display='block';document.getElementById('sName').value='';document.getElementById('sPrice').value='';document.getElementById('sBrand').value='';document.getElementById('sStock').value='';document.getElementById('sCat').value='Mobile';document.getElementById('isFlash').checked=false;document.getElementById('flashFields').style.display='none';document.getElementById('flashPrice').value='';document.getElementById('flashEnd').value='';compressedImgs=[];document.getElementById('picPreview').innerHTML='';document.getElementById('picCount').innerText='0 / 4 Photos';selVideoUrl='';document.getElementById('sVideo').value='';document.getElementById('videoInfo').innerHTML='';document.getElementById('sDesc').value='';lockOff();}
 function editProduct(idx){let p=myProds[idx];editIdx=idx;document.getElementById('sName').value=p.name;document.getElementById('sPrice').value=p.origPrice||p.price;document.getElementById('sBrand').value=p.brand||'';document.getElementById('sCat').value=p.cat;document.getElementById('sStock').value='';compressedImgs=(p.imgs||[]).slice();document.getElementById('picPreview').innerHTML=compressedImgs.map(u=>`<img src="${u}">`).join('');document.getElementById('picCount').innerText=compressedImgs.length+' / 4 Photos';selVideoUrl=p.videoUrl||'';document.getElementById('videoInfo').innerHTML=selVideoUrl?'Video Selected':'';openSellerPage('seller-add');window.scrollTo(0,0);}
 async function deleteProduct(idx){
 if(!confirm('Delete this product? R2 se bhi Delete hoga'))return;
