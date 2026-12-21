@@ -748,7 +748,9 @@ async function d1Save(table,data){
     try{
       let payload={};
       payload.table=table;
-      payload.data=data;
+      let arr=[];
+      arr.push(data);
+      payload.data=arr;
       let r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY},body:JSON.stringify(payload)});
       if(r.ok) return true;
     }catch(e){}
@@ -767,12 +769,19 @@ if(!r.ok)return;
 let j=await r.json();
 let rows=Array.isArray(j)?j:(j.data||j.rows||j.products||[]);
 if(!rows.length)return;
-products=rows.map(function(x){
+let loaded=rows.map(function(x){
 try{return x.data?JSON.parse(x.data):x;}catch(e){return x;}
 }).filter(function(p){return p&&p.id;});
+let seen={};
+loaded.forEach(function(p){seen[String(p.id)]=1;});
+products.forEach(function(p){if(!seen[String(p.id)])loaded.unshift(p);});
+products=loaded;
 myProds=products.filter(function(p){return p.seller_uid==myUID;});
+try{localStorage.setItem('JS_PRODUCTS_BACKUP',JSON.stringify(products));}catch(e){}
 render();
-}catch(e){}
+}catch(e){
+try{let b=JSON.parse(localStorage.getItem('JS_PRODUCTS_BACKUP')||'[]');if(b.length&&!products.length){products=b;myProds=products.filter(function(p){return p.seller_uid==myUID;});render();}}catch(e2){}
+}
 }
 async function updateSupabaseMoney(newBalance,newEarning){
 if(!SUPABASE_URL||!SUPABASE_KEY)return;
@@ -2013,11 +2022,9 @@ async function saveReceiptGallery(){
     let canvas=await receiptImage();
     let dataUrl=canvas.toDataURL('image/png');
     if(window.JSApp && JSApp.saveImage){ JSApp.saveImage(dataUrl,'JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png'); return; }
-    let blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
-    let url=URL.createObjectURL(blob);
-    let a=document.createElement('a'); a.download='JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png'; a.href=url; a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),2000);
-  }catch(e){ alert('Save Failed'); }
+    let a=document.createElement('a'); a.download='JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png'; a.href=dataUrl; document.body.appendChild(a); a.click(); a.remove();
+    alert('Receipt Save ho gayi - Gallery / Downloads me dekho');
+  }catch(e){ alert('Save Failed - Dobara dabao'); }
 }
 async function shareReceipt(){
   try{
@@ -2026,9 +2033,10 @@ async function shareReceipt(){
     if(window.JSApp && JSApp.shareImage){ JSApp.shareImage(dataUrl,'JS-Mart-Receipt.png'); return; }
     let blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
     let file=new File([blob],'JS-Mart-Receipt.png',{type:'image/png'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'JS Mart Receipt',text:'JS Mart Transfer Receipt'}); return; }
-    alert('Is phone me Share nahi hai, Save dabao');
-  }catch(e){}
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'JS Mart Receipt',text:'JS Mart Transfer Receipt'}); return; }
+    let a=document.createElement('a'); a.download='JS-Mart-Receipt.png'; a.href=dataUrl; document.body.appendChild(a); a.click(); a.remove();
+    alert('Share nahi khula, Receipt Save kar di - Gallery se Share karo');
+  }catch(e){ alert('Share Fail - Save dabao'); }
 }
 function showTrTab(n){[1,2].forEach(i=>{document.getElementById('tr-tab'+i).style.display=i==n?'block':'none';document.getElementById('trtab'+i).classList.toggle('active',i==n);});}
 function updateTrMsg(){let p=trList.filter(x=>x.status=='Pending');let c=trList.filter(x=>x.status=='Confirmed');document.getElementById('trPending').innerHTML=p.length?p.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Pending</b></div>`).join(''):'No pending transfer';document.getElementById('trConfirmed').innerHTML=c.length?c.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Confirmed</b></div>`).join(''):'No confirmed transfer';let b=document.getElementById('msgBadge');if(b){let total=trList.length;if(total>0){b.style.display='flex';b.innerText=total;}else{b.style.display='none';}}}
@@ -2079,15 +2087,18 @@ return new Promise(r=>{c.toBlob(b=>r(b),'image/jpeg',0.6);});
 }
 async function handleOnePic(inp,idx){
 let f=inp.files[0];if(!f)return;
-document.getElementById('picCount').innerText='Photo Upload ho rahi hai... Ruko';
+let localUrl=URL.createObjectURL(f);
+compressedImgs[idx]=localUrl;
+document.getElementById('picPreview').innerHTML=compressedImgs.filter(Boolean).map(u=>`<img src="${u}">`).join('');
+document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Upload ho raha hai...';
 try{
 let smallFile=await compressPhoto(f);
 let url=await uploadToR2(smallFile,'js-media/'+myUID+'_'+Date.now()+'_'+idx+'.jpg');
 compressedImgs[idx]=url;
 document.getElementById('picPreview').innerHTML=compressedImgs.filter(Boolean).map(u=>`<img src="${u}">`).join('');
-document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos';
+document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Upload ho gaya';
 }catch(e){
-document.getElementById('picCount').innerText='Upload Fail - Dobara Photo dalo';
+document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Upload Fail - Net check karo';
 }
 inp.value='';
 return;
@@ -2095,13 +2106,15 @@ return;
 let selVideoUrl='';
 async function handleVideo(inp){
 let f=inp.files[0];if(!f)return;
-let v=document.createElement('video');v.preload='metadata';v.src=URL.createObjectURL(f);
-v.onloadedmetadata=async()=>{
-if(v.duration>15){alert('15 Second se Zyada Video Nahi Dal Sakte');inp.value='';return;}
-if(v.videoHeight>360){alert('Video 360p me Save hoga, App me 480p dikhega');}
+selVideoUrl=URL.createObjectURL(f);
+document.getElementById('videoInfo').innerHTML='Video Select ho gaya | Upload ho raha hai...';
+try{
 selVideoUrl=await uploadToR2(f,'js-media/'+myUID+'_'+Date.now()+'.mp4');
-document.getElementById('videoInfo').innerHTML='Video '+Math.floor(v.duration)+' sec | 360p Save | 480p Show | 1 / 1';
-};
+document.getElementById('videoInfo').innerHTML='Video Upload ho gaya | 1 / 1';
+}catch(e){
+document.getElementById('videoInfo').innerHTML='Video Select ho gaya | Upload Fail - Net check karo';
+}
+inp.value='';
 }
 function calcFee(){}
 function calcFlash(){}
@@ -2113,7 +2126,8 @@ let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(
 seller_uid:myUID,
 sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false,likes:0,views:0};if(editIdx>=0){let oldP=myProds[editIdx];for(let u of (oldP.imgs||[])){if(!compressedImgs.includes(u))await deleteFromR2(u);}if(oldP.videoUrl&&oldP.videoUrl!=selVideoUrl)await deleteFromR2(oldP.videoUrl);if(oldP.img&&oldP.img!=p.img&&!compressedImgs.includes(oldP.img))await deleteFromR2(oldP.img);let oldId=oldP.id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';p.likes=myProds[editIdx].likes||0;p.views=myProds[editIdx].views||0;let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
 let ok = await d1Save('products',p);
-if(!ok){ alert('D1 Server jawab nahi de raha - Product sirf is phone me save hoga, dobara Submit mat dabao'); }
+if(!ok){ alert('D1 me save nahi hua, dobara try karo - Product local me reh gaya hai'); }
+else{ setTimeout(()=>{d1LoadProducts();},800); }
 save();render();document.getElementById('sellerMsg').style.display='block';document.getElementById('sName').value='';document.getElementById('sPrice').value='';document.getElementById('sBrand').value='';document.getElementById('sStock').value='';document.getElementById('sCat').value='Mobile';document.getElementById('isFlash').checked=false;document.getElementById('flashFields').style.display='none';document.getElementById('flashPrice').value='';document.getElementById('flashEnd').value='';compressedImgs=[];document.getElementById('picPreview').innerHTML='';document.getElementById('picCount').innerText='0 / 4 Photos';selVideoUrl='';document.getElementById('sVideo').value='';document.getElementById('videoInfo').innerHTML='';document.getElementById('sDesc').value='';lockOff();}
 function editProduct(idx){let p=myProds[idx];editIdx=idx;document.getElementById('sName').value=p.name;document.getElementById('sPrice').value=p.origPrice||p.price;document.getElementById('sBrand').value=p.brand||'';document.getElementById('sCat').value=p.cat;document.getElementById('sStock').value=p.stock||'';document.getElementById('sDesc').value=p.desc||'';compressedImgs=(p.imgs||[]).slice();document.getElementById('picPreview').innerHTML=compressedImgs.map(u=>`<img src="${u}">`).join('');document.getElementById('picCount').innerText=compressedImgs.length+' / 4 Photos';selVideoUrl=p.videoUrl||'';document.getElementById('videoInfo').innerHTML=selVideoUrl?'Video Selected':'';openSellerPage('seller-add');window.scrollTo(0,0);}
 async function deleteProduct(idx){
