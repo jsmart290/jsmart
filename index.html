@@ -153,6 +153,10 @@ button:active{transform:scale(.97)}
 .live-input{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:6px;z-index:4}
 .live-input input{flex:1;padding:11px;border:none;border-radius:20px;outline:none;font-size:13px;background:rgba(255,255,255,.95)}
 .live-input button{background:#e60016;color:white;border:none;padding:11px 14px;border-radius:20px;font-weight:bold}
+.live-hearts{position:absolute;right:10px;bottom:120px;width:60px;height:200px;pointer-events:none;z-index:5;overflow:visible}
+.live-heart{position:absolute;bottom:0;right:10px;font-size:28px;animation:heartUp 2s ease-out forwards}
+@keyframes heartUp{0%{transform:translateY(0) scale(0.6);opacity:1}100%{transform:translateY(-180px) translateX(-20px) scale(1.4);opacity:0}}
+.live-joined{position:absolute;top:40px;left:10px;background:rgba(0,0,0,.6);color:white;padding:4px 10px;border-radius:15px;font-size:11px;z-index:3}
 </style>
 </head>
 <body>
@@ -564,11 +568,14 @@ button:active{transform:scale(.97)}
 <div class="head2"><button onclick="goBack()">←</button><b>Live</b></div>
 <div class="box">
 <h3>Go Live</h3>
+<button id="fbConnectBtn" onclick="connectFbLive()" style="width:100%;background:#1877F2;color:white;border:none;padding:12px;border-radius:8px;font-weight:bold">Connect With Facebook - 1 Baar Only</button>
+<div id="liveStartBox" style="display:none">
 <video id="sellerLiveVideo" playsinline muted autoplay style="width:100%;height:220px;background:#000;border-radius:12px;object-fit:cover;display:none"></video>
 <select id="liveProduct"><option value="">Live Me Konsa Product Bechna Hai?</option></select>
 <button onclick="startSellerLive()" style="background:#f00016">Start Live</button>
 <button onclick="endSellerLive()" style="background:#333;margin-top:8px">End Live</button>
 <div id="liveStatus" style="font-size:13px;color:#e60016;margin-top:8px"></div>
+</div>
 </div>
 </div>
 <!-- CUSTOMER SERVICE PAGE -->
@@ -821,9 +828,48 @@ let curDetail=-1;let curChat='';let selPay='JS Pay Wallet';let selCourier={name:
 let qrStream=null;
 function save(){saveU();updateUI();}
 let liveTab=1;
-let liveLikes={};
-let liveFollow={};
 let liveComments={};
+let liveLikesCount={};
+let liveJoined={};
+let liveJoinedIds={};
+let curLiveId='';
+let _liveChan=null;
+function getLiveKey(pid){return 'LIVE_'+pid;}
+function joinLive(pid){
+if(liveJoined[pid])return;
+liveJoined[pid]=true;
+if(!liveComments[pid])liveComments[pid]=[];
+if(!liveLikesCount[pid])liveLikesCount[pid]=0;
+liveJoinedIds[pid]=liveJoinedIds[pid]||{};
+liveJoinedIds[pid][myUID]=1;
+joinLiveChannel(pid);
+}
+function leaveLive(pid){
+if(!pid)return;
+delete liveJoined[pid];
+if(_liveChan){try{_liveChan.unsubscribe();}catch(e){} _liveChan=null;}
+}
+async function joinLiveChannel(pid){
+try{
+if(!window.supabase) {let s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';document.head.appendChild(s);await new Promise(r=>s.onload=r);}
+if(!window._sb) window._sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+if(_liveChan){try{_liveChan.unsubscribe();}catch(e){}}
+_liveChan=window._sb.channel('live-'+pid,{config:{broadcast:{self:true}}});
+_liveChan.on('broadcast',{event:'cmt'},function(p){let d=p.payload;if(!liveComments[pid])liveComments[pid]=[];liveComments[pid].push({u:d.u,t:d.t});if(liveComments[pid].length>30) liveComments[pid]=liveComments[pid].slice(-30);if(currentPage=='live') renderLive();});
+_liveChan.on('broadcast',{event:'like'},function(p){liveLikesCount[pid]=(liveLikesCount[pid]||0)+1;showLiveHeart(pid);if(currentPage=='live') renderLive();});
+_liveChan.on('broadcast',{event:'end'},function(p){liveComments[pid]=[];liveLikesCount[pid]=0;liveJoined[pid]=false;if(currentPage=='live') renderLive();});
+_liveChan.subscribe();
+}catch(e){}
+}
+function broadcastLive(pid,event,payload){
+if(_liveChan){try{_liveChan.send({type:'broadcast',event:event,payload:payload});}catch(e){}}
+}
+function showLiveHeart(pid){
+let box=document.getElementById('hearts-'+pid);if(!box)return;
+let h=document.createElement('div');h.className='live-heart';h.innerText='❤️';
+h.style.left=Math.floor(Math.random()*30)+'px';
+box.appendChild(h);setTimeout(()=>h.remove(),2000);
+}
 // RAM STORE - LocalStorage ki jagah, sab yahan hai
 let U=JSON.parse(localStorage.getItem('js_u')||'null')||{name:'Guest',email:'',dp:'',logged:false,loginFrom:'google',googleId:'',fbId:'',sellerStatus:'none',shopName:'My Shop',shopCity:'Peshawar',payActive:false,payPhone:'',payPin:'',phone:'0300-XXXXXXX',addr:'',nameChangedAt:0,shopChangedAt:0,shopLocChangedAt:0,qrScan:0,earning:0,pin:''};
 function saveU(){try{localStorage.setItem('js_u',JSON.stringify(U));}catch(e){} try{localStorage.setItem('js_uid',myUID);}catch(e){}}
@@ -858,14 +904,15 @@ let isLive=type=='live';
 let sellerImg=p.sellerDP||((p.seller==(U.name||'Seller'))?U.dp:'');
 let sellerAvatar=sellerImg?`<img src="${sellerImg}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(p.seller||'S')[0].toUpperCase();
 if(filterType=='live'){
-let cmts=liveComments[p.id]||[];
-let cmtHtml=isLive?`<div class="live-comments">${cmts.slice(-3).map(c=>`<div class="live-cmt"><b>${c.u}:</b> ${c.t}</div>`).join('')}</div>`:'';
-let bottomHtml=`<div class="tk-bottom"><div class="tk-seller"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Live Now - Selling</div></div><button class="tk-follow" onclick="event.stopPropagation();followLive('${p.seller||'Seller'}',this)">${liveFollow[p.seller]?'Following':'Follow'}</button></div><div style="font-size:13px;margin-top:8px">${p.name}</div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div><div class="live-input" onclick="event.stopPropagation()"><input id="liveInp${i}" placeholder="Comment likhen..."><button onclick="sendLiveCmt(${i})">Send</button></div>`;
+if(isLive&&!liveJoined[p.id]) joinLive(p.id);
+let cmts=liveJoined[p.id]?(liveComments[p.id]||[]).slice(-30):[];
+let cmtHtml=isLive?`<div class="live-comments" id="cmtBox-${p.id}">${cmts.map(c=>`<div class="live-cmt"><b>${c.u}:</b> ${c.t}</div>`).join('')}</div>`:'';
+let bottomHtml=`<div class="tk-bottom"><div class="tk-seller"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Live Now - Selling</div></div><button class="tk-follow" onclick="event.stopPropagation();joinLive('${p.id}');this.innerText='Joined'">Join Live</button></div><div style="font-size:13px;margin-top:8px">${p.name}</div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div><div class="live-input" onclick="event.stopPropagation()"><input id="liveInp${i}" placeholder="Comment likhen..."><button onclick="sendLiveCmt(${i})">Send</button></div>`;
 let likeKey=p.id||i;
-let rightHtml=`<div class="tk-right" onclick="event.stopPropagation()"><button class="tk-cbtn ${liveLikes[likeKey]?'on':''}" onclick="likeLive('${likeKey}',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><div class="tk-cnum">${p.likes||0}</div><button class="tk-cbtn" onclick="document.getElementById('liveInp${i}').focus()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7L4 21l2-5.5A8 8 0 1 1 21 12z"/><path d="M8 10h8M8 13h5"/></svg></button><div class="tk-cnum">${cmts.length}</div></div>`;
-return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" controls playsinline></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}<span class="tk-live-tag">LIVE</span><span class="tk-view">${p.views||0} Watching</span>${cmtHtml}${rightHtml}${bottomHtml}</div>`;
+let rightHtml=`<div class="tk-right" onclick="event.stopPropagation()"><button class="tk-cbtn" onclick="likeLive('${likeKey}',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><div class="tk-cnum">${liveLikesCount[likeKey]||0}</div><button class="tk-cbtn" onclick="document.getElementById('liveInp${i}').focus()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7L4 21l2-5.5A8 8 0 1 1 21 12z"/><path d="M8 10h8M8 13h5"/></svg></button><div class="tk-cnum">${cmts.length}/30</div></div>`;
+return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" autoplay muted loop playsinline preload="auto" onclick="event.stopPropagation();this.paused?this.play():this.pause()" style="width:100%;height:100%;object-fit:cover"></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}<span class="tk-live-tag">LIVE</span><span class="tk-view">${Object.keys(liveJoinedIds[p.id]||{}).length} Watching</span><span class="live-joined">${liveJoined[p.id]?'Joined • Live':''}</span><div class="live-hearts" id="hearts-${p.id}"></div>${cmtHtml}${rightHtml}${bottomHtml}</div>`;
 }
-return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" controls playsinline></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}${isLive?`<span class="tk-live-tag">LIVE</span><span class="tk-view">${p.views||0} Watching</span>`:`<span class="tk-view">${p.views||0} Views</span>`}<div class="tk-bottom"><div class="tk-seller" onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Video</div></div></div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div></div>`;
+return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" controls playsinline></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}${isLive?`<span class="tk-live-tag">LIVE</span><span class="tk-view">${p.views||0} Watching</span>`:``}<div class="tk-bottom"><div class="tk-seller" onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Video</div></div></div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div></div>`;
 }).join('')+'</div>';
 };
 let fl=makeFeed('live');let fv=makeFeed('video');let fa=makeFeed('all');
@@ -874,18 +921,43 @@ if(!products.some(p=>p.videoUrl)) fv='<div class="tk-feed"><div style="color:whi
 if(!products.some(p=>p.isLive||p.videoUrl)) fa='<div class="tk-feed"><div style="color:white;text-align:center;padding:80px 20px">No Live / Video Yet</div></div>';
 document.getElementById('tiktokFeed').innerHTML=`<div class="lv-page">${fl}</div><div class="lv-page">${fv}</div><div class="lv-page">${fa}</div>`;
 document.getElementById('tiktokFeed').scrollLeft=(liveTab-1)*document.getElementById('tiktokFeed').clientWidth;
+setupAutoPlayVideos();
+function setupAutoPlayVideos(){
+let feed=document.getElementById('tiktokFeed');if(!feed)return;
+let vids=feed.querySelectorAll('video');
+vids.forEach(v=>{v.muted=true;v.play().catch(()=>{});});
+if(window._vidObs)window._vidObs.disconnect();
+window._vidObs=new IntersectionObserver((entries)=>{
+entries.forEach(en=>{
+let v=en.target;
+if(en.isIntersecting){v.muted=true;v.play().catch(()=>{});}
+else{v.pause();}
+});
+},{threshold:0.6});
+vids.forEach(v=>window._vidObs.observe(v));
+}
 if(window._liveTimer) clearInterval(window._liveTimer);
 window._liveTimer=setInterval(async()=>{ if(currentPage=='live'){ await d1LoadProducts(); if(currentPage=='live') renderLive(); } },15000);
 }
-function likeLive(k,btn){liveLikes[k]=!liveLikes[k];btn.classList.toggle('on',liveLikes[k]);let n=btn.parentElement.querySelector('.tk-cnum');if(n){let v=parseInt(n.innerText||'0');n.innerText=liveLikes[k]?v+1:v-1;}}
-function followLive(name,btn){liveFollow[name]=!liveFollow[name];btn.innerText=liveFollow[name]?'Following':'Follow';}
+function likeLive(k,btn){
+liveLikesCount[k]=(liveLikesCount[k]||0)+1;
+showLiveHeart(k);
+broadcastLive(k,'like',{u:U.name||'Guest'});
+let n=btn.parentElement.querySelector('.tk-cnum');if(n)n.innerText=liveLikesCount[k];
+for(let j=0;j<3;j++){setTimeout(()=>showLiveHeart(k),j*200);}
+}
+function followLive(name,btn){btn.innerText='Following';}
 function sendLiveCmt(i){
 let inp=document.getElementById('liveInp'+i);
 let t=inp.value.trim();if(!t) return;
 let pid=products[i]?products[i].id:i;
+if(!liveJoined[pid]){alert('Pehle Live Join Karo');return;}
 if(!liveComments[pid]) liveComments[pid]=[];
 liveComments[pid].push({u:(U.name||'Guest'),t:t});
-inp.value='';renderLive();
+if(liveComments[pid].length>30) liveComments[pid]=liveComments[pid].slice(-30);
+broadcastLive(pid,'cmt',{u:(U.name||'Guest'),t:t});
+inp.value='';
+let box=document.getElementById('cmtBox-'+pid);if(box){box.innerHTML=liveComments[pid].slice(-30).map(c=>`<div class="live-cmt"><b>${c.u}:</b> ${c.t}</div>`).join('');}
 }
 let currentPage='';
 async function loadAllData(){
@@ -2246,36 +2318,60 @@ async function shareReceipt(){
 }
 function showTrTab(n){[1,2].forEach(i=>{document.getElementById('tr-tab'+i).style.display=i==n?'block':'none';document.getElementById('trtab'+i).classList.toggle('active',i==n);});}
 function updateTrMsg(){let p=trList.filter(x=>x.status=='Pending');let c=trList.filter(x=>x.status=='Confirmed');document.getElementById('trPending').innerHTML=p.length?p.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Pending</b></div>`).join(''):'No pending transfer';document.getElementById('trConfirmed').innerHTML=c.length?c.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Confirmed</b></div>`).join(''):'No confirmed transfer';let b=document.getElementById('msgBadge');if(b){let total=trList.length;if(total>0){b.style.display='flex';b.innerText=total;}else{b.style.display='none';}}}
-function openSellerPage(p){showPage(p);if(p=='seller-live'){let sel=document.getElementById('liveProduct');sel.innerHTML='<option value="">Live Me Konsa Product Bechna Hai?</option>'+myProds.map((x)=>`<option value="${x.id}">${x.name} - Rs ${getDisplayPrice(x)}</option>`).join('');}if(p=='seller-products'||p=='seller-orders'||p=='seller-vouchers'){updateSeller();updateVoucherList();}}
+function openSellerPage(p){showPage(p);if(p=='seller-live'){let sel=document.getElementById('liveProduct');sel.innerHTML='<option value="">Live Me Konsa Product Bechna Hai?</option>'+myProds.map((x)=>`<option value="${x.id}">${x.name} - Rs ${getDisplayPrice(x)}</option>`).join('');checkFbLiveConnected();}if(p=='seller-products'||p=='seller-orders'||p=='seller-vouchers'){updateSeller();updateVoucherList();}}
 function showSellerTab(n){let m={1:'seller-add',2:'seller-products',3:'seller-orders',4:'seller-vouchers',5:'seller-live'};openSellerPage(m[n]||'seller-add');}
 let sellerLiveStream=null;
-async function startSellerLive(){
-let id=document.getElementById('liveProduct').value;
-let title='Live Sale';
-if(!id){alert('Pehle Product Select Karo');return;}
-let v=document.getElementById('sellerLiveVideo');
-if(!v){return;}
+async function checkFbLiveConnected(){
+let btn=document.getElementById('fbConnectBtn');let box=document.getElementById('liveStartBox');if(!btn)return;
 try{
-sellerLiveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});
-v.style.display='block'; v.srcObject=sellerLiveStream; await v.play();
-}catch(e){alert('Camera Permission Do');return;}
-let p=myProds.find(x=>String(x.id)===String(id));
-if(!p){return;}
-p.isLive=true; p.liveTitle=title; p.liveStartedAt=Date.now();
-let gp=products.find(x=>String(x.id)===String(id));
-if(gp){gp.isLive=true; gp.liveTitle=title; gp.liveStartedAt=Date.now();}
-await d1Save('products',p);
-save(); document.getElementById('liveStatus').innerText='LIVE ON - '+p.name+' | '+title;
+let r=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID+'&select=fb_live_connected',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
+let j=await r.json();let ok=j&&j[0]&&j[0].fb_live_connected;
+if(ok){btn.style.display='none';if(box)box.style.display='block';U.fbLiveConnected=true;}
+else{btn.style.display='block';if(box)box.style.display='none';}
+}catch(e){btn.style.display='block';}
+}
+async function connectFbLive(){
+if(!window.FB){alert('Internet Check Karo');return;}
+FB.login(async function(res){
+if(!res.authResponse){alert('Facebook Connect Cancel');return;}
+try{
+let token=res.authResponse.accessToken;
+let r=await fetch('https://graph.facebook.com/v19.0/me/accounts?access_token='+token);
+let j=await r.json();let page=j.data&&j.data[0];
+if(!page){alert('Pehle Facebook Page Banao');return;}
+await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({fb_page_id:page.id,fb_page_token:page.access_token,fb_live_connected:true})});
+U.fbLiveConnected=true;
+document.getElementById('fbConnectBtn').style.display='none';document.getElementById('liveStartBox').style.display='block';
+alert('Facebook Live Connect Ho Gaya - Ab Dobara Nahi Karna Parega');
+}catch(e){alert('Connect Fail - Dobara Dabao');}
+},{scope:'pages_manage_posts,pages_read_engagement,publish_video'});
+}
+async function startSellerLive(){
+if(!U.fbLiveConnected){await checkFbLiveConnected();if(!U.fbLiveConnected){alert('Pehle Facebook Connect Karo');return;}}
+let id=document.getElementById('liveProduct').value;
+if(!id){alert('Pehle Product Select Karo');return;}
+let v=document.getElementById('sellerLiveVideo');if(!v)return;
+try{sellerLiveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});v.style.display='block';v.srcObject=sellerLiveStream;await v.play();}catch(e){alert('Camera Permission Do');return;}
+let p=myProds.find(x=>String(x.id)===String(id));if(!p)return;
+p.isLive=true;p.liveTitle='Live Sale';p.liveStartedAt=Date.now();p.likes=0;p.views=0;
+let gp=products.find(x=>String(x.id)===String(id));if(gp){gp.isLive=true;gp.liveTitle='Live Sale';gp.liveStartedAt=Date.now();gp.likes=0;gp.views=0;}
+curLiveId=id;joinLive(id);
+await d1Save('products',p);save();
+document.getElementById('liveStatus').innerText='LIVE ON - '+p.name+' | Facebook Connected';
 }
 async function endSellerLive(){
-if(sellerLiveStream){sellerLiveStream.getTracks().forEach(t=>t.stop()); sellerLiveStream=null;}
-let v=document.getElementById('sellerLiveVideo');
-if(v){v.style.display='none'; v.srcObject=null;}
+let pid=curLiveId||'';
+if(pid) broadcastLive(pid,'end',{});
+if(sellerLiveStream){sellerLiveStream.getTracks().forEach(t=>t.stop());sellerLiveStream=null;}
+let v=document.getElementById('sellerLiveVideo');if(v){v.style.display='none';v.srcObject=null;}
 let myId=U.name||'Seller';
-for(let p of myProds){ if(p.seller===myId && p.isLive){ p.isLive=false; await d1Save('products',p); } }
-products.forEach(p=>{if(p.seller===myId)p.isLive=false;});
-save();
-let st=document.getElementById('liveStatus'); if(st) st.innerText='Live End Ho Gaya';
+for(let p of myProds){if(p.seller===myId&&p.isLive){p.isLive=false;p.liveTitle='';p.liveStartedAt=0;p.views=0;p.likes=0;await d1Save('products',p);}}
+products.forEach(p=>{if(p.seller===myId){p.isLive=false;p.liveTitle='';p.liveStartedAt=0;p.views=0;p.likes=0;}});
+// LIVE KHATAM = SAB KHATAM - RAM SE SAB CLEAN - KAHIN SAVE NAHI
+if(pid){liveComments[pid]=[];liveLikesCount[pid]=0;liveJoinedIds[pid]={};leaveLive(pid);}
+liveComments={};liveLikesCount={};liveJoined={};liveJoinedIds={};curLiveId='';
+save();renderLive();
+let st=document.getElementById('liveStatus');if(st)st.innerText='Live End Ho Gaya - Sab Clean';
 }
 function openGallery(id){let old=document.getElementById(id);let n=old.cloneNode(true);old.parentNode.replaceChild(n,old);n.click();}
 let compressedImgs=[];
