@@ -1708,6 +1708,14 @@ updateUI();updateSeller();updateVoucherList();updateTrMsg();updateDots();renderF
 function updateDots(){let totalUnread=Object.values(unread).reduce((a,b)=>a+b,0);document.getElementById('dot-home').style.display=products.some(p=>p.flashPrice)?'block':'none';document.getElementById('dot-flash').style.display=products.some(p=>p.flashPrice)?'block':'none';document.getElementById('dot-cart').style.display=cart.length?'block':'none';document.getElementById('dot-notif').style.display=(totalUnread>0||trList.filter(x=>x.status=='Pending').length>0)?'block':'none';document.getElementById('dot-jspay').style.display=hist.length?'block':'none';}
 function setTxt(id,txt){let e=document.getElementById(id);if(e)e.innerText=txt;}
 function setHtml(id,html){let e=document.getElementById(id);if(e)e.innerHTML=html;}
+async function refreshBalance(){
+try{
+let r=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID+'&select=balance,earning',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
+let j=await r.json();
+if(j&&j[0]&&j[0].balance!=null){balance=parseFloat(j[0].balance)||0;if(j[0].earning!=null)U.earning=parseFloat(j[0].earning)||0;saveU();updateUI();}
+}catch(e){}
+}
+setInterval(()=>{if(['jspay','transactions','home','me','trmsg'].includes(currentPage))refreshBalance();},8000);
 function updateUI(){
 setTxt('cartCount',cart.length);setTxt('cartCount2',cart.length);
 setTxt('topCartCount',cart.length);
@@ -1958,7 +1966,11 @@ await d1Delete('products',p.id);
 products=products.filter(x=>String(x.id)!==String(p.id));
 myProds=myProds.filter(x=>String(x.id)!==String(p.id));
 }else{if(p)await d1Save('products',p);}
-JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',courier:{name:selCourier.name,price:selCourier.price},payMethod:selPay,payStatus:isCOD?'Unpaid':'Pending',payExpireAt:payExpireAt,total:tot,status:firstStatus,tracking:[],stars:0,createdAt:Date.now(),deliveredAt:0});
+let trackId='TRK-'+Date.now().toString().slice(-8);
+let buyerLat=parseFloat(localStorage.getItem('js_buyer_lat')||'34.0151'),buyerLng=parseFloat(localStorage.getItem('js_buyer_lng')||'71.5249');
+let sellerLat=34.0151,sellerLng=71.5249;
+try{let m=(c.sellerLoc||U.shopCity||'').match(/q=(-?[\d.]+),(-?[\d.]+)/);if(m){sellerLat=parseFloat(m[1]);sellerLng=parseFloat(m[2]);}}catch(e){}
+JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,trackId:trackId,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc,lat:buyerLat,lng:buyerLng},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',sellerLat:sellerLat,sellerLng:sellerLng,buyerLat:buyerLat,buyerLng:buyerLng,courier:{name:selCourier.name,price:selCourier.price},courierStatus:'Courier Pickup Ke Liye Aa Raha Hai',payMethod:selPay,payStatus:isCOD?'Unpaid':'Pending',payExpireAt:payExpireAt,total:tot,status:firstStatus,tracking:[{status:'Order Placed',time:Date.now(),lat:sellerLat,lng:sellerLng,label:'Seller - Pickup'}],stars:0,createdAt:Date.now(),deliveredAt:0});
 }
 saveJSOrders();
 let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';if(btn) unlockBtn(btn,'Place Order');lockOff();alert('Order Confirmed! Order No: '+orderNo);showPage('cart');renderJSOrders();
@@ -2037,17 +2049,16 @@ let mine=JS_ORDERS.filter(o=>o.seller_uid==myUID||o.seller==(U.name||'Seller'));
 el.innerHTML=mine.length?mine.map(o=>`<div class="hist-item" style="display:block"><b>${o.orderNo}</b> - ${o.product.name} x ${o.product.qty} - Rs ${o.product.price}<br><span style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Location: ${o.buyer.location}<br>Courier: ${o.courier.name} - Rs ${o.courier.price} - Payment: ${o.payMethod} - ${o.payStatus}<br>Status: ${o.status}</span><br>${o.status=='to_pay'?`<span style="font-size:12px;color:#e60016">Waiting for Payment</span>`:''}${o.status=='to_ship'?`<button onclick="sellerPickupOrder('${o.id}')" style="background:#e60016;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:bold">Pickup</button>`:''}</div>`).join(''):'No order yet.';
 }
 function sellerAcceptOrder(id){let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;o.status='accepted';saveJSOrders();renderJSOrders();}
-function sellerPickupOrder(id){
+async function sellerPickupOrder(id){
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
 if(o.status=='to_receive'){alert('Already In To Receive');return;}
 if(!confirm('Pickup This Order? After Pickup Cancel Is Blocked')) return;
-o.status='to_receive';
-o.deliveredAt=Date.now();
-if(!o.tracking) o.tracking=[];
-o.tracking.push({status:'Pickup - Seller Pickup Done',time:Date.now()});
-saveJSOrders();
-renderJSOrders();
-renderToPayShip();
+o.status='to_receive';o.deliveredAt=Date.now();o.courierStatus='Courier Pickup Ke Liye Aa Raha Hai';
+if(!o.tracking)o.tracking=[];
+o.tracking.push({status:'Pickup - Seller Pickup Done',time:Date.now(),lat:o.sellerLat||34.0151,lng:o.sellerLng||71.5249,label:'Seller - Pickup Done'});
+await saveJSOrders();renderJSOrders();renderToPayShip();
+try{await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"INSERT OR REPLACE INTO orders (id,data) VALUES (?,?)",args:[{type:"text",value:String(o.id)},{type:"text",value:JSON.stringify(o)}]}}]})});}catch(e){}
+pushNotif('Order Pickup','Order '+o.orderNo+' Pickup Ho Gaya - To Receive Me Gaya',Date.now(),{});
 alert('Pickup Done - Moved To User To Receive - Cancel Blocked Now');
 }
 async function deleteJSOrder(id){
@@ -2066,18 +2077,27 @@ let c=parseInt(localStorage.getItem('js_cancel_count')||'0')+1;localStorage.setI
 deleteJSOrder(id);
 if(c>=5)alert('5 Times Cancel - COD Blocked');
 }
-function sellerCancelOrder(id){
+async function sellerCancelOrder(id){
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-if(o.status=='to_receive'||o.status=='shipped'||o.status=='out_for_delivery'||o.status=='delivered'){alert('Cannot Cancel Now - Order Is In To Receive');return;}
+if(o.status=='to_receive'||o.status=='delivered'){alert('Cannot Cancel Now - Order Is In To Receive');return;}
 if(!confirm('Cancel This Order?')) return;
 let p=products.find(x=>String(x.id)===String(o.product.id));
-if(p){p.stock=(parseInt(p.stock||0)+parseInt(o.product.qty||1));d1Save('products',p);}
+if(p){p.stock=(parseInt(p.stock||0)+parseInt(o.product.qty||1));await d1Save('products',p);}
 if(o.payStatus=='Paid'&&o.payMethod=='JS Pay Wallet'){
-balance+=o.total;updateSupabaseMoney(balance,U.earning||0);
-hist.unshift({text:'Refund - Order Cancelled By Seller - '+o.orderNo,amt:'+ Rs '+o.total});
+let amt=o.total;
+// Seller Ka Paisa Wapas Buyer Ko - Supabase Se Refund
+try{
+let r=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+o.buyer.uid+'&select=balance',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
+let j=await r.json();let bBal=(j&&j[0])?parseFloat(j[0].balance||0):0;
+await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+o.buyer.uid,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({balance:bBal+amt})});
+await fetch(SUPABASE_URL+'/rest/v1/transactions',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({uid:o.buyer.uid,type:'refund',method:'JS Pay Wallet',amount:amt,trx_id:o.orderNo,status:'confirmed'})});
+}catch(e){}
+if(o.buyer.uid==myUID){balance+=amt;await updateSupabaseMoney(balance,U.earning||0);}
+hist.unshift({text:'Refund - Order Cancelled By Seller - '+o.orderNo,amt:'+ Rs '+amt});
+pushNotif('Order Cancelled','Refund Rs '+amt+' - '+o.orderNo,Date.now(),{});
 }
-deleteJSOrder(id);
-alert('Order Cancelled - All Cleaned');
+await deleteJSOrder(id);
+alert('Order Cancelled - Refund Auto Ho Gaya');
 }
 function buyerToReceive(id){
   let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
@@ -2342,6 +2362,7 @@ else{btn.style.display='block';if(box)box.style.display='none';}
 }
 async function connectFbLive(){
 if(!window.FB){alert('Internet Check Karo');return;}
+try{FB.init({appId:"PASTE_YOUR_FACEBOOK_APP_ID_HERE",cookie:true,xfbml:false,version:'v19.0'});}catch(e){}
 FB.login(async function(res){
 if(!res.authResponse){alert('Facebook Connect Cancel');return;}
 try{
@@ -2612,14 +2633,13 @@ async function renderToPayShip(){
 await loadJSOrders();
 if(document.getElementById('myOrders')) renderJSOrders();
 let myName=U.name||'Seller';
-let myOrders = JS_ORDERS.filter(o=> (o.buyer && o.buyer.uid==myUID) || o.seller_uid==myUID || o.seller==myName || (o.seller_uid==''&&o.seller==myName));
-let payEl=document.getElementById('toPayList');
-let shipEl=document.getElementById('toShipList');
-let recEl=document.getElementById('toReceiveList');
+let myOrders=JS_ORDERS.filter(o=>(o.buyer&&o.buyer.uid==myUID)||o.seller_uid==myUID||o.seller==myName);
+let payEl=document.getElementById('toPayList');let shipEl=document.getElementById('toShipList');let recEl=document.getElementById('toReceiveList');
 let isSellerOrder=(o)=>o.seller_uid==myUID||o.seller==myName;
-if(payEl) payEl.innerHTML=myOrders.filter(o=>o.status=='to_pay').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(isSellerOrder(o)?'(SELLER)':'(BUYER)')+'</span><b>Rs '+o.total+'</b></div><button onclick="payNowOrder(\''+o.id+'\')">Pay Now</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Pay';
-if(shipEl) shipEl.innerHTML=myOrders.filter(o=>o.status=='to_ship'||o.status=='accepted'||o.status=='pickup').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(isSellerOrder(o)?'(SELLER)':'(BUYER)')+'<br>Buyer: '+(o.buyer?o.buyer.name:'')+'</span><b>'+o.status+'</b></div>'+(isSellerOrder(o)?'<button onclick="sellerPickupOrder(\''+o.id+'\')">Pickup</button><button onclick="sellerCancelOrder(\''+o.id+'\')" style="background:#333;margin-top:6px">Cancel Order</button>':'<button onclick="buyerCancelOrder(\''+o.id+'\')" style="background:#333;margin-top:6px">Cancel Order</button>')+'<button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Ship';
-if(recEl) recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(isSellerOrder(o)?'(SELLER)':'(BUYER)')+'</span><b>To Receive</b></div><button onclick="buyerToReceive(\''+o.id+'\')">Received</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Receive';
+let card=(o,btns)=>`<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px;color:#666">Order No: ${o.orderNo} | Track: ${o.trackId||'-'}</div><div style="font-size:12px">Price: Rs ${o.product.price} x ${o.product.qty} | <b>Total: Rs ${o.total}</b></div><div style="font-size:12px;color:#666">Pay: ${o.payMethod} - ${o.payStatus}</div>${isSellerOrder(o)?`<div style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Address: ${o.buyer.location}</div>`:`<div style="font-size:12px">Seller: ${o.seller}</div>`}</div></div><div style="display:flex;gap:8px;margin-top:10px">${btns}</div></div>`;
+if(payEl)payEl.innerHTML=myOrders.filter(o=>o.status=='to_pay').map(o=>card(o,`<button onclick="payNowOrder('${o.id}')">Pay Now</button><button onclick="openTrackMap('${o.id}')" style="background:#333">Track</button>`)).join('')||'No order in To Pay';
+if(shipEl)shipEl.innerHTML=myOrders.filter(o=>o.status=='to_ship'||o.status=='accepted').map(o=>card(o,isSellerOrder(o)?`<button onclick="sellerPickupOrder('${o.id}')">Pickup</button><button onclick="sellerCancelOrder('${o.id}')" style="background:#333">Cancel</button>`:`<button onclick="buyerCancelOrder('${o.id}')" style="background:#333">Cancel</button><button onclick="openTrackMap('${o.id}')" style="background:#333">Track</button>`)).join('')||'No order in To Ship';
+if(recEl)recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive').map(o=>card(o,`<button onclick="buyerToReceive('${o.id}')">Received</button><button onclick="openTrackMap('${o.id}')" style="background:#333">Track &gt; ${o.trackId||''}</button>`)).join('')||'No order in To Receive';
 }
 function buyerRefundOrder(id){
   let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
@@ -2721,41 +2741,26 @@ async function openChatWithClean(chatId){
 </script>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<div id="page-trackmap" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Track Map</b></div><div id="trackMap" style="height:400px;width:100%"></div><div id="trackList" class="box"></div></div>
+<div id="page-trackmap" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Track Map</b></div><div id="trackMap" style="height:400px;width:100%;position:relative"></div><div id="trackList" class="box"></div></div>
 <script>
-let _trackMap=null;
 async function openTrackMap(id){
-  showPage('trackmap');
-  let o=JS_ORDERS.find(x=>x.id==id);
-  // Turso se Naya Order lao - Taake Naya Status + Naya Pin aaye
-  try{
-    let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT data FROM orders WHERE id=?",args:[{type:"text",value:String(id)}]}}]})});
-    let j=await r.json();
-    let fresh=JSON.parse(j.results[0].response.result.rows[0][0].value);
-    if(fresh) o=fresh;
-  }catch(e){}
-  if(!o) return;
-  setTimeout(()=>{
-    if(_trackMap){ _trackMap.remove(); _trackMap=null; }
-    document.getElementById('trackMap').innerHTML='';
-    let map=L.map('trackMap').setView([30.3753,69.3451],6);
-    _trackMap=map;
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-    let pts=(o.tracking||[]).filter(t=>t.lat&&t.lng);
-    if(!pts.length) pts=[{lat:33.6844,lng:73.0479,label:'Peshawar - Pickup'}];
-    pts.forEach(p=>{ L.marker([p.lat,p.lng]).addTo(map).bindPopup(p.label||p.status); });
-    L.polyline(pts.map(p=>[p.lat,p.lng]),{color:'#f00016'}).addTo(map);
-    document.getElementById('trackList').innerHTML=pts.map(p=>'<div class="hist-item"><span>'+(p.label||p.status)+'</span><b>'+(p.time||'')+'</b></div>').join('');
-    // Har 15 Second me Map Refresh - Naya Pin aate hi dikhega
-    if(window._mapTimer) clearInterval(window._mapTimer);
-    window._mapTimer=setInterval(()=>{ openTrackMap(id); }, 15000);
-  },300);
+showPage('trackmap');
+let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
+let sLat=o.sellerLat||34.0151,sLng=o.sellerLng||71.5249,bLat=o.buyerLat||34.0151,bLng=o.buyerLng||71.5249;
+let gUrl='https://www.google.com/maps/dir/'+sLat+','+sLng+'/'+bLat+','+bLng;
+document.getElementById('trackMap').innerHTML=`<iframe src="https://maps.google.com/maps?q=${sLat},${sLng}&z=13&output=embed" style="width:100%;height:100%;border:0"></iframe><div style="position:absolute;bottom:10px;left:10px;right:10px;background:white;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2)"><img src="${o.product.img}" style="width:45px;height:45px;border-radius:8px;object-fit:cover"><div style="flex:1"><b style="font-size:13px">${o.product.name}</b><div style="font-size:11px;color:#666">Track ID: ${o.trackId||'-'} | ${o.courierStatus||'Courier Pickup Ke Liye Aa Raha Hai'}</div></div><button onclick="window.open('${gUrl}','_blank')" style="background:#e60016;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold">Open Live Map</button></div>`;
+document.getElementById('trackList').innerHTML=`<div class="hist-item"><span>📍 Seller - Parcel Yahan Hai</span><b>${sLat.toFixed(4)}, ${sLng.toFixed(4)}</b></div><div class="hist-item"><span>🏠 User - Parcel Yahan Tak Jayega</span><b>${o.buyer.location||''}</b></div><div class="hist-item"><span>Track ID</span><b>${o.trackId||'-'}</b></div>`+(o.tracking||[]).map(t=>`<div class="hist-item"><span>${t.status}</span><b>${new Date(t.time).toLocaleString()}</b></div>`).join('');
 }
 render();
 d1LoadProducts();
 let JS_NOTIFS=[];
 let JS_NOTIF_ALL=[];
+window.saveFcmToken=async function(token){
+localStorage.setItem('fcm_token',token);
+try{await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({fcm_token:token})});}catch(e){}
+};
 function pushNotif(title,msg,time,detail){
+try{if(window.JSApp&&JSApp.notify)JSApp.notify(title,msg);}catch(e){}
 JS_NOTIFS.unshift({id:'N'+Date.now(),title:title,msg:msg,time:time||Date.now(),detail:detail||{}});
 if(JS_NOTIFS.length>100) JS_NOTIFS=JS_NOTIFS.slice(0,100);
 localStorage.setItem('JS_NOTIFS',JSON.stringify(JS_NOTIFS));
