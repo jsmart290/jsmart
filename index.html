@@ -716,7 +716,7 @@ button:active{transform:scale(.97)}
 <div onclick="showPage('flash')" id="nav-flash"><svg class="ic-s" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>Flash Sale<span class="noti-dot" id="dot-flash"></span></div>
 <div onclick="showPage('cart')" id="nav-cart"><svg class="ic-s" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2.5 12h11L21 7H6"/></svg>Cart <span id="cartCount">0</span><span class="noti-dot" id="dot-cart"></span></div>
 <div onclick="showPage('live')" id="nav-live"><svg class="ic-s" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M10 10l5 2.5-5 2.5z"/></svg>Live & Video<span class="noti-dot" id="dot-live"></span></div>
-<div onclick="showPage('notif')" id="nav-notif"><svg class="ic-s" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notification<span class="noti-dot" id="dot-notif"></span></div>
+<div onclick="renderNotifications();showPage('notif')" id="nav-notif"><svg class="ic-s" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notification<span class="noti-dot" id="dot-notif"></span></div>
 <div onclick="showPage('me')" id="nav-me"><svg class="ic-s" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Me<span class="noti-dot" id="dot-me"></span></div>
 </div>
 <script>
@@ -856,6 +856,20 @@ if(filterType=='video') list=list.filter(x=>x.type=='video');
 if(filterType=='all') list=list.filter(x=>x.type!='none');
 return '<div class="tk-feed">'+list.map(({p,i,type})=>{
 let isLive=type=='live';
+if(filterType=='video'){
+return `<div class="tk-item" style="height:auto;min-height:calc(100vh - 210px);background:#000;display:flex;flex-direction:column">
+<div style="position:relative;flex:1;min-height:420px;background:#000" onclick="openDetail(${i})">
+${p.videoUrl?`<video src="${p.videoUrl}" controls playsinline style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"></video>`:(p.img?`<img src="${p.img}" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">`:`<div style="width:100%;height:100%;background:#111"></div>`)}
+<span class="tk-view">${p.views||0} Views</span>
+</div>
+<div style="background:#fff;padding:12px;border-radius:16px 16px 0 0;margin-top:-16px;position:relative;z-index:3">
+<div style="display:flex;gap:10px;align-items:center"><div class="dp" style="width:38px;height:38px;font-size:14px">${(p.seller||'S')[0].toUpperCase()}</div><div style="flex:1;min-width:0"><b style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.seller||'Seller'}</b><span style="font-size:11px;color:#888">${p.cat||''}</span></div></div>
+<div style="font-size:14px;font-weight:bold;margin-top:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-top:6px"><b style="color:#f00016;font-size:18px">Rs ${getDisplayPrice(p)}</b><span style="font-size:11px;color:#888">${p.stock!=null?('Stock: '+p.stock):''}</span></div>
+<button onclick="event.stopPropagation();addCart(${i});lockBtn(this)" style="width:100%;background:#e60016;color:white;border:none;padding:12px;border-radius:10px;font-weight:bold;margin-top:10px">Add to Cart</button>
+</div>
+</div>`;
+}
 let cmts=liveComments[p.id]||[];
 let cmtHtml=isLive?`<div class="live-comments">${cmts.slice(-3).map(c=>`<div class="live-cmt"><b>${c.u}:</b> ${c.t}</div>`).join('')}</div>`:'';
 let bottomHtml='';
@@ -864,13 +878,8 @@ bottomHtml=`<div class="tk-bottom"><div class="tk-seller"><div class="dp">${(p.s
 }else{
 bottomHtml=`<div class="tk-bottom"><div class="tk-seller" onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')"><div class="dp">${(p.seller||'S')[0].toUpperCase()}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Video</div></div><button class="tk-follow" onclick="event.stopPropagation();followLive('${p.seller||'Seller'}',this)">${liveFollow[p.seller]?'Following':'Follow'}</button></div><div style="font-size:13px;margin-top:8px">${p.name}</div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div>`;
 }
-let rightHtml='';
 let likeKey=p.id||i;
-if(isLive){
-rightHtml=`<div class="tk-right" onclick="event.stopPropagation()"><button class="tk-cbtn ${liveLikes[likeKey]?'on':''}" onclick="likeLive('${likeKey}',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><div class="tk-cnum">${p.likes||0}</div><button class="tk-cbtn" onclick="document.getElementById('liveInp${i}').focus()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7L4 21l2-5.5A8 8 0 1 1 21 12z"/><path d="M8 10h8M8 13h5"/></svg></button><div class="tk-cnum">${cmts.length}</div></div>`;
-}else{
-rightHtml=`<div class="tk-right" onclick="event.stopPropagation()"><button class="tk-cbtn ${liveLikes[likeKey]?'on':''}" onclick="likeLive('${likeKey}',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><div class="tk-cnum">${p.likes||0}</div></div>`;
-}
+let rightHtml=`<div class="tk-right" onclick="event.stopPropagation()"><button class="tk-cbtn ${liveLikes[likeKey]?'on':''}" onclick="likeLive('${likeKey}',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><div class="tk-cnum">${p.likes||0}</div>${isLive?`<button class="tk-cbtn" onclick="document.getElementById('liveInp${i}').focus()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7L4 21l2-5.5A8 8 0 1 1 21 12z"/><path d="M8 10h8M8 13h5"/></svg></button><div class="tk-cnum">${cmts.length}</div>`:''}</div>`;
 return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" controls playsinline></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}${isLive?`<span class="tk-live-tag">LIVE</span><span class="tk-view">${p.views||0} Watching</span>`:`<span class="tk-view">${p.views||0} Views</span>`}${cmtHtml}${rightHtml}${bottomHtml}</div>`;
 }).join('')+'</div>';
 };
@@ -917,7 +926,7 @@ function renderPage(p){
   if(p=='checkout')renderCheckout();
   if(p=='settings'||p=='seller-settings')fillSettings();
   if(p=='live')renderLive();
-  if(p=='notif')renderNotif();
+  if(p=='notif')renderNotifications();
   if(p=='chats')renderChatsList();
   if(p=='seller-chats')renderSellerChatsList();
   if(p=='topay'||p=='toship'||p=='toreceive'||p=='seller-orders')renderToPayShip();
@@ -968,7 +977,7 @@ function getDisplayPrice(p){if(p.flashPrice && p.flashEnd && new Date(p.flashEnd
 function sellerDP(name){return name? name[0].toUpperCase():'S';}
 function flashLeft(p){if(!p.flashEnd)return '02:15:30';let d=new Date(p.flashEnd)-new Date();if(d<0)return '00:00:00';let h=Math.floor(d/3600000);let m=Math.floor(d%3600000/60000);let s=Math.floor(d%60000/1000);return (h<10?'0'+h:h)+':'+(m<10?'0'+m:m)+':'+(s<10?'0'+s:s);}
 function renderFlash(){let f=products.filter(p=>p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date());document.getElementById('flashGrid').innerHTML=f.map(p=>{let oi=products.indexOf(p);return `<div class="card" onclick="openDetail(${oi})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">Ends: ${flashLeft(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${oi})" style="flex:1">Add to Cart</button></div></div>`;}).join('');document.getElementById('flashTimer').innerText=f.length?flashLeft(f[0]):'00:00:00';}
-function renderNotif(){let items=[];hist.forEach(h=>items.push(h.text+' - '+h.amt));trList.forEach(t=>items.push('Transfer '+t.method+' Rs '+t.amt+' '+t.status));Object.keys(chats).forEach(k=>items.push('Chat: '+k));Object.keys(sellerChats).forEach(k=>items.push('Seller Chat: '+k));document.getElementById('notifList').innerHTML=items.length?items.map(x=>`<div class="box">${x}</div>`).join(''):'<div class="box">No notification</div>';unread={};save();}
+function renderNotif(){renderNotifications();unread={};save();}
 async function signupWithEmail(){
 if(!lockOn())return;
 let e=document.getElementById('suEmail').value.trim().toLowerCase();
@@ -1649,17 +1658,83 @@ document.getElementById('statProd').innerText=myProds.length;
 let sale=myProds.reduce((a,p)=>a+p.price,0);
 document.getElementById('statSale').innerText='Rs '+sale;
 document.getElementById('statEarn').innerText='Rs '+Math.floor(sale*0.9);
-document.getElementById('myProducts').innerHTML=myProds.length?myProds.map((p,idx)=>`<div class="hist-item" style="display:block"><span><b>${p.name}</b> - Rs ${getDisplayPrice(p)} ${p.flashPrice?'| Flash: Rs '+p.flashPrice+' till '+p.flashEnd:''} ${p.brand?'| Brand: '+p.brand:''}</span><br><button onclick="editProduct(${idx})" style="background:#f00016;color:white;border:none;padding:6px 12px;border-radius:5px;margin:5px 5px 0 0">Edit</button><button onclick="deleteProduct(${idx})" style="background:#333;color:white;border:none;padding:6px 12px;border-radius:5px">Delete</button></div>`).join(''):'No product yet';
+document.getElementById('myProducts').innerHTML=myProds.length?myProds.map((p,idx)=>{
+let thumb=(p.imgs&&p.imgs[0])?p.imgs[0]:p.img||'';
+let thumbHtml=thumb?`<img src="${thumb}" style="width:70px;height:70px;object-fit:cover;border-radius:10px;flex:0 0 70px">`:`<div style="width:70px;height:70px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 70px">📦</div>`;
+let videoBadge=p.videoUrl?`<span style="font-size:10px;background:#000;color:#fff;padding:2px 6px;border-radius:10px">▶ Video</span>`:'';
+return `<div class="hist-item" style="display:block"><div style="display:flex;gap:10px;align-items:flex-start">${thumbHtml}<div style="flex:1"><b>${p.name}</b> ${videoBadge}<br><span style="font-size:13px">Rs ${getDisplayPrice(p)} ${p.flashPrice?'| Flash: Rs '+p.flashPrice+' till '+p.flashEnd:''}</span><br><span style="font-size:12px;color:#666">${p.brand?'Brand: '+p.brand+' | ':''}${p.cat||''} | Stock: ${p.stock==null?'':p.stock}</span></div></div><div style="display:flex;gap:8px;margin-top:8px"><button onclick="editProduct(${idx})" style="flex:1;background:#f00016;color:white;border:none;padding:8px;border-radius:8px;font-weight:bold">Edit</button><button onclick="deleteProduct(${idx});lockBtn(this)" style="flex:1;background:#333;color:white;border:none;padding:8px;border-radius:8px;font-weight:bold">Delete</button></div></div>`;
+}).join(''):'No Product Yet';
 }
 function addCart(i){cart.push(products[i]);let idx=cart.length-1;cartSel.push(idx);cartQty[idx]=1;save();showPage('cart');}
 function removeCart(i){cart.splice(i,1);cartSel=cartSel.filter(x=>x!=i).map(x=>x>i?x-1:x);save();}
-function openDetail(i){curDetail=i;let p=products[i];let on=p.sellerOnline?'● Online':'○ Offline';let col=p.sellerOnline?'#2e7d32':'#888';document.getElementById('detailBox').innerHTML=`<img src="${p.img}" style="width:100%;height:300px;object-fit:cover"><div class="box"><h3>${p.name}</h3><div class="p" style="color:#f00016;font-weight:bold;font-size:20px">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.cat}</div><p style="font-size:13px;line-height:20px;margin-top:8px">${p.brand?'Brand: '+p.brand:''}</p><div style="display:flex;gap:8px"><button onclick="openChat('${p.seller||'Seller'}')" style="width:50px">💬</button><button onclick="addCart(${i})" style="flex:1">Add to Cart</button></div></div><div class="box" onclick="openChat('${p.seller||'Seller'}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp">${sellerDP(p.seller)}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;color:${col}">${on}</div></div><div style="font-size:20px">💬</div></div></div><div class="box"><div style="display:flex;align-items:center;gap:10px"><div class="dp dp-sm">${(U.dp?`<img src="${U.dp}">`:(U.name||'G')[0].toUpperCase())}</div><div><b>${U.name||'Guest'}</b><div style="font-size:11px;color:#666">You</div></div></div></div>`;document.getElementById('detailMore').innerHTML=products.filter((x,j)=>j!=i).slice(0,4).map((p,j)=>{let oi=products.indexOf(p);return `<div class="card" onclick="openDetail(${oi})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${oi})" style="flex:1">Add to Cart</button></div></div>`;}).join('');showPage('detail');}
-function openChat(seller){let ck='JS_CHAT_'+seller;let mm=[];try{mm=JSON.parse(localStorage.getItem(ck)||'[]');}catch(e){}if(mm.length){let last=mm[mm.length-1].time||0;if(Date.now()-last>7*24*60*60*1000){localStorage.removeItem(ck);alert('Chat 7 Din purani thi, Clean ho gayi');return;}}chatMode='user';curChat=seller;document.getElementById('chatHead').innerHTML=`<div class="dp dp-sm">${sellerDP(seller)}</div><div><b>${seller}</b><div style="font-size:11px;color:#aaffaa">● Online</div></div>`;unread[seller]=0;save();renderChat();showPage('chat');}
-function openSellerChat(buyer){chatMode='seller';curChat=buyer;document.getElementById('chatHead').innerHTML=`<div class="dp dp-sm">${sellerDP(buyer)}</div><div><b>${buyer}</b><div style="font-size:11px;color:#aaffaa">● Online</div></div>`;save();renderChat();showPage('chat');}
-function renderChat(){let list=(chatMode=='seller'?sellerChats[curChat]:chats[curChat])||[];document.getElementById('chatBox').innerHTML=list.length?list.map(m=>`<div class="chat-bubble ${m.me?'chat-me':'chat-other'}">${m.text}</div>`).join(''):'<div style="font-size:12px;color:#888;text-align:center">Chat start karen</div>';document.getElementById('chatBox').scrollTop=9999;}
+function openDetail(i){
+curDetail=i;
+let p=products[i];
+let on=p.sellerOnline?'● Online':'○ Offline';
+let col=p.sellerOnline?'#2e7d32':'#888';
+let sellerImg=p.sellerDP||((p.seller==(U.name||'Seller'))?U.dp:'');
+let sellerAvatar=sellerImg?`<img src="${sellerImg}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:(p.seller||'S')[0].toUpperCase();
+let imgs=(p.imgs&&p.imgs.length)?p.imgs:(p.img?[p.img]:[]);
+let galleryItems='';
+if(p.videoUrl){galleryItems+=`<video src="${p.videoUrl}" controls playsinline style="width:100%;height:300px;object-fit:cover;flex:0 0 100%;scroll-snap-align:start;background:#000"></video>`;}
+imgs.forEach((im,gi)=>{galleryItems+=`<img src="${im}" style="width:100%;height:300px;object-fit:cover;flex:0 0 100%;scroll-snap-align:start">`;});
+if(!galleryItems){galleryItems=`<img src="${p.img}" style="width:100%;height:300px;object-fit:cover;flex:0 0 100%">`;}
+let dots='';
+let totalSlides=(p.videoUrl?1:0)+imgs.length;
+for(let d=0;d<totalSlides;d++){dots+=`<span style="width:7px;height:7px;border-radius:50%;background:${d==0?'#f00016':'#ddd'};display:inline-block"></span>`;}
+let stockTxt=(p.stock==null||p.stock=='')?'In Stock':(parseInt(p.stock)>0?('Stock: '+p.stock+' Available'):'Out Of Stock');
+let stockColor=(p.stock!=null&&parseInt(p.stock)<=0)?'#f00016':'#2e7d32';
+document.getElementById('detailBox').innerHTML=`<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch" id="detailGallery">${galleryItems}</div><div style="display:flex;gap:5px;justify-content:center;padding:8px 0 0">${dots}<span style="font-size:11px;color:#888;margin-left:6px">Swipe Left / Right</span></div><div class="box"><h3>${p.name}</h3><div class="p" style="color:#f00016;font-weight:bold;font-size:20px">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.cat||''}</div><div style="font-size:13px;line-height:22px;margin-top:10px;color:#333"><div><b>Category:</b> ${p.cat||'-'}</div><div><b>Brand:</b> ${p.brand||'-'}</div><div><b>Stock:</b> <span style="color:${stockColor};font-weight:bold">${stockTxt}</span></div><div style="margin-top:8px"><b>Description:</b><br>${p.desc||'No Description'}</div></div><div style="display:flex;gap:8px;margin-top:12px"><button onclick="openChat('${p.seller||'Seller'}')" style="width:50px">💬</button><button onclick="addCart(${i});lockBtn(this)" style="flex:1">Add to Cart</button></div></div><div class="box" onclick="openChat('${p.seller||'Seller'}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;color:${col}">${on}</div></div><div style="font-size:20px">💬</div></div></div><div class="box"><div style="display:flex;align-items:center;gap:10px"><div class="dp dp-sm">${(U.dp?`<img src="${U.dp}">`:(U.name||'G')[0].toUpperCase())}</div><div><b>${U.name||'Guest'}</b><div style="font-size:11px;color:#666">You</div></div></div></div>`;
+document.getElementById('detailMore').innerHTML=products.filter((x,j)=>j!=i).slice(0,4).map((p,j)=>{let oi=products.indexOf(p);return `<div class="card" onclick="openDetail(${oi})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${oi})" style="flex:1">Add to Cart</button></div></div>`;}).join('');
+showPage('detail');
+}
+function getChatKey(otherName){
+let a=(U.name||'Guest');
+let b=(otherName||'Seller');
+let arr=[a,b].sort();
+return 'JS_CHAT_'+arr[0]+'_'+arr[1];
+}
+async function loadChatFromDB(key){
+let local=[];try{local=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){local=[];}
+try{
+let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT data FROM chats WHERE id=?",args:[{type:"text",value:String(key)}]}}]})});
+let j=await r.json();
+let row=j.results[0].response.result.rows[0];
+if(row){let db=JSON.parse(row[0].value).msgs||[];if(db.length>local.length){localStorage.setItem(key,JSON.stringify(db));return db;}}
+}catch(e){}
+return local;
+}
+async function openChat(seller){
+let ck=getChatKey(seller);
+let mm=await loadChatFromDB(ck);
+if(mm.length){let last=mm[mm.length-1].time||0;if(Date.now()-last>7*24*60*60*1000){localStorage.removeItem(ck);alert('Chat Is 7 Days Old, Cleaned');return;}}
+chatMode='user';curChat=seller;window._curChatKey=ck;
+chats[seller]=mm;
+document.getElementById('chatHead').innerHTML=`<div class="dp dp-sm">${sellerDP(seller)}</div><div><b>${seller}</b><div style="font-size:11px;color:#aaffaa">● Online</div></div>`;unread[seller]=0;save();renderChat();showPage('chat');
+}
+async function openSellerChat(buyer){
+let ck=getChatKey(buyer);
+let mm=await loadChatFromDB(ck);
+if(mm.length){let last=mm[mm.length-1].time||0;if(Date.now()-last>7*24*60*60*1000){localStorage.removeItem(ck);try{await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"DELETE FROM chats WHERE id=?",args:[{type:"text",value:String(ck)}]}}]})});}catch(e){}alert('Chat Is 7 Days Old, Cleaned');return;}}
+chatMode='seller';curChat=buyer;window._curChatKey=ck;
+sellerChats[buyer]=mm;
+document.getElementById('chatHead').innerHTML=`<div class="dp dp-sm">${sellerDP(buyer)}</div><div><b>${buyer}</b><div style="font-size:11px;color:#aaffaa">● Online</div></div>`;save();renderChat();showPage('chat');
+}
+function renderChat(){let list=(chatMode=='seller'?sellerChats[curChat]:chats[curChat])||[];document.getElementById('chatBox').innerHTML=list.length?list.map(m=>`<div class="chat-bubble ${m.me?'chat-me':'chat-other'}">${m.text}</div>`).join(''):'<div style="font-size:12px;color:#888;text-align:center">Start Chat</div>';document.getElementById('chatBox').scrollTop=9999;}
 function renderChatsList(){let keys=Object.keys(chats);document.getElementById('chatsList').innerHTML=keys.length?keys.map(k=>`<div class="box" onclick="openChat('${k}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp">${sellerDP(k)}</div><div style="flex:1"><b>${k}</b><div style="font-size:11px;color:#666">Seller • Chat</div></div><div>></div></div></div>`).join(''):'<div class="box">No chat yet</div>';}
 function renderSellerChatsList(){let keys=Object.keys(sellerChats);document.getElementById('sellerChatsList').innerHTML=keys.length?keys.map(k=>`<div class="box" onclick="openSellerChat('${k}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp">${sellerDP(k)}</div><div style="flex:1"><b>${k}</b><div style="font-size:11px;color:#666">User • Chat</div></div><div>></div></div></div>`).join(''):'<div class="box">No chat yet</div>';}
-async function sendChatMsg(){let inp=document.getElementById('chatInput');let t=inp.value.trim();if(!t||!curChat)return;let m={text:t,me:true,time:Date.now()};if(chatMode=='seller'){if(!sellerChats[curChat])sellerChats[curChat]=[];sellerChats[curChat].push(m);}else{if(!chats[curChat])chats[curChat]=[];chats[curChat].push(m);}let ck='JS_CHAT_'+curChat;let old=[];try{old=JSON.parse(localStorage.getItem(ck)||'[]');}catch(e){old=[];}old.push(m);localStorage.setItem(ck,JSON.stringify(old));try{await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"INSERT OR REPLACE INTO chats (id,data) VALUES (?,?)",args:[{type:"text",value:String(ck)},{type:"text",value:JSON.stringify({msgs:old})}]}}]})});}catch(e){}inp.value='';save();renderChat();}
+async function sendChatMsg(){
+let inp=document.getElementById('chatInput');let t=inp.value.trim();if(!t||!curChat)return;
+let btn=document.querySelector('#page-chat button[onclick="sendChatMsg()"]');
+if(btn) lockBtn(btn);
+let m={text:t,me:true,time:Date.now(),from:U.name||'Guest'};
+if(chatMode=='seller'){if(!sellerChats[curChat])sellerChats[curChat]=[];sellerChats[curChat].push(m);}else{if(!chats[curChat])chats[curChat]=[];chats[curChat].push(m);}
+let ck=window._curChatKey||getChatKey(curChat);
+let old=[];try{old=JSON.parse(localStorage.getItem(ck)||'[]');}catch(e){old=[];}
+old.push(m);localStorage.setItem(ck,JSON.stringify(old));
+try{await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"INSERT OR REPLACE INTO chats (id,data) VALUES (?,?)",args:[{type:"text",value:String(ck)},{type:"text",value:JSON.stringify({msgs:old})}]}}]})});}catch(e){}
+inp.value='';if(btn) unlockBtn(btn,'Send');save();renderChat();
+}
 function renderQR(){
 let phone=U.payPhone||U.phone||'';
 setTxt('qrName',U.name||'Guest');
@@ -1745,16 +1820,37 @@ function renderCheckout(){let list=document.getElementById('checkoutList');if(!l
 function selectPay(name,el){selPay=name;document.querySelectorAll('#payList .courier-row').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');updateCheckoutTotal();}
 function selectCourier(idx,el){selCourier=couriers[idx];document.querySelectorAll('#courierList .courier-row').forEach(e=>e.classList.remove('sel'));el.classList.add('sel');updateCheckoutTotal();}
 function updateCheckoutTotal(){let prod=0;cartSel.forEach(i=>{if(cart[i])prod+=getDisplayPrice(cart[i])*(cartQty[i]||1);});let tot=prod-voucherDiscount+selCourier.price;if(tot<0)tot=0;document.getElementById('coProd').innerText='Rs '+prod;document.getElementById('coVouch').innerText='- Rs '+voucherDiscount;document.getElementById('coCour').innerText=selCourier.price==0?'TBD':'Rs '+selCourier.price;document.getElementById('coTotal').innerText='Rs '+tot;}
+let pendingPayAction=null;
+function requestPINFor(action){
+pendingPayAction=action;
+let pn=document.getElementById('pinPayName');
+let pa=document.getElementById('pinPayAmount');
+if(pn) pn.innerText = action=='placeOrder' ? 'JS Mart Order' : 'Order Pay';
+if(pa) pa.innerText = 'Rs '+(window._pendingTotal||0);
+for(let i=0;i<4;i++){let e=document.getElementById('pin'+i);if(e){e.innerText='';e.style.borderColor='#eee';e.style.background='#fafafa';}}
+document.getElementById('trPin').value='';
+showPage('transfer-pin');
+}
 async function placeOrder(){
-if(!lockOn())return;let prod=0;cartSel.forEach(i=>{if(cart[i])prod+=getDisplayPrice(cart[i])*(cartQty[i]||1);});let tot=prod-voucherDiscount+selCourier.price;if(tot<0)tot=0;
+if(!lockOn())return;
+let btn=document.querySelector('#page-checkout button[onclick="placeOrder()"]');
+if(btn) lockBtn(btn);
+let prod=0;cartSel.forEach(i=>{if(cart[i])prod+=getDisplayPrice(cart[i])*(cartQty[i]||1);});let tot=prod-voucherDiscount+selCourier.price;if(tot<0)tot=0;
 let loc=U.addr||'';let phone=U.phone||U.payPhone||'';
-if(!loc||!phone||phone=='0300-XXXXXXX'){alert('Pehle Location + Number Dalain');lockOff();showPage('settings');return;}
+if(!loc||!phone||phone=='0300-XXXXXXX'){alert('Enter Location And Number First');if(btn) unlockBtn(btn,'Place Order');lockOff();showPage('settings');return;}
 let cancelCount=parseInt(localStorage.getItem('js_cancel_count')||'0');
 let paidCount=parseInt(localStorage.getItem('js_paid_count')||'0');
-if(selPay=='Cash on Delivery'&&cancelCount>=5&&paidCount<5){alert('COD Band Hai - 5 Baar Cancel kiya tha.');lockOff();return;}
-if(selPay=='JS Pay Wallet'){if(balance<tot){alert('Low balance in JS Pay! Deposit first.');lockOff();showPage('jspay');return;}balance-=tot;await updateSupabaseMoney(balance,U.earning||0);hist.unshift({text:'JS Mart Shopping - '+selPay+' | '+selCourier.name,amt:'- Rs '+tot,created:new Date().toISOString()});localStorage.setItem('js_paid_count',(paidCount+1));}
+if(selPay=='Cash on Delivery'&&cancelCount>=5&&paidCount<5){alert('COD Blocked - You Cancelled 5 Times.');if(btn) unlockBtn(btn,'Place Order');lockOff();return;}
+if(selPay=='JS Pay Wallet'){
+if(balance<tot){alert('Low Balance In JS Pay! Deposit First.');if(btn) unlockBtn(btn,'Place Order');lockOff();showPage('jspay');return;}
+window._pendingTotal=tot;
+window._pendingLoc=loc;
+window._pendingPhone=phone;
+if(btn) unlockBtn(btn,'Place Order');lockOff();
+requestPINFor('placeOrder');
+return;
+}
 let orderNo='JS-'+Date.now().toString().slice(-6);
-// COD vs PAY - TUMHARA NAYA RULE
 let isCOD = (selPay=='Cash on Delivery');
 let firstStatus = isCOD ? 'to_ship' : 'to_pay';
 let payExpireAt = isCOD ? 0 : (Date.now() + 18*60*60*1000);
@@ -1773,8 +1869,48 @@ myProds=myProds.filter(x=>String(x.id)!==String(p.id));
 JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',courier:{name:selCourier.name,price:selCourier.price},payMethod:selPay,payStatus:isCOD?'Unpaid':'Pending',payExpireAt:payExpireAt,total:tot,status:firstStatus,tracking:[],stars:0,createdAt:Date.now(),deliveredAt:0});
 }
 saveJSOrders();
-let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';lockOff();alert('Order Confirm! Order No: '+orderNo);showPage('cart');renderJSOrders();
+let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';if(btn) unlockBtn(btn,'Place Order');lockOff();alert('Order Confirmed! Order No: '+orderNo);showPage('cart');renderJSOrders();
 }
+async function placeOrderAfterPIN(){
+let tot=window._pendingTotal||0;
+let loc=window._pendingLoc||U.addr||'';let phone=window._pendingPhone||U.phone||U.payPhone||'';
+balance-=tot;await updateSupabaseMoney(balance,U.earning||0);
+hist.unshift({text:'JS Mart Shopping - JS Pay Wallet | '+selCourier.name,amt:'- Rs '+tot,created:new Date().toISOString()});
+let pc=parseInt(localStorage.getItem('js_paid_count')||'0');localStorage.setItem('js_paid_count',pc+1);
+save();
+let orderNo='JS-'+Date.now().toString().slice(-6);
+let uid='UID-'+Math.random().toString(36).slice(2,8).toUpperCase();
+for(let idx of [...cartSel]){
+let c=cart[idx];if(!c)continue;let qty=cartQty[idx]||1;
+let pIdx=products.findIndex(x=>String(x.id)===String(c.id));
+let p=pIdx>=0?products[pIdx]:null;
+let newStock=p?(parseInt(p.stock||0)-qty):0;
+if(p)p.stock=newStock;
+if(p&&newStock<=0){await d1Delete('products',p.id);products=products.filter(x=>String(x.id)!==String(p.id));myProds=myProds.filter(x=>String(x.id)!==String(p.id));}else{if(p)await d1Save('products',p);}
+JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',courier:{name:selCourier.name,price:selCourier.price},payMethod:'JS Pay Wallet',payStatus:'Paid',payExpireAt:0,total:tot,status:'to_ship',tracking:[],stars:0,createdAt:Date.now(),deliveredAt:0});
+}
+saveJSOrders();
+let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';alert('Order Confirmed! PIN Verified - Order No: '+orderNo);showPage('cart');renderJSOrders();
+}
+async function checkDepositApproved(){
+try{
+let r=await fetch(SUPABASE_URL+'/rest/v1/deposits?uid=eq.'+myUID+'&status=eq.approved&select=*',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
+let rows=await r.json();
+if(!rows||!rows.length) return;
+let added=parseInt(localStorage.getItem('js_dep_added')||'0');
+let totalApproved=rows.reduce((a,x)=>a+(parseInt(x.amount)||0),0);
+if(totalApproved>added){
+let diff=totalApproved-added;
+balance+=diff;
+localStorage.setItem('js_dep_added',totalApproved);
+await updateSupabaseMoney(balance,U.earning||0);
+hist.unshift({text:'Deposit Approved - Balance Added',amt:'+ Rs '+diff});
+save();
+alert('Deposit Approved! Rs '+diff+' Added To Balance');
+}
+}catch(e){}
+}
+setInterval(checkDepositApproved,30000);
 const TURSO_URL="https://jsmart-jsmart.aws-ap-south-1.turso.io";
 const TURSO_TOKEN="eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTc1MDkwMDEsImlkIjoiMDFhMjgzZTEtNWYwMS03NmRlLWI4MzAtYTE4ZGMxZjBkZTQ0Iiwia2lkIjoiX0Rsb0JTT1hqQU90Wk50NEpPenNsREJqZ1BaYmVrZkRucUNZYU8tUzktQSIsInJpZCI6IjE4NTdmN2NjLWM0ZTEtNGYwZC1hNTViLTdjMDE3MzY1ODI5MiJ9.ql17THdn96XHWjMRd9zQ30pCfyE4e3pqxHhjuCWvt8QmQYO-7e0ZN_3kk_f8rBbkPXpXV9GI03kpJ-s38oJHCA";
 let JS_ORDERS=[];
@@ -1807,15 +1943,17 @@ el.innerHTML=mine.length?mine.map(o=>`<div class="hist-item" style="display:bloc
 }
 function sellerAcceptOrder(id){let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;o.status='accepted';saveJSOrders();renderJSOrders();}
 function sellerPickupOrder(id){
-  let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-  o.status='to_receive';
-  o.deliveredAt=Date.now();
-  if(!o.tracking) o.tracking=[];
-  o.tracking.push({status:'Pickup - Seller ne Pickup Dabaya',time:Date.now()});
-  saveJSOrders();
-  renderJSOrders();
-  renderToPayShip();
-  alert('Pickup Ho Gaya - To Receive me chala gaya');
+let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
+if(o.status=='to_receive'){alert('Already In To Receive');return;}
+if(!confirm('Pickup This Order? After Pickup Cancel Is Blocked')) return;
+o.status='to_receive';
+o.deliveredAt=Date.now();
+if(!o.tracking) o.tracking=[];
+o.tracking.push({status:'Pickup - Seller Pickup Done',time:Date.now()});
+saveJSOrders();
+renderJSOrders();
+renderToPayShip();
+alert('Pickup Done - Moved To User To Receive - Cancel Blocked Now');
 }
 async function deleteJSOrder(id){
 JS_ORDERS=JS_ORDERS.filter(x=>x.id!=id);
@@ -1824,7 +1962,28 @@ saveJSOrders();
 renderJSOrders();
 }
 // NOTE: Order delete pe Product ki Photo R2 se DELETE NAHI hogi, kyunki wo Product doosre Buyer ko bhi dikhna hai
-function buyerCancelOrder(id){let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;if(o.status=='shipped'||o.status=='out_for_delivery'||o.status=='delivered'){alert('Ab Cancel Nahi Ho Sakta');return;}let c=parseInt(localStorage.getItem('js_cancel_count')||'0')+1;localStorage.setItem('js_cancel_count',c);deleteJSOrder(id);if(c>=5)alert('5 Baar Cancel - COD Band Ho Gayi');}
+function buyerCancelOrder(id){
+let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
+if(o.status=='to_receive'||o.status=='shipped'||o.status=='out_for_delivery'||o.status=='delivered'){alert('Cannot Cancel Now - Order Is In To Receive');return;}
+let p=products.find(x=>String(x.id)===String(o.product.id));
+if(p){p.stock=(parseInt(p.stock||0)+parseInt(o.product.qty||1));d1Save('products',p);}
+let c=parseInt(localStorage.getItem('js_cancel_count')||'0')+1;localStorage.setItem('js_cancel_count',c);
+deleteJSOrder(id);
+if(c>=5)alert('5 Times Cancel - COD Blocked');
+}
+function sellerCancelOrder(id){
+let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
+if(o.status=='to_receive'||o.status=='shipped'||o.status=='out_for_delivery'||o.status=='delivered'){alert('Cannot Cancel Now - Order Is In To Receive');return;}
+if(!confirm('Cancel This Order?')) return;
+let p=products.find(x=>String(x.id)===String(o.product.id));
+if(p){p.stock=(parseInt(p.stock||0)+parseInt(o.product.qty||1));d1Save('products',p);}
+if(o.payStatus=='Paid'&&o.payMethod=='JS Pay Wallet'){
+balance+=o.total;updateSupabaseMoney(balance,U.earning||0);
+hist.unshift({text:'Refund - Order Cancelled By Seller - '+o.orderNo,amt:'+ Rs '+o.total});
+}
+deleteJSOrder(id);
+alert('Order Cancelled - All Cleaned');
+}
 function buyerToReceive(id){
   let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
   let stars=prompt('Review - 1 se 5 Star do','5');if(!stars)return;
@@ -1953,44 +2112,60 @@ function pinTyping(v){
 }
 async function confirmTrPin(){
 if(!lockOn())return;
+let btn=document.querySelector('#page-transfer-pin button[onclick="confirmTrPin()"]');
+if(btn) lockBtn(btn);
 let pin=document.getElementById('trPin').value;
-if(pin.length<4){alert('Enter 4 digit PIN');lockOff();return;}
-if(U.payPin&&pin!==U.payPin){alert('Galat PIN');lockOff();return;}
+if(pin.length<4){alert('Enter 4 Digit PIN');if(btn) unlockBtn(btn,'Confirm Payment');lockOff();return;}
+if(!U.payPin){alert('Create JS Pay PIN First');if(btn) unlockBtn(btn,'Confirm Payment');lockOff();showPage('jspay-setup');return;}
+if(pin!==U.payPin){alert('Wrong PIN');if(btn) unlockBtn(btn,'Confirm Payment');lockOff();return;}
+if(pendingPayAction=='placeOrder'){
+pendingPayAction=null;
+document.getElementById('trPin').value='';
+for(let i=0;i<4;i++){let e=document.getElementById('pin'+i);if(e)e.innerText='';}
+if(btn) unlockBtn(btn,'Confirm Payment');lockOff();
+await placeOrderAfterPIN();
+return;
+}
+if(pendingPayAction=='payNow'){
+pendingPayAction=null;
+document.getElementById('trPin').value='';
+if(btn) unlockBtn(btn,'Confirm Payment');lockOff();
+await payNowAfterPIN();
+return;
+}
 let num=document.getElementById('trNumber').value.trim();
 let amt=parseInt(document.getElementById('trAmount').value);
-let btn=document.querySelector('#page-transfer-pin button[onclick="confirmTrPin()"]');
-if(btn){btn.disabled=true;btn.style.opacity='0.6';btn.innerText='Processing...';}
 let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
 try{
 if(trMethod=='jspay'){
-if(balance<amt)throw new Error('Low balance');
+if(balance<amt)throw new Error('Low Balance');
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?phone=eq.'+encodeURIComponent(num)+'&select=*',{headers:head});
 let rows=await r.json();
 let recv=(rows&&rows[0])?rows[0]:null;
-if(!recv)throw new Error('Ye Number JS Pay pe nahi hai');
-if(recv.uid==myUID)throw new Error('Apne Number pe nahi bhej sakte');
+if(!recv)throw new Error('This Number Is Not On JS Pay');
+if(recv.uid==myUID)throw new Error('Cannot Send To Your Own Number');
 let r1=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:head,body:JSON.stringify({balance:balance-amt})});
-if(!r1.ok)throw new Error('save');
+if(!r1.ok)throw new Error('Save Failed');
 let r2=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+recv.uid,{method:'PATCH',headers:head,body:JSON.stringify({balance:(parseFloat(recv.balance)||0)+amt})});
-if(!r2.ok)throw new Error('save');
+if(!r2.ok)throw new Error('Save Failed');
 await fetch(SUPABASE_URL+'/rest/v1/transactions',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,type:'transfer_out',method:'jspay',amount:amt,trx_id:trTransferID||num,status:'confirmed'})});
 await fetch(SUPABASE_URL+'/rest/v1/transactions',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:recv.uid,type:'transfer_in',method:'jspay',amount:amt,trx_id:trTransferID||(U.payPhone||U.phone||''),status:'confirmed'})});
 balance-=amt;
 hist.unshift({text:'Transfer to '+recv.name+' - JS Pay - '+trTransferID,amt:'- Rs '+amt});
 trList.unshift({to:recv.name,amt:amt,method:'JS Pay',status:'Confirmed'});
 }else{
-if(balance<amt)throw new Error('Low balance');
+if(balance<amt)throw new Error('Low Balance');
 let r1=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:head,body:JSON.stringify({balance:balance-amt})});
-if(!r1.ok)throw new Error('save');
+if(!r1.ok)throw new Error('Save Failed');
 let r2=await fetch(SUPABASE_URL+'/rest/v1/transactions',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,type:'withdraw',method:trMethod,amount:amt,trx_id:trTransferID||num,status:'pending'})});
-if(!r2.ok)throw new Error('save');
+if(!r2.ok)throw new Error('Save Failed');
 balance-=amt;
 trList.unshift({to:num,amt:amt,method:trMethod,status:'Pending'});
 hist.unshift({text:'Transfer to '+num+' - '+trMethod+' Pending',amt:'- Rs '+amt});
 }
 }catch(e){
-if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Confirm';}
-alert(e.message||'Data nahi gaya');
+if(btn) unlockBtn(btn,'Confirm Payment');
+alert(e.message||'Save Failed');
 lockOff();return;
 }
 save();
@@ -1999,7 +2174,7 @@ document.getElementById('trPin').value='';
 let _rcNum=num;
 let _rcAmt=amt;
 let _rcRecv=trReceiver;
-if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Confirm';}
+if(btn) unlockBtn(btn,'Confirm Payment');
 updateTrMsg();lockOff();
 showTransferReceipt(_rcNum,_rcAmt,_rcRecv);
 document.getElementById('trNumber').value='';
@@ -2136,19 +2311,49 @@ document.getElementById('videoInfo').innerHTML='Video Select ho gaya | Upload Fa
 }
 inp.value='';
 }
-function calcFee(){}
-function calcFlash(){}
+function calcFinalPrice(base){base=parseInt(base||0);return base+Math.floor(base*0.10)+50;}
+function calcFee(){
+let pr=parseInt(document.getElementById('sPrice').value||0);
+let el=document.getElementById('feeInfo');
+if(!el){
+let inp=document.getElementById('sPrice');
+el=document.createElement('div');el.id='feeInfo';
+el.style.cssText='font-size:12px;line-height:18px;color:#333;background:#fff0f0;padding:8px;border-radius:8px;margin:6px 0';
+inp.parentNode.insertBefore(el,inp.nextSibling);
+}
+if(!pr){el.innerHTML='';return;}
+let comm=Math.floor(pr*0.10);
+let finalP=pr+comm+50;
+el.innerHTML='Your Amount: Rs '+pr+'<br>Commission (10%): Rs '+comm+'<br>Service Fee: Rs 50<br><b>Final Price For Buyer: Rs '+finalP+'</b><br><span style="color:#2e7d32">You Will Get: Rs '+pr+'</span>';
+}
+function calcFlash(){
+let fp=parseInt(document.getElementById('flashPrice').value||0);
+let el=document.getElementById('flashFeeInfo');
+if(!el){
+let inp=document.getElementById('flashPrice');
+el=document.createElement('div');el.id='flashFeeInfo';
+el.style.cssText='font-size:12px;line-height:18px;color:#333;background:#fff0f0;padding:8px;border-radius:8px;margin:6px 0';
+inp.parentNode.insertBefore(el,inp.nextSibling);
+}
+if(!fp){el.innerHTML='';return;}
+let comm=Math.floor(fp*0.10);
+let finalP=fp+comm+50;
+el.innerHTML='Flash Amount: Rs '+fp+'<br>Commission (10%): Rs '+comm+'<br>Service Fee: Rs 50<br><b>Final Flash Price For Buyer: Rs '+finalP+'</b><br><span style="color:#2e7d32">You Will Get: Rs '+fp+'</span>';
+}
 function toggleFlash(){document.getElementById('flashFields').style.display=document.getElementById('isFlash').checked?'block':'none';}
 let editIdx=-1;
 async function sellerAddProduct(){
-if(!lockOn())return;let n=document.getElementById('sName').value;let pr=parseInt(document.getElementById('sPrice').value);if(!n||!pr){alert('Enter name and price');lockOff();return;}let comm=Math.floor(pr*0.10);let finalPrice=pr+comm+50;let flashFinal=0;if(document.getElementById('isFlash').checked){let fp=parseInt(document.getElementById('flashPrice').value||0);flashFinal=fp+Math.floor(fp*0.10)+50;}let nid=Date.now().toString()+Math.floor(Math.random()*1000);
-let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(document.getElementById('sStock').value||0),cat:document.getElementById('sCat').value,brand:document.getElementById('sBrand').value,desc:document.getElementById('sDesc').value||'',img:compressedImgs[0]||"",imgs:compressedImgs,flashPrice:flashFinal||0,flashEnd:document.getElementById('isFlash').checked?document.getElementById('flashEnd').value:'',seller:U.name||'Seller',
+if(!lockOn())return;
+let btn=document.querySelector('#page-seller-add button[onclick="sellerAddProduct()"]');
+if(btn) lockBtn(btn);
+let n=document.getElementById('sName').value;let pr=parseInt(document.getElementById('sPrice').value);if(!n||!pr){alert('Enter Name And Price');if(btn) unlockBtn(btn,'Add Product');lockOff();return;}let finalPrice=calcFinalPrice(pr);let flashFinal=0;if(document.getElementById('isFlash').checked){let fp=parseInt(document.getElementById('flashPrice').value||0);flashFinal=calcFinalPrice(fp);}let nid=Date.now().toString()+Math.floor(Math.random()*1000);
+let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(document.getElementById('sStock').value||0),cat:document.getElementById('sCat').value,brand:document.getElementById('sBrand').value,desc:document.getElementById('sDesc').value||'',img:compressedImgs[0]||"",imgs:compressedImgs,flashPrice:flashFinal||0,flashEnd:document.getElementById('isFlash').checked?document.getElementById('flashEnd').value:'',seller:U.name||'Seller',sellerDP:U.dp||'',
 seller_uid:myUID,
 sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false,likes:0,views:0};if(editIdx>=0){let oldP=myProds[editIdx];for(let u of (oldP.imgs||[])){if(!compressedImgs.includes(u))await deleteFromR2(u);}if(oldP.videoUrl&&oldP.videoUrl!=selVideoUrl)await deleteFromR2(oldP.videoUrl);if(oldP.img&&oldP.img!=p.img&&!compressedImgs.includes(oldP.img))await deleteFromR2(oldP.img);let oldId=oldP.id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';p.likes=myProds[editIdx].likes||0;p.views=myProds[editIdx].views||0;let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
 let ok = await d1Save('products',p);
 if(!ok){ alert('Not saved in R2, try again - Product stayed local'); }
 else{ setTimeout(()=>{d1LoadProducts();},800); }
-save();render();document.getElementById('sellerMsg').style.display='block';document.getElementById('sName').value='';document.getElementById('sPrice').value='';document.getElementById('sBrand').value='';document.getElementById('sStock').value='';document.getElementById('sCat').value='Mobile';document.getElementById('isFlash').checked=false;document.getElementById('flashFields').style.display='none';document.getElementById('flashPrice').value='';document.getElementById('flashEnd').value='';compressedImgs=[];document.getElementById('picPreview').innerHTML='';document.getElementById('picCount').innerText='0 / 4 Photos';selVideoUrl='';document.getElementById('sVideo').value='';document.getElementById('videoInfo').innerHTML='';document.getElementById('sDesc').value='';lockOff();}
+save();render();document.getElementById('sellerMsg').style.display='block';document.getElementById('sName').value='';document.getElementById('sPrice').value='';document.getElementById('sBrand').value='';document.getElementById('sStock').value='';document.getElementById('sCat').value='Mobile';document.getElementById('isFlash').checked=false;document.getElementById('flashFields').style.display='none';document.getElementById('flashPrice').value='';document.getElementById('flashEnd').value='';compressedImgs=[];document.getElementById('picPreview').innerHTML='';document.getElementById('picCount').innerText='0 / 4 Photos';selVideoUrl='';document.getElementById('sVideo').value='';document.getElementById('videoInfo').innerHTML='';document.getElementById('sDesc').value='';if(btn) unlockBtn(btn,'Add Product');lockOff();}
 function editProduct(idx){let p=myProds[idx];editIdx=idx;document.getElementById('sName').value=p.name;document.getElementById('sPrice').value=p.origPrice||p.price;document.getElementById('sBrand').value=p.brand||'';document.getElementById('sCat').value=p.cat;document.getElementById('sStock').value=p.stock||'';document.getElementById('sDesc').value=p.desc||'';compressedImgs=(p.imgs||[]).slice();document.getElementById('picPreview').innerHTML=compressedImgs.map(u=>`<img src="${u}">`).join('');document.getElementById('picCount').innerText=compressedImgs.length+' / 4 Photos';selVideoUrl=p.videoUrl||'';document.getElementById('videoInfo').innerHTML=selVideoUrl?'Video Selected':'';openSellerPage('seller-add');window.scrollTo(0,0);}
 async function deleteProduct(idx){
 if(!confirm('Delete this product? R2 se bhi Delete hoga'))return;
@@ -2256,13 +2461,21 @@ async function deleteOrderFromDB(id){
 }
 async function payNowOrder(id){
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-if(o.status!=='to_pay'){alert('Ye Order To Pay me nahi hai');return;}
-if(balance < o.total){alert('Low balance, pehle Deposit karo');showPage('jspay');return;}
+if(o.status!=='to_pay'){alert('This Order Is Not In To Pay');return;}
+if(balance < o.total){alert('Low Balance, Deposit First');showPage('jspay');return;}
+window._pendingTotal=o.total;
+window._pendingPayId=id;
+requestPINFor('payNow');
+return;
+}
+async function payNowAfterPIN(){
+let id=window._pendingPayId;
+let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
 balance -= o.total; await updateSupabaseMoney(balance, U.earning||0);
 hist.unshift({text:'Order Pay - '+o.orderNo,amt:'- Rs '+o.total});
 o.payStatus='Paid';o.status='to_ship';o.payExpireAt=0;
 saveJSOrders();renderJSOrders();renderToPayShip();
-alert('Pay Ho Gaya - Ab To Ship me chala gaya');
+alert('Payment Successful - PIN Verified - Moved To Ship');
 }
 // 18 HOURS CHECK - Har Minute Check Karega
 setInterval(async()=>{
@@ -2275,16 +2488,18 @@ setInterval(async()=>{
   }
   if(changed){ renderJSOrders(); }
 },60000);
-function renderToPayShip(){
-let el=document.getElementById('myOrders');if(el)renderJSOrders();
-// Buyer ka order HO ya Seller ka order HO - dono ko dikhega
-let myOrders = JS_ORDERS.filter(o=> (o.buyer && o.buyer.uid==myUID) || o.seller_uid==myUID || o.seller==(U.name||'Seller'));
+async function renderToPayShip(){
+await loadJSOrders();
+if(document.getElementById('myOrders')) renderJSOrders();
+let myName=U.name||'Seller';
+let myOrders = JS_ORDERS.filter(o=> (o.buyer && o.buyer.uid==myUID) || o.seller_uid==myUID || o.seller==myName || (o.seller_uid==''&&o.seller==myName));
 let payEl=document.getElementById('toPayList');
 let shipEl=document.getElementById('toShipList');
 let recEl=document.getElementById('toReceiveList');
-if(payEl) payEl.innerHTML=myOrders.filter(o=>o.status=='to_pay').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(o.seller_uid==myUID?'(SELLER)':'(BUYER)')+'</span><b>Rs '+o.total+'</b></div><button onclick="payNowOrder(\''+o.id+'\')">Pay Now</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Pay';
-if(shipEl) shipEl.innerHTML=myOrders.filter(o=>o.status=='to_ship'||o.status=='accepted'||o.status=='pickup').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(o.seller_uid==myUID?'(SELLER)':'(BUYER)')+'<br>Buyer: '+(o.buyer?o.buyer.name:'')+'</span><b>'+o.status+'</b></div>'+(o.seller_uid==myUID?'<button onclick="sellerPickupOrder(\''+o.id+'\')">Pickup</button>':'')+'<button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Ship';
-if(recEl) recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(o.seller_uid==myUID?'(SELLER)':'(BUYER)')+'</span><b>To Receive</b></div><button onclick="buyerToReceive(\''+o.id+'\')">Received</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Receive';
+let isSellerOrder=(o)=>o.seller_uid==myUID||o.seller==myName;
+if(payEl) payEl.innerHTML=myOrders.filter(o=>o.status=='to_pay').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(isSellerOrder(o)?'(SELLER)':'(BUYER)')+'</span><b>Rs '+o.total+'</b></div><button onclick="payNowOrder(\''+o.id+'\')">Pay Now</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Pay';
+if(shipEl) shipEl.innerHTML=myOrders.filter(o=>o.status=='to_ship'||o.status=='accepted'||o.status=='pickup').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(isSellerOrder(o)?'(SELLER)':'(BUYER)')+'<br>Buyer: '+(o.buyer?o.buyer.name:'')+'</span><b>'+o.status+'</b></div>'+(isSellerOrder(o)?'<button onclick="sellerPickupOrder(\''+o.id+'\')">Pickup</button><button onclick="sellerCancelOrder(\''+o.id+'\')" style="background:#333;margin-top:6px">Cancel Order</button>':'<button onclick="buyerCancelOrder(\''+o.id+'\')" style="background:#333;margin-top:6px">Cancel Order</button>')+'<button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Ship';
+if(recEl) recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive').map(o=>'<div class="hist-item"><span>'+o.orderNo+' - '+o.product.name+' '+(isSellerOrder(o)?'(SELLER)':'(BUYER)')+'</span><b>To Receive</b></div><button onclick="buyerToReceive(\''+o.id+'\')">Received</button><button onclick="openTrackMap(\''+o.id+'\')" style="background:#333;margin-top:6px">Track Map</button>').join('')||'No order in To Receive';
 }
 function buyerRefundOrder(id){
   let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
@@ -2418,6 +2633,115 @@ async function openTrackMap(id){
 }
 render();
 d1LoadProducts();
+let JS_NOTIFS=[];
+let JS_NOTIF_ALL=[];
+function pushNotif(title,msg,time,detail){
+JS_NOTIFS.unshift({id:'N'+Date.now(),title:title,msg:msg,time:time||Date.now(),detail:detail||{}});
+if(JS_NOTIFS.length>100) JS_NOTIFS=JS_NOTIFS.slice(0,100);
+localStorage.setItem('JS_NOTIFS',JSON.stringify(JS_NOTIFS));
+}
+async function renderNotifications(){
+try{JS_NOTIFS=JSON.parse(localStorage.getItem('JS_NOTIFS')||'[]');}catch(e){JS_NOTIFS=[];}
+let el=document.getElementById('notifList');
+if(!el) return;
+el.innerHTML='Loading...';
+let all=[...JS_NOTIFS.map(n=>({...n,src:'local'}))];
+try{
+let h={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+let r1=await fetch(SUPABASE_URL+'/rest/v1/transactions?uid=eq.'+myUID+'&order=created_at.desc&limit=50',{headers:h});
+let trs=await r1.json();
+if(Array.isArray(trs)) trs.forEach(t=>{
+all.push({id:'TR_'+(t.id||t.trx_id),title:'Transaction - '+t.type,msg:t.method+' - Rs '+t.amount+' - '+t.status,time:new Date(t.created_at||Date.now()).getTime(),src:'transaction',detail:{type:t.type,method:t.method,amount:t.amount,trx:t.trx_id||t.id,status:t.status,date:t.created_at,uid:t.uid}});
+});
+let r2=await fetch(SUPABASE_URL+'/rest/v1/deposits?uid=eq.'+myUID+'&order=created_at.desc&limit=50',{headers:h});
+let deps=await r2.json();
+if(Array.isArray(deps)) deps.forEach(d=>{
+all.push({id:'DEP_'+(d.id||d.order_no),title:'Deposit - '+d.status,msg:d.method+' - Rs '+d.amount+' - '+d.order_no,time:new Date(d.created_at||Date.now()).getTime(),src:'deposit',detail:{type:'Deposit',method:d.method,amount:d.amount,trx:d.order_no,status:d.status,date:d.created_at,uid:d.uid,number:d.number||''}});
+});
+}catch(e){}
+JS_ORDERS.forEach(o=>{
+if(o.buyer&&o.buyer.uid==myUID) all.push({id:'ORD_'+o.id,title:'Order '+o.status,msg:o.product.name+' - Rs '+o.total+' - '+o.orderNo,time:o.createdAt||Date.now(),src:'order',detail:{type:'Order',orderNo:o.orderNo,product:o.product.name,qty:o.product.qty,amount:o.total,method:o.payMethod,status:o.status,buyer:o.buyer.name,seller:o.seller,date:new Date(o.createdAt).toLocaleString()}});
+if(o.seller_uid==myUID) all.push({id:'ORD_'+o.id,title:'New Order - '+o.status,msg:o.product.name+' - Buyer: '+(o.buyer?o.buyer.name:'')+' - Rs '+o.total,time:o.createdAt||Date.now(),src:'order',detail:{type:'Order',orderNo:o.orderNo,product:o.product.name,qty:o.product.qty,amount:o.total,method:o.payMethod,status:o.status,buyer:o.buyer.name,seller:o.seller,date:new Date(o.createdAt).toLocaleString()}});
+});
+all.sort((a,b)=>(b.time||0)-(a.time||0));
+let hiddenIds=JSON.parse(localStorage.getItem('JS_NOTIF_HIDDEN')||'[]');
+all=all.filter(n=>!hiddenIds.includes(String(n.id)));
+JS_NOTIF_ALL=all;
+let now=Date.now();
+let fresh=all.filter(n=>now-(n.time||0) < 30*24*60*60*1000);
+JS_NOTIF_ALL=fresh;
+if(!fresh.length){el.innerHTML='No Notification';return;}
+el.innerHTML=fresh.slice(0,50).map((n,idx)=>`<div class="hist-item notif-row" data-idx="${idx}" onclick="openNotifDetail(${idx})" style="display:block;position:relative"><b>${n.title}</b><br><span style="font-size:12px;color:#666">${n.msg}</span><br><span style="font-size:11px;color:#999">${new Date(n.time).toLocaleString()}</span><span style="font-size:11px;color:#f00016;float:right">Swipe To Delete</span></div>`).join('');
+let rows=el.querySelectorAll('.notif-row');
+rows.forEach(r=>{
+let sx=0;
+r.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;_notifSwiped=false;});
+r.addEventListener('touchend',e=>{
+let dx=e.changedTouches[0].clientX-sx;
+if(Math.abs(dx)>80){_notifSwiped=true;let idx=parseInt(r.dataset.idx);deleteNotif(idx,r);}
+});
+});
+}
+function openNotifDetail(idx){
+if(_notifSwiped){_notifSwiped=false;return;}
+let n=JS_NOTIF_ALL[idx];if(!n) return;
+let d=n.detail||{};
+let html='<div style="text-align:left;font-size:13px;line-height:24px">';
+for(let k in d){html+='<div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#888">'+k+'</span><b>'+d[k]+'</b></div>';}
+html+='<div style="display:flex;justify-content:space-between"><span style="color:#888">Message</span><b>'+n.msg+'</b></div>';
+html+='<div style="display:flex;justify-content:space-between"><span style="color:#888">Date</span><b>'+new Date(n.time).toLocaleString()+'</b></div></div>';
+let box=document.getElementById('notifDetailBox');
+if(!box){
+box=document.createElement('div');box.id='notifDetailBox';
+box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
+box.innerHTML='<div id="notifDetailCard" style="background:#fff;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px"><div style="display:flex;justify-content:space-between;align-items:center"><b id="notifDetailTitle"></b><button onclick="document.getElementById(\'notifDetailBox\').style.display=\'none\'" style="background:#eee;border:none;padding:6px 12px;border-radius:8px">Close</button></div><div id="notifDetailBody" style="margin-top:10px"></div><button id="notifDetailDelBtn" style="width:100%;background:#f00016;color:#fff;border:none;padding:10px;border-radius:8px;margin-top:12px;font-weight:bold">Delete Notification</button></div>';
+document.body.appendChild(box);
+}
+box.style.display='flex';
+document.getElementById('notifDetailTitle').innerText=n.title;
+document.getElementById('notifDetailBody').innerHTML=html;
+let delBtn=document.getElementById('notifDetailDelBtn');
+delBtn.onclick=function(){lockBtn(delBtn);deleteNotif(idx);box.style.display='none';unlockBtn(delBtn,'Delete Notification');};
+}
+async function deleteNotif(idx,el){
+let n=JS_NOTIF_ALL[idx];if(!n) return;
+if(!confirm('Delete This Notification?')) return;
+try{
+let h={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+if(n.src=='transaction'&&n.detail&&n.detail.trx){await fetch(SUPABASE_URL+'/rest/v1/transactions?trx_id=eq.'+encodeURIComponent(n.detail.trx),{method:'DELETE',headers:h});}
+if(n.src=='deposit'&&n.detail&&n.detail.trx){await fetch(SUPABASE_URL+'/rest/v1/deposits?order_no=eq.'+encodeURIComponent(n.detail.trx),{method:'DELETE',headers:h});}
+}catch(e){}
+if(n.src=='order'){
+let hidden=JSON.parse(localStorage.getItem('JS_NOTIF_HIDDEN')||'[]');
+hidden.push(String(n.id));
+localStorage.setItem('JS_NOTIF_HIDDEN',JSON.stringify(hidden));
+JS_NOTIF_ALL.splice(idx,1);
+renderNotifications();
+return;
+}
+JS_NOTIFS=JS_NOTIFS.filter(x=>String(x.id)!==String(n.id));
+localStorage.setItem('JS_NOTIFS',JSON.stringify(JS_NOTIFS));
+JS_NOTIF_ALL.splice(idx,1);
+renderNotifications();
+}
+async function autoCleanNotif(){
+let now=Date.now();
+let oneMonth=30*24*60*60*1000;
+let sevenDays=7*24*60*60*1000;
+try{JS_NOTIFS=JSON.parse(localStorage.getItem('JS_NOTIFS')||'[]');}catch(e){JS_NOTIFS=[];}
+let before=JS_NOTIFS.length;
+JS_NOTIFS=JS_NOTIFS.filter(n=>now-(n.time||0)<oneMonth);
+if(JS_NOTIFS.length!==before) localStorage.setItem('JS_NOTIFS',JSON.stringify(JS_NOTIFS));
+try{
+let h={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
+let oldDate=new Date(now-sevenDays).toISOString();
+await fetch(SUPABASE_URL+'/rest/v1/transactions?uid=eq.'+myUID+'&created_at=lt.'+encodeURIComponent(oldDate),{method:'DELETE',headers:h});
+await fetch(SUPABASE_URL+'/rest/v1/deposits?uid=eq.'+myUID+'&created_at=lt.'+encodeURIComponent(oldDate),{method:'DELETE',headers:h});
+}catch(e){}
+}
+setInterval(autoCleanNotif,60000);
+setInterval(()=>{if(currentPage=='notif')renderNotifications();},30000);
+let _notifSwiped=false;
 </script>
 <div id="page-topay" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Pay</b></div><div id="toPayList" class="box"></div></div>
 <div id="page-toship" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Ship</b></div><div id="toShipList" class="box"></div></div>
