@@ -722,65 +722,77 @@ button:active{transform:scale(.97)}
 <script>
 const SUPABASE_URL="https://zdkfzmuuqvypyijjixyv.supabase.co";
 const SUPABASE_KEY="sb_publishable_tbBM84YIpM6p5o0ZiO6QhA_JJhlBBVc";
-const D1_URL="https://jsmart-upload.vercel.app/api/d1";
-const R2_URL="https://pub-c787b92ea8db4e3d83c7bc0ffa50e3d3.r2.dev";
-const R2_UPLOAD_URL="https://jsmart-upload.vercel.app";
+const ACCOUNT_ID="c70bcabbbf75e11dd0c0df1212ff95bb";
+const BUCKET="js-mart-photo";
+const R2_ACCESS_KEY="33c6498c9e2190f22b2bc2a788d1da80";
+const R2_SECRET_KEY="b767f973a80cf5b5d0b8ea4e2e4e3886be692e0aade41fd1961a431885a61b0b";
+const R2_PUBLIC_URL="https://pub-c787b92ea8db4e3d83c7bc0ffa50e3d3.r2.dev";
+const R2_URL=R2_PUBLIC_URL;
 
-const CLIENT_KEY="JSmart-8f4K2mQ9x7Lp3Vn6Rt5Yz1";
 async function uploadToR2(file,path){
-  try{
-    let r=await fetch(R2_UPLOAD_URL+'/api/upload?path='+encodeURIComponent(path),{method:'POST',headers:{'Content-Type':file.type||'image/jpeg','x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY},body:file});
-    let j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.url)throw new Error('Server ne mana kiya: '+r.status+' '+(j.error||''));
-    return j.url;
-  }catch(e){
-    alert('Upload Fail: '+e.message+' | Net check karo, phir dobara Photo dalo');
-    throw e;
-  }
+try{
+let m=await import("https://cdn.jsdelivr.net/npm/aws4fetch@1.0.17/dist/aws4fetch.esm.js");
+let client=new m.AwsClient({accessKeyId:R2_ACCESS_KEY,secretAccessKey:R2_SECRET_KEY,service:"s3",region:"auto"});
+let url="https://"+ACCOUNT_ID+".r2.cloudflarestorage.com/"+BUCKET+"/"+path;
+let res=await client.fetch(url,{method:"PUT",body:file});
+if(!res.ok) throw new Error("R2 Upload Failed: "+res.status);
+return R2_PUBLIC_URL+"/"+path;
+}catch(e){
+alert("Upload Failed: "+e.message);
+throw e;
+}
 }
 async function deleteFromR2(url){
-if(!url||!url.includes('r2.dev'))return;
-try{await fetch(R2_UPLOAD_URL+'/api/delete?url='+encodeURIComponent(url),{method:'DELETE',headers:{'x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY}});}catch(e){}
+if(!url||!url.includes("r2.dev"))return;
+try{
+let path=url.split(R2_PUBLIC_URL+"/")[1];
+if(!path) return;
+let m=await import("https://cdn.jsdelivr.net/npm/aws4fetch@1.0.17/dist/aws4fetch.esm.js");
+let client=new m.AwsClient({accessKeyId:R2_ACCESS_KEY,secretAccessKey:R2_SECRET_KEY,service:"s3",region:"auto"});
+let delUrl="https://"+ACCOUNT_ID+".r2.cloudflarestorage.com/"+BUCKET+"/"+path;
+await client.fetch(delUrl,{method:"DELETE"});
+}catch(e){}
+}
+async function r2LoadAll(){
+try{
+let r=await fetch(R2_PUBLIC_URL+"/products.json?t="+Date.now());
+if(!r.ok) return [];
+let j=await r.json();
+return Array.isArray(j)?j:[];
+}catch(e){return [];}
+}
+async function r2SaveAll(all){
+await uploadToR2(new Blob([JSON.stringify(all)],{type:'application/json'}),"products.json");
 }
 async function d1Save(table,data){
-  let urls=[D1_URL+'/save',D1_URL];
-  for(let u of urls){
-    try{
-      let payload={};
-      payload.table=table;
-      let arr=[];
-      arr.push(data);
-      payload.data=arr;
-      let r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json','x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY},body:JSON.stringify(payload)});
-      if(r.ok) return true;
-    }catch(e){}
-  }
-  return false;
+try{
+let all=await r2LoadAll();
+let i=all.findIndex(x=>String(x.id)===String(data.id));
+if(i>=0) all[i]=data; else all.unshift(data);
+await r2SaveAll(all);
+return true;
+}catch(e){return false;}
 }
 async function d1Delete(table,id){
-  try{
-    await fetch(D1_URL+'/delete',{method:'POST',headers:{'Content-Type':'application/json','x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY},body:JSON.stringify({table:table,id:id})});
-  }catch(e){}
+try{
+let all=await r2LoadAll();
+all=all.filter(x=>String(x.id)!==String(id));
+await r2SaveAll(all);
+}catch(e){}
 }
 async function d1LoadProducts(){
 try{
-let r=await fetch(D1_URL+'/list?table=products',{headers:{'x-client-key':CLIENT_KEY,'Authorization':'Bearer '+CLIENT_KEY}});
-if(!r.ok)return;
-let j=await r.json();
-let rows=Array.isArray(j)?j:(j.data||j.rows||j.products||[]);
-if(!rows.length)return;
-let loaded=rows.map(function(x){
-try{return x.data?JSON.parse(x.data):x;}catch(e){return x;}
-}).filter(function(p){return p&&p.id;});
+let loaded=await r2LoadAll();
+if(!loaded.length) return;
 let seen={};
 loaded.forEach(function(p){seen[String(p.id)]=1;});
-products.forEach(function(p){if(!seen[String(p.id)])loaded.unshift(p);});
+products.forEach(function(p){if(!seen[String(p.id)]) loaded.unshift(p);});
 products=loaded;
 myProds=products.filter(function(p){return p.seller_uid==myUID;});
-try{localStorage.setItem('JS_PRODUCTS_BACKUP',JSON.stringify(products));}catch(e){}
+try{localStorage.setItem("JS_PRODUCTS_BACKUP",JSON.stringify(products));}catch(e){}
 render();
 }catch(e){
-try{let b=JSON.parse(localStorage.getItem('JS_PRODUCTS_BACKUP')||'[]');if(b.length&&!products.length){products=b;myProds=products.filter(function(p){return p.seller_uid==myUID;});render();}}catch(e2){}
+try{let b=JSON.parse(localStorage.getItem("JS_PRODUCTS_BACKUP")||"[]");if(b.length&&!products.length){products=b;myProds=products.filter(function(p){return p.seller_uid==myUID;});render();}}catch(e2){}
 }
 }
 async function updateSupabaseMoney(newBalance,newEarning){
@@ -1805,7 +1817,13 @@ function sellerPickupOrder(id){
   renderToPayShip();
   alert('Pickup Ho Gaya - To Receive me chala gaya');
 }
-async function deleteJSOrder(id){let oo=JS_ORDERS.find(x=>x.id==id);JS_ORDERS=JS_ORDERS.filter(x=>x.id!=id);await deleteOrderFromDB(id);if(oo&&oo.product){if(oo.product.img) await deleteFromR2(oo.product.img);if(oo.product.imgs) for(let u of oo.product.imgs) await deleteFromR2(u);if(oo.product.videoUrl) await deleteFromR2(oo.product.videoUrl);}saveJSOrders();renderJSOrders();}
+async function deleteJSOrder(id){
+JS_ORDERS=JS_ORDERS.filter(x=>x.id!=id);
+await deleteOrderFromDB(id);
+saveJSOrders();
+renderJSOrders();
+}
+// NOTE: Order delete pe Product ki Photo R2 se DELETE NAHI hogi, kyunki wo Product doosre Buyer ko bhi dikhna hai
 function buyerCancelOrder(id){let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;if(o.status=='shipped'||o.status=='out_for_delivery'||o.status=='delivered'){alert('Ab Cancel Nahi Ho Sakta');return;}let c=parseInt(localStorage.getItem('js_cancel_count')||'0')+1;localStorage.setItem('js_cancel_count',c);deleteJSOrder(id);if(c>=5)alert('5 Baar Cancel - COD Band Ho Gayi');}
 function buyerToReceive(id){
   let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
@@ -2087,6 +2105,8 @@ return new Promise(r=>{c.toBlob(b=>r(b),'image/jpeg',0.6);});
 }
 async function handleOnePic(inp,idx){
 let f=inp.files[0];if(!f)return;
+let oldUrl=compressedImgs[idx];
+if(oldUrl&&oldUrl.includes('r2.dev')){ await deleteFromR2(oldUrl); }
 let localUrl=URL.createObjectURL(f);
 compressedImgs[idx]=localUrl;
 document.getElementById('picPreview').innerHTML=compressedImgs.filter(Boolean).map(u=>`<img src="${u}">`).join('');
@@ -2101,11 +2121,11 @@ document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).len
 document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Upload Fail - Net check karo';
 }
 inp.value='';
-return;
 }
 let selVideoUrl='';
 async function handleVideo(inp){
 let f=inp.files[0];if(!f)return;
+if(selVideoUrl&&selVideoUrl.includes('r2.dev')){ await deleteFromR2(selVideoUrl); }
 selVideoUrl=URL.createObjectURL(f);
 document.getElementById('videoInfo').innerHTML='Video Select ho gaya | Upload ho raha hai...';
 try{
@@ -2126,7 +2146,7 @@ let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(
 seller_uid:myUID,
 sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false,likes:0,views:0};if(editIdx>=0){let oldP=myProds[editIdx];for(let u of (oldP.imgs||[])){if(!compressedImgs.includes(u))await deleteFromR2(u);}if(oldP.videoUrl&&oldP.videoUrl!=selVideoUrl)await deleteFromR2(oldP.videoUrl);if(oldP.img&&oldP.img!=p.img&&!compressedImgs.includes(oldP.img))await deleteFromR2(oldP.img);let oldId=oldP.id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';p.likes=myProds[editIdx].likes||0;p.views=myProds[editIdx].views||0;let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
 let ok = await d1Save('products',p);
-if(!ok){ alert('D1 me save nahi hua, dobara try karo - Product local me reh gaya hai'); }
+if(!ok){ alert('Not saved in R2, try again - Product stayed local'); }
 else{ setTimeout(()=>{d1LoadProducts();},800); }
 save();render();document.getElementById('sellerMsg').style.display='block';document.getElementById('sName').value='';document.getElementById('sPrice').value='';document.getElementById('sBrand').value='';document.getElementById('sStock').value='';document.getElementById('sCat').value='Mobile';document.getElementById('isFlash').checked=false;document.getElementById('flashFields').style.display='none';document.getElementById('flashPrice').value='';document.getElementById('flashEnd').value='';compressedImgs=[];document.getElementById('picPreview').innerHTML='';document.getElementById('picCount').innerText='0 / 4 Photos';selVideoUrl='';document.getElementById('sVideo').value='';document.getElementById('videoInfo').innerHTML='';document.getElementById('sDesc').value='';lockOff();}
 function editProduct(idx){let p=myProds[idx];editIdx=idx;document.getElementById('sName').value=p.name;document.getElementById('sPrice').value=p.origPrice||p.price;document.getElementById('sBrand').value=p.brand||'';document.getElementById('sCat').value=p.cat;document.getElementById('sStock').value=p.stock||'';document.getElementById('sDesc').value=p.desc||'';compressedImgs=(p.imgs||[]).slice();document.getElementById('picPreview').innerHTML=compressedImgs.map(u=>`<img src="${u}">`).join('');document.getElementById('picCount').innerText=compressedImgs.length+' / 4 Photos';selVideoUrl=p.videoUrl||'';document.getElementById('videoInfo').innerHTML=selVideoUrl?'Video Selected':'';openSellerPage('seller-add');window.scrollTo(0,0);}
@@ -2136,7 +2156,10 @@ let p=myProds[idx];
 let allR2=[...(p.imgs||[])];
 if(p.img&&!allR2.includes(p.img)) allR2.push(p.img);
 if(p.videoUrl&&!allR2.includes(p.videoUrl)) allR2.push(p.videoUrl);
-for(let u of allR2){await deleteFromR2(u);}
+for(let u of allR2){
+let usedElsewhere=products.some(x=>String(x.id)!==String(p.id)&&((x.imgs||[]).includes(u)||x.img===u||x.videoUrl===u));
+if(!usedElsewhere) await deleteFromR2(u);
+}
 await d1Delete('products',p.id);
 products=products.filter(x=>String(x.id)!==String(p.id));myProds.splice(idx,1);save();render();
 }
