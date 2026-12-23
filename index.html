@@ -622,7 +622,6 @@ button:active{transform:scale(.97)}
 </div>
 <div class="box"><button onclick="showPage('cservice')">JS Mart AI se Baat Karen</button></div>
 </div>
-
 <!-- POLICY PAGE -->
 <div id="page-policy" class="page">
 <div class="head2"><button onclick="goBack()">←</button><b>Policy</b></div>
@@ -646,7 +645,7 @@ button:active{transform:scale(.97)}
 <div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">ID</b><br><b id="vBuyerID">-</b></span><span style="color:#aaa">Locked</span></div>
 <div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Gmail / Facebook</b><br><b id="vBuyerEmail">-</b></span><span style="color:#aaa">Locked</span></div>
 <div onclick="openChange('phone')" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Phone</b><br><b id="vBuyerPhone">-</b></span><span style="color:#e60016">Change ›</span></div>
-<div onclick="openChange('address')" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Address</b><br><b id="vBuyerAddr">-</b></span><span style="color:#e60016">Change ›</span></div>
+<div onclick="getBuyerAddressFromMap()" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Address</b><br><b id="vBuyerAddr">-</b></span><span style="color:#e60016">Change ›</span></div>
 <div onclick="openChange('pin')" style="display:flex;justify-content:space-between;padding:14px"><span><b style="font-size:13px;color:#888">JS Pay Pin</b><br><b>••••</b></span><span style="color:#e60016">Change ›</span></div>
 </div>
 <button onclick="logoutUser()" style="width:100%;background:#f00016;color:white;border:none;padding:13px;border-radius:10px;font-weight:bold;font-size:15px;margin-top:14px">Log Out</button>
@@ -1400,6 +1399,7 @@ saveU();save();fillSettings();render();
 if(U.sellerStatus=='approved'||U.isSeller){
 setTxt('approvedShopName',U.shopName||'-');
 setTxt('approvedSellerID',myUID);
+pushNotif('Seller Approved','Apka Shop Approve Hai - '+(U.shopName||''),Date.now(),{});
 showPage('seller-approved');
 return;
 }
@@ -1576,6 +1576,7 @@ if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Check Status';}
 if(U.sellerStatus=='approved'||U.isSeller){
 setTxt('approvedShopName',U.shopName||'-');
 setTxt('approvedSellerID',myUID);
+pushNotif('Seller Approved','Mubarak! Apka Shop Approve Ho Gaya - '+(U.shopName||''),Date.now(),{});
 showPage('seller-approved');
 }else{
 msg.innerText='Still pending. Please wait up to 2 days.';
@@ -1709,12 +1710,33 @@ function updateDots(){let totalUnread=Object.values(unread).reduce((a,b)=>a+b,0)
 function setTxt(id,txt){let e=document.getElementById(id);if(e)e.innerText=txt;}
 function setHtml(id,html){let e=document.getElementById(id);if(e)e.innerHTML=html;}
 async function refreshBalance(){
-try{
-let r=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID+'&select=balance,earning',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
-let j=await r.json();
-if(j&&j[0]&&j[0].balance!=null){balance=parseFloat(j[0].balance)||0;if(j[0].earning!=null)U.earning=parseFloat(j[0].earning)||0;saveU();updateUI();}
-}catch(e){}
+  try{
+    // Pehle uid se try karo, na mile to email / google_id se
+    let q = 'uid=eq.'+encodeURIComponent(myUID);
+    if(U.email) q = 'or=(uid.eq.'+encodeURIComponent(myUID)+',email.eq.'+encodeURIComponent(U.email)+')';
+    if(U.googleId) q = 'or=(uid.eq.'+encodeURIComponent(myUID)+',google_id.eq.'+encodeURIComponent(U.googleId)+')';
+
+    let r = await fetch(SUPABASE_URL+'/rest/v1/users?'+q+'&select=uid,balance,earning',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
+    let j = await r.json();
+    if(j && j[0]){
+      // UID bhi sahi kar do taake agli dafa galat UID se na mangey
+      if(j[0].uid && j[0].uid != myUID){
+        myUID = j[0].uid;
+        localStorage.setItem('js_uid', myUID);
+        localStorage.setItem('JS_UID', myUID);
+      }
+      if(j[0].balance != null) balance = parseFloat(j[0].balance) || 0;
+      if(j[0].earning != null) U.earning = parseFloat(j[0].earning) || 0;
+      saveU();
+      updateUI();
+      console.log('Balance Loaded:', balance, 'UID:', myUID);
+    } else {
+      console.log('Balance row nahi mili, UID:', myUID, 'Email:', U.email);
+    }
+  }catch(e){ console.log('Balance load fail', e); }
 }
+// Page khulte hi ek dafa zabardasti balance le lo
+setTimeout(()=>{ refreshBalance(); }, 1000);
 setInterval(()=>{if(['jspay','transactions','home','me','trmsg'].includes(currentPage))refreshBalance();},8000);
 function updateUI(){
 setTxt('cartCount',cart.length);setTxt('cartCount2',cart.length);
@@ -1833,7 +1855,7 @@ let ck=window._curChatKey||getChatKey(curChat);
 let old=[];try{old=JSON.parse(localStorage.getItem(ck)||'[]');}catch(e){old=[];}
 old.push(m);localStorage.setItem(ck,JSON.stringify(old));
 try{await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"INSERT OR REPLACE INTO chats (id,data) VALUES (?,?)",args:[{type:"text",value:String(ck)},{type:"text",value:JSON.stringify({msgs:old})}]}}]})});}catch(e){}
-inp.value='';if(btn) unlockBtn(btn,'Send');save();renderChat();
+inp.value='';if(btn) unlockBtn(btn,'Send');save();pushNotif('New Chat',curChat+' - '+t,Date.now(),{});renderChat();
 }
 function renderQR(){
 let phone=U.payPhone||U.phone||'';
@@ -1973,7 +1995,7 @@ try{let m=(c.sellerLoc||U.shopCity||'').match(/q=(-?[\d.]+),(-?[\d.]+)/);if(m){s
 JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,trackId:trackId,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc,lat:buyerLat,lng:buyerLng},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',sellerLat:sellerLat,sellerLng:sellerLng,buyerLat:buyerLat,buyerLng:buyerLng,courier:{name:selCourier.name,price:selCourier.price},courierStatus:'Courier Pickup Ke Liye Aa Raha Hai',payMethod:selPay,payStatus:isCOD?'Unpaid':'Pending',payExpireAt:payExpireAt,total:tot,status:firstStatus,tracking:[{status:'Order Placed',time:Date.now(),lat:sellerLat,lng:sellerLng,label:'Seller - Pickup'}],stars:0,createdAt:Date.now(),deliveredAt:0});
 }
 saveJSOrders();
-let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';if(btn) unlockBtn(btn,'Place Order');lockOff();alert('Order Confirmed! Order No: '+orderNo);showPage('cart');renderJSOrders();
+let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';if(btn) unlockBtn(btn,'Place Order');lockOff();alert('Order Confirmed! Order No: '+orderNo);pushNotif('Order Confirmed','Order No: '+orderNo+' - Rs '+tot,Date.now(),{});pushNotif('New Order','Buyer: '+(U.name||'Guest')+' - Order No: '+orderNo,Date.now(),{});showPage('cart');renderJSOrders();
 }
 async function placeOrderAfterPIN(){
 let tot=window._pendingTotal||0;
@@ -1994,7 +2016,7 @@ if(p&&newStock<=0){await d1Delete('products',p.id);products=products.filter(x=>S
 JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',courier:{name:selCourier.name,price:selCourier.price},payMethod:'JS Pay Wallet',payStatus:'Paid',payExpireAt:0,total:tot,status:'to_ship',tracking:[],stars:0,createdAt:Date.now(),deliveredAt:0});
 }
 saveJSOrders();
-let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';alert('Order Confirmed! PIN Verified - Order No: '+orderNo);showPage('cart');renderJSOrders();
+let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';alert('Order Confirmed! PIN Verified - Order No: '+orderNo);pushNotif('Order Confirmed','Order No: '+orderNo+' - Rs '+tot+' - PIN Verified',Date.now(),{});pushNotif('New Order','Buyer: '+(U.name||'Guest')+' - Order No: '+orderNo,Date.now(),{});showPage('cart');renderJSOrders();
 }
 async function checkDepositApproved(){
 try{
@@ -2011,6 +2033,7 @@ await updateSupabaseMoney(balance,U.earning||0);
 hist.unshift({text:'Deposit Approved - Balance Added',amt:'+ Rs '+diff});
 save();
 alert('Deposit Approved! Rs '+diff+' Added To Balance');
+pushNotif('Deposit Approved','Rs '+diff+' Added To Balance',Date.now(),{});
 }
 }catch(e){}
 }
@@ -2046,20 +2069,100 @@ let _ordersLoaded=false;
 function renderJSOrders(){
 let el=document.getElementById('myOrders');if(!el)return;
 let mine=JS_ORDERS.filter(o=>o.seller_uid==myUID||o.seller==(U.name||'Seller'));
-el.innerHTML=mine.length?mine.map(o=>`<div class="hist-item" style="display:block"><b>${o.orderNo}</b> - ${o.product.name} x ${o.product.qty} - Rs ${o.product.price}<br><span style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Location: ${o.buyer.location}<br>Courier: ${o.courier.name} - Rs ${o.courier.price} - Payment: ${o.payMethod} - ${o.payStatus}<br>Status: ${o.status}</span><br>${o.status=='to_pay'?`<span style="font-size:12px;color:#e60016">Waiting for Payment</span>`:''}${o.status=='to_ship'?`<button onclick="sellerPickupOrder('${o.id}')" style="background:#e60016;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:bold">Pickup</button>`:''}</div>`).join(''):'No order yet.';
+el.innerHTML=mine.length?mine.map(o=>`<div class="hist-item" style="display:block"><b>${o.orderNo}</b> - ${o.product.name} x ${o.product.qty} - Rs ${o.product.price}<br><span style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Location: ${o.buyer.location}<br>Courier: ${o.courier.name} - Rs ${o.courier.price} - Payment: ${o.payMethod} - ${o.payStatus}<br>Status: ${o.status} ${o.branch? '| Branch: '+o.branch:''}</span><br>${o.status=='to_pay'?`<span style="font-size:12px;color:#e60016">Waiting for Payment</span>`:''}${o.status=='to_ship'?`<button onclick="openBranchSelect('${o.id}')" style="background:#e60016;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:bold">Pickup</button>`:''}</div>`).join(''):'No order yet.';
 }
 function sellerAcceptOrder(id){let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;o.status='accepted';saveJSOrders();renderJSOrders();}
-async function sellerPickupOrder(id){
-let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-if(o.status=='to_receive'){alert('Already In To Receive');return;}
-if(!confirm('Pickup This Order? After Pickup Cancel Is Blocked')) return;
-o.status='to_receive';o.deliveredAt=Date.now();o.courierStatus='Courier Pickup Ke Liye Aa Raha Hai';
-if(!o.tracking)o.tracking=[];
-o.tracking.push({status:'Pickup - Seller Pickup Done',time:Date.now(),lat:o.sellerLat||34.0151,lng:o.sellerLng||71.5249,label:'Seller - Pickup Done'});
-await saveJSOrders();renderJSOrders();renderToPayShip();
-try{await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"INSERT OR REPLACE INTO orders (id,data) VALUES (?,?)",args:[{type:"text",value:String(o.id)},{type:"text",value:JSON.stringify(o)}]}}]})});}catch(e){}
-pushNotif('Order Pickup','Order '+o.orderNo+' Pickup Ho Gaya - To Receive Me Gaya',Date.now(),{});
-alert('Pickup Done - Moved To User To Receive - Cancel Blocked Now');
+// SELLER - Pickup Dabao -> Branch List Khulegi
+function openBranchSelect(id){
+document.getElementById('branchOrderId').value=id;
+selBranch=JS_BRANCHES[0];
+document.getElementById('branchList').innerHTML=JS_BRANCHES.map((b,i)=>`<div class="courier-row ${i==0?'sel':''}" onclick="selBranch='${b}';document.querySelectorAll('#branchList .courier-row').forEach(e=>e.classList.remove('sel'));this.classList.add('sel')"><span>${b}</span><b>Select</b></div>`).join('');
+showPage('branch');
+}
+
+// Branch Select + Pickup Dabao -> Pickup + Branch Ko Chala Jayega + Buyer To Ship Se To Receive Me
+async function confirmBranchPickup(){
+let id=document.getElementById('branchOrderId').value;
+let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
+if(!selBranch){alert('Branch Select Karo');return;}
+o.branch=selBranch;
+o.status='pickup';
+o.courierStatus='Courier is coming to pick up the parcel';
+if(!o.tracking) o.tracking=[];
+o.tracking.push({status:'Courier is coming to pick up the parcel',time:Date.now(),label:'Seller - Pickup'});
+await saveJSOrders();
+renderToPayShip(); renderJSOrders();
+alert('Pickup Done - Branch: '+selBranch);
+showPage('seller-pickup');
+}
+
+// Courier ne Seller se Parcel le liya + Scan kiya -> Seller Pickup se Gaib, Branch me Pin
+async function courierScanPickup(id,branchName){
+let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
+o.status='to_receive';
+o.branch=branchName||o.branch||'';
+o.courierStatus='Parcel is at '+o.branch;
+if(!o.tracking) o.tracking=[];
+o.tracking.push({status:'Parcel scanned at '+o.branch,time:Date.now(),label:o.branch});
+await saveJSOrders(); renderToPayShip();
+}
+
+// Branch se Out For Delivery -> Yahan Out For Delivery Aayega
+async function courierOutForDelivery(id){
+let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
+o.status='to_receive';
+o.courierStatus='Out For Delivery';
+if(!o.tracking) o.tracking=[];
+o.tracking.push({status:'Parcel is out for delivery',time:Date.now(),label:'Out For Delivery'});
+await saveJSOrders(); renderToPayShip();
+}
+
+async function courierMarkDelivered(id){
+let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
+if(o.courierStatus!=='Out For Delivery'){alert('Pehle Out For Delivery Karo');return;}
+if(!confirm('Parcel Deliver Kar Diya? Scan Ho Gaya?')) return;
+o.status='delivered';
+o.deliveredAt=Date.now();
+o.courierStatus='Delivered';
+if(!o.tracking) o.tracking=[];
+o.tracking.push({status:'Parcel has been delivered to the recipient address',time:Date.now(),label:'Delivered'});
+await saveJSOrders(); renderToPayShip(); renderJSOrders();
+alert('Delivered - Complete');
+}
+let receiveCard=(o)=>{
+let isDel=o.status=='delivered';
+let delDate=o.deliveredAt?new Date(o.deliveredAt):new Date();
+let delStr=delDate.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+let compDate=new Date(delDate.getTime()+2*24*60*60*1000);
+let compStr=compDate.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+let delBox='';
+if(isDel&&!o.rated){
+delBox=`<div style="background:#eef7f0;border-radius:10px;padding:12px;margin-top:10px"><b style="color:#0a7a3d;font-size:14px">Delivered on ${delStr}</b><div style="font-size:12px;color:#666;margin-top:2px">System will complete your order on ${compStr}</div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="buyerRateOrder('${o.id}')" style="flex:1;background:white;color:#e60016;border:1px solid #e60016;padding:10px;border-radius:8px;font-weight:bold">Rate 🪙 +120</button></div></div>`;
+}
+if(isDel&&o.rated){
+delBox=`<div style="background:#eef7f0;border-radius:10px;padding:12px;margin-top:10px"><b style="color:#0a7a3d;font-size:14px">Delivered on ${delStr}</b><div style="font-size:12px;color:#666;margin-top:2px">System will complete your order on ${compStr}</div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="buyerRefundOrder('${o.id}')" style="flex:1;background:white;color:#333;border:1px solid #ddd;padding:10px;border-radius:8px;font-weight:bold">Refund</button><button onclick="buyerCompleteOrder('${o.id}')" style="flex:1;background:#e60016;color:white;border:none;padding:10px;border-radius:8px;font-weight:bold">Complete</button></div></div>`;
+}
+return `<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px">Order No: ${o.orderNo} | Track: ${o.trackId||'-'}</div><div style="font-size:13px"><b>Total: Rs ${o.total}</b></div><div style="font-size:12px;color:${isDel?'#0a9d4d':'#666'}">${isDel?'Delivered':o.courierStatus||''}</div></div></div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="openTrackMap('${o.id}')">Track</button></div>${delBox}</div>`;
+};
+
+function buyerRateOrder(id){
+let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
+let stars=prompt('Rate - 1 se 5 Star do','5'); if(!stars) return;
+o.stars=Math.min(5,Math.max(1,parseInt(stars)||5));
+o.rated=true;
+saveJSOrders(); renderToPayShip();
+alert('Thanks - +120 Coins - Stars: '+o.stars);
+}
+
+async function buyerCompleteOrder(id){
+let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
+if(!confirm('Order Complete Kar Dun? Sab Khatam Ho Jayega')) return;
+await deleteJSOrder(id);
+renderToPayShip(); renderJSOrders();
+alert('Complete - Sab Khatam');
+}
+function buyerToReceive(id){
+openTrackMap(id);
 }
 async function deleteJSOrder(id){
 JS_ORDERS=JS_ORDERS.filter(x=>x.id!=id);
@@ -2070,10 +2173,11 @@ renderJSOrders();
 // NOTE: Order delete pe Product ki Photo R2 se DELETE NAHI hogi, kyunki wo Product doosre Buyer ko bhi dikhna hai
 function buyerCancelOrder(id){
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-if(o.status=='to_receive'||o.status=='shipped'||o.status=='out_for_delivery'||o.status=='delivered'){alert('Cannot Cancel Now - Order Is In To Receive');return;}
+if(o.status=='to_receive'||o.status=='pickup'||o.status=='shipped'||o.status=='out_for_delivery'||o.status=='delivered'){alert('Cannot Cancel Now - Order Is In To Receive');return;}
 let p=products.find(x=>String(x.id)===String(o.product.id));
 if(p){p.stock=(parseInt(p.stock||0)+parseInt(o.product.qty||1));d1Save('products',p);}
 let c=parseInt(localStorage.getItem('js_cancel_count')||'0')+1;localStorage.setItem('js_cancel_count',c);
+pushNotif('Order Cancelled','Order No: '+o.orderNo+' - Buyer Ne Cancel Kiya',Date.now(),{});
 deleteJSOrder(id);
 if(c>=5)alert('5 Times Cancel - COD Blocked');
 }
@@ -2099,23 +2203,48 @@ pushNotif('Order Cancelled','Refund Rs '+amt+' - '+o.orderNo,Date.now(),{});
 await deleteJSOrder(id);
 alert('Order Cancelled - Refund Auto Ho Gaya');
 }
+async function renderToPayShip(){
+await loadBranches();
+await loadJSOrders();
+if(document.getElementById('myOrders')) renderJSOrders();
+let myName=U.name||'Seller';
+let myOrders=JS_ORDERS.filter(o=>(o.buyer&&o.buyer.uid==myUID)||o.seller_uid==myUID||o.seller==myName);
+let payEl=document.getElementById('toPayList');
+let shipEl=document.getElementById('toShipList');
+let recEl=document.getElementById('toReceiveList');
+let isSellerOrder=(o)=>o.seller_uid==myUID||o.seller==myName;
+let buyerCard=(o)=>`<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px">Order No: ${o.orderNo} | Track: ${o.trackId||'-'}</div><div style="font-size:13px"><b>Total: Rs ${o.total}</b></div><div style="font-size:12px">Pay: ${o.payMethod} - ${o.payStatus}</div></div></div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="buyerCancelOrder('${o.id}')" style="background:#333">Cancel</button></div></div>`;
+let sellerCard=(o)=>`<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px">Order No: ${o.orderNo}</div><div style="font-size:13px"><b>Total: Rs ${o.total}</b></div><div style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Address: ${o.buyer.location}</div></div></div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="openBranchSelect('${o.id}')">Pickup</button><button onclick="sellerCancelOrder('${o.id}')" style="background:#333">Cancel</button></div></div>`;
+let receiveCard=(o)=>{
+let isDel=o.status=='delivered';
+let delDate=o.deliveredAt?new Date(o.deliveredAt):new Date();
+let delStr=delDate.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+let compDate=new Date(delDate.getTime()+2*24*60*60*1000);
+let compStr=compDate.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+let delBox='';
+if(isDel&&!o.rated){
+delBox=`<div style="background:#eef7f0;border-radius:10px;padding:12px;margin-top:10px"><b style="color:#0a7a3d;font-size:14px">Delivered on ${delStr}</b><div style="font-size:12px;color:#666;margin-top:2px">System will complete your order on ${compStr}</div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="buyerRateOrder('${o.id}')" style="flex:1;background:white;color:#e60016;border:1px solid #e60016;padding:10px;border-radius:8px;font-weight:bold">Rate 🪙 +120</button></div></div>`;
+}
+if(isDel&&o.rated){
+delBox=`<div style="background:#eef7f0;border-radius:10px;padding:12px;margin-top:10px"><b style="color:#0a7a3d;font-size:14px">Delivered on ${delStr}</b><div style="font-size:12px;color:#666;margin-top:2px">System will complete your order on ${compStr}</div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="buyerRefundOrder('${o.id}')" style="flex:1;background:white;color:#333;border:1px solid #ddd;padding:10px;border-radius:8px;font-weight:bold">Refund</button><button onclick="buyerCompleteOrder('${o.id}')" style="flex:1;background:#e60016;color:white;border:none;padding:10px;border-radius:8px;font-weight:bold">Complete</button></div></div>`;
+}
+return `<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px">Order No: ${o.orderNo} | Track: ${o.trackId||'-'}</div><div style="font-size:13px"><b>Total: Rs ${o.total}</b></div><div style="font-size:12px;color:${isDel?'#0a9d4d':'#666'}">${isDel?'Delivered':o.courierStatus||''}</div></div></div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="openTrackMap('${o.id}')">Track</button></div>${delBox}</div>`;
+};
+if(payEl) payEl.innerHTML=myOrders.filter(o=>o.status=='to_pay').map(o=>buyerCard(o)).join('')||'No order in To Pay';
+if(shipEl){
+let shipOrders=myOrders.filter(o=>o.status=='to_ship'||o.status=='accepted');
+shipEl.innerHTML=shipOrders.map(o=>isSellerOrder(o)?sellerCard(o):buyerCard(o)).join('')||'No order in To Ship';
+}
+if(recEl) recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive'||o.status=='delivered'||(o.status=='pickup'&&!isSellerOrder(o))).map(o=>receiveCard(o)).join('')||'No order in To Receive';
+let pickEl=document.getElementById('sellerPickupList');
+if(pickEl){
+let picks=JS_ORDERS.filter(o=>o.status=='pickup'&&(o.seller_uid==myUID||o.seller==myName));
+pickEl.innerHTML=picks.map(o=>`<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px">Order: ${o.orderNo} | Branch: ${o.branch||''}</div><div style="font-size:13px"><b>Total: Rs ${o.total}</b></div><div style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}</div></div></div></div>`).join('')||'No Pickup Yet';
+}
+}
+
 function buyerToReceive(id){
-  let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-  let stars=prompt('Review - 1 se 5 Star do','5');if(!stars)return;
-  o.stars=Math.min(5,Math.max(1,parseInt(stars)||5));
-  o.deliveredAt=Date.now();
-  o.status='to_receive';
-  saveJSOrders();
-  let isComplete=confirm('OK = Complete, Cancel = Refund');
-  if(isComplete){
-    deleteJSOrder(id);
-    alert('Complete - Sab Clean');
-  }else{
-    // Refund - Ab Prompt nahi, Refund Chat + 2 Photo wala Page khulega
-    showPage('refundchat');
-    document.getElementById('refundOrderId').value=id;
-    document.getElementById('refundChatBox').innerHTML='<div class="chat-bubble chat-other">Refund Chat - Order '+o.orderNo+'<br>Stars: '+o.stars+'<br>Shikayat likhen + 2 Photo dalen</div>';
-  }
+openTrackMap(id);
 }
 function checkout(){openCheckout();}
 let depMethod='';
@@ -2291,6 +2420,7 @@ let _rcAmt=amt;
 let _rcRecv=trReceiver;
 if(btn) unlockBtn(btn,'Confirm Payment');
 updateTrMsg();lockOff();
+pushNotif('Transfer Successful','Rs '+amt+' - To: '+(trMethod=='jspay'?(trReceiver?trReceiver.name:num):num),Date.now(),{});
 showTransferReceipt(_rcNum,_rcAmt,_rcRecv);
 document.getElementById('trNumber').value='';
 document.getElementById('trAmount').value='';
@@ -2617,29 +2747,29 @@ hist.unshift({text:'Order Pay - '+o.orderNo,amt:'- Rs '+o.total});
 o.payStatus='Paid';o.status='to_ship';o.payExpireAt=0;
 saveJSOrders();renderJSOrders();renderToPayShip();
 alert('Payment Successful - PIN Verified - Moved To Ship');
+pushNotif('Payment Successful','Order No: '+o.orderNo+' - Rs '+o.total+' - Moved To Ship',Date.now(),{});
+pushNotif('New Order Paid','Buyer Ne Pay Kar Diya - '+o.orderNo,Date.now(),{});
 }
-// 18 HOURS CHECK - Har Minute Check Karega
+// 2 DIN AUTO COMPLETE - Delivered Ke 2 Din Baad Sab Khatam
 setInterval(async()=>{
   let now=Date.now(); let changed=false;
   for(let o of [...JS_ORDERS]){
-    if(o.status=='to_receive' && o.deliveredAt && (now-o.deliveredAt) > 7*24*60*60*1000){
+    if(o.status=='delivered' && o.deliveredAt && (now-o.deliveredAt) > 2*24*60*60*1000){
       await deleteJSOrder(o.id);
       changed=true;
     }
   }
-  if(changed){ renderJSOrders(); }
+  if(changed){ renderJSOrders(); renderToPayShip(); }
 },60000);
-async function renderToPayShip(){
-await loadJSOrders();
-if(document.getElementById('myOrders')) renderJSOrders();
-let myName=U.name||'Seller';
-let myOrders=JS_ORDERS.filter(o=>(o.buyer&&o.buyer.uid==myUID)||o.seller_uid==myUID||o.seller==myName);
-let payEl=document.getElementById('toPayList');let shipEl=document.getElementById('toShipList');let recEl=document.getElementById('toReceiveList');
-let isSellerOrder=(o)=>o.seller_uid==myUID||o.seller==myName;
-let card=(o,btns)=>`<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px;color:#666">Order No: ${o.orderNo} | Track: ${o.trackId||'-'}</div><div style="font-size:12px">Price: Rs ${o.product.price} x ${o.product.qty} | <b>Total: Rs ${o.total}</b></div><div style="font-size:12px;color:#666">Pay: ${o.payMethod} - ${o.payStatus}</div>${isSellerOrder(o)?`<div style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Address: ${o.buyer.location}</div>`:`<div style="font-size:12px">Seller: ${o.seller}</div>`}</div></div><div style="display:flex;gap:8px;margin-top:10px">${btns}</div></div>`;
-if(payEl)payEl.innerHTML=myOrders.filter(o=>o.status=='to_pay').map(o=>card(o,`<button onclick="payNowOrder('${o.id}')">Pay Now</button><button onclick="openTrackMap('${o.id}')" style="background:#333">Track</button>`)).join('')||'No order in To Pay';
-if(shipEl)shipEl.innerHTML=myOrders.filter(o=>o.status=='to_ship'||o.status=='accepted').map(o=>card(o,isSellerOrder(o)?`<button onclick="sellerPickupOrder('${o.id}')">Pickup</button><button onclick="sellerCancelOrder('${o.id}')" style="background:#333">Cancel</button>`:`<button onclick="buyerCancelOrder('${o.id}')" style="background:#333">Cancel</button><button onclick="openTrackMap('${o.id}')" style="background:#333">Track</button>`)).join('')||'No order in To Ship';
-if(recEl)recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive').map(o=>card(o,`<button onclick="buyerToReceive('${o.id}')">Received</button><button onclick="openTrackMap('${o.id}')" style="background:#333">Track &gt; ${o.trackId||''}</button>`)).join('')||'No order in To Receive';
+let JS_BRANCHES=[];
+let selBranch='';
+
+async function loadBranches(){
+try{
+let r=await fetch(SUPABASE_URL+'/rest/v1/branches?select=branch_name&status=eq.active',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
+let j=await r.json();
+if(Array.isArray(j)&&j.length) JS_BRANCHES=j.map(x=>x.branch_name).filter(Boolean);
+}catch(e){}
 }
 function buyerRefundOrder(id){
   let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
@@ -2743,13 +2873,25 @@ async function openChatWithClean(chatId){
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <div id="page-trackmap" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Track Map</b></div><div id="trackMap" style="height:400px;width:100%;position:relative"></div><div id="trackList" class="box"></div></div>
 <script>
+// BUYER TRACK - Shopee Jaisa - Seller Se Buyer Tak Line + Timeline
 async function openTrackMap(id){
 showPage('trackmap');
-let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-let sLat=o.sellerLat||34.0151,sLng=o.sellerLng||71.5249,bLat=o.buyerLat||34.0151,bLng=o.buyerLng||71.5249;
+let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
+let sLat=o.sellerLat||34.0151, sLng=o.sellerLng||71.5249, bLat=o.buyerLat||34.0151, bLng=o.buyerLng||71.5249;
 let gUrl='https://www.google.com/maps/dir/'+sLat+','+sLng+'/'+bLat+','+bLng;
-document.getElementById('trackMap').innerHTML=`<iframe src="https://maps.google.com/maps?q=${sLat},${sLng}&z=13&output=embed" style="width:100%;height:100%;border:0"></iframe><div style="position:absolute;bottom:10px;left:10px;right:10px;background:white;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2)"><img src="${o.product.img}" style="width:45px;height:45px;border-radius:8px;object-fit:cover"><div style="flex:1"><b style="font-size:13px">${o.product.name}</b><div style="font-size:11px;color:#666">Track ID: ${o.trackId||'-'} | ${o.courierStatus||'Courier Pickup Ke Liye Aa Raha Hai'}</div></div><button onclick="window.open('${gUrl}','_blank')" style="background:#e60016;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold">Open Live Map</button></div>`;
-document.getElementById('trackList').innerHTML=`<div class="hist-item"><span>📍 Seller - Parcel Yahan Hai</span><b>${sLat.toFixed(4)}, ${sLng.toFixed(4)}</b></div><div class="hist-item"><span>🏠 User - Parcel Yahan Tak Jayega</span><b>${o.buyer.location||''}</b></div><div class="hist-item"><span>Track ID</span><b>${o.trackId||'-'}</b></div>`+(o.tracking||[]).map(t=>`<div class="hist-item"><span>${t.status}</span><b>${new Date(t.time).toLocaleString()}</b></div>`).join('');
+let status=o.courierStatus||'Courier is coming to pick up the parcel';
+
+// Timeline - Picture 2 + 3 Wala
+let timeline=[
+{title:'Courier is coming to pick up the parcel',time:o.tracking&&o.tracking[0]?new Date(o.tracking[0].time).toLocaleString():'',done:true},
+{title:'Parcel scanned at '+(o.branch||'Branch'),time:o.tracking&&o.tracking[1]?new Date(o.tracking[1].time).toLocaleString():'',done:!!(o.branch&&o.tracking&&o.tracking.length>1)},
+{title:'Parcel is out for delivery',time:o.courierStatus=='Out For Delivery'?new Date().toLocaleString():'',done:o.courierStatus=='Out For Delivery'||o.courierStatus=='Delivered'},
+{title:'Delivered',time:o.deliveredAt?new Date(o.deliveredAt).toLocaleString():'',done:o.status=='delivered'},
+];
+let tlHtml=timeline.map(t=>`<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0"><div style="width:14px;height:14px;border-radius:50%;background:${t.done?'#0a9d4d':'#ddd'};margin-top:4px;flex-shrink:0"></div><div><b style="font-size:13px">${t.title}</b><div style="font-size:11px;color:#888">${t.time||'Waiting...'}</div></div></div>`).join('');
+
+document.getElementById('trackMap').innerHTML=`<iframe src="https://maps.google.com/maps?q=${sLat},${sLng}&z=13&output=embed" style="width:100%;height:100%;border:0"></iframe><div style="position:absolute;bottom:10px;left:10px;right:10px;background:white;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2)"><img src="${o.product.img}" style="width:45px;height:45px;border-radius:8px;object-fit:cover"><div style="flex:1"><b style="font-size:13px">${o.product.name}</b><div style="font-size:11px;color:#666">${status}</div></div><button onclick="window.open('${gUrl}','_blank')" style="background:#e60016;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold">Open Live Map</button></div>`;
+document.getElementById('trackList').innerHTML=`<div style="font-size:13px"><b>${status}</b><div style="font-size:11px;color:#888">Track ID: ${o.trackId||'-'} | Branch: ${o.branch||'-'}</div></div>${tlHtml}<div style="margin-top:10px"><b>How was the driver?</b><div style="font-size:22px">⭐⭐⭐⭐⭐</div><div style="display:flex;gap:8px;margin-top:6px"><button style="flex:1">Tip 1k</button><button style="flex:1">Tip 2k</button><button style="flex:1">Tip 3k</button></div></div>`;
 }
 render();
 d1LoadProducts();
@@ -2759,8 +2901,31 @@ window.saveFcmToken=async function(token){
 localStorage.setItem('fcm_token',token);
 try{await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({fcm_token:token})});}catch(e){}
 };
+// ===== FCM - SHOPEE JESA SYSTEM NOTIF =====
+async function askNotifPermission(){
+try{
+if('Notification' in window && Notification.permission=='default'){await Notification.requestPermission();}
+}catch(e){}
+}
+askNotifPermission();
+
+function sendFCMNotif(title,msg){
+playChoki();
+// 1. APK Me - Bahar Wala System Notif - Shopee Jesa
+try{if(window.JSApp&&JSApp.notify){JSApp.notify(title,msg);return;}}catch(e){}
+// 2. Browser Me - Bahar Wala System Notif
+try{
+if('Notification' in window && Notification.permission=='granted'){
+new Notification('JS Mart • '+title,{body:msg,icon:'https://pub-c787b92ea8db4e3d83c7bc0ffa50e3d3.r2.dev/js-media/icon-512.png'});
+return;
+}
+}catch(e){}
+// 3. App Khula Ho To - Andar Wala Toast
+showAppNotif(title+' - '+msg);
+}
+
 function pushNotif(title,msg,time,detail){
-try{if(window.JSApp&&JSApp.notify)JSApp.notify(title,msg);}catch(e){}
+sendFCMNotif(title,msg);
 JS_NOTIFS.unshift({id:'N'+Date.now(),title:title,msg:msg,time:time||Date.now(),detail:detail||{}});
 if(JS_NOTIFS.length>100) JS_NOTIFS=JS_NOTIFS.slice(0,100);
 localStorage.setItem('JS_NOTIFS',JSON.stringify(JS_NOTIFS));
@@ -2867,6 +3032,78 @@ await fetch(SUPABASE_URL+'/rest/v1/deposits?uid=eq.'+myUID+'&created_at=lt.'+enc
 setInterval(autoCleanNotif,60000);
 setInterval(()=>{if(currentPage=='notif')renderNotifications();},30000);
 let _notifSwiped=false;
+async function getBuyerAddressFromMap(){
+  if(!navigator.geolocation){ alert('Location On karo'); return; }
+  alert('Location li ja rahi hai, thora wait karo...');
+  navigator.geolocation.getCurrentPosition(async (p)=>{
+    let lat = p.coords.latitude, lng = p.coords.longitude;
+    localStorage.setItem('js_buyer_lat', lat);
+    localStorage.setItem('js_buyer_lng', lng);
+
+    // Google Maps se asli Address nikalna
+    let fullAddr = 'https://maps.google.com/?q=' + lat + ',' + lng;
+    try{
+      let r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lng+'&localityLanguage=en');
+      let j = await r.json();
+      if(j && (j.city || j.locality || j.principalSubdivision)){
+        fullAddr = (j.locality || j.city || '') + ', ' + (j.principalSubdivision || '') + ', ' + (j.countryName || 'Pakistan') + ' | ' + 'https://maps.google.com/?q=' + lat + ',' + lng;
+      }
+    }catch(e){}
+
+    // App + Supabase dono me save
+    U.addr = fullAddr;
+    saveU();
+    await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({address: fullAddr})});
+
+    fillSettings();
+    render();
+    alert('Address Google Maps se mil gaya: ' + fullAddr);
+  }, ()=>{ alert('Location Permission Do'); });
+}
+// ===== APP NOTIF + SHOPPEE CHOKI SOUND - SAB ERROR YAHIN AAYEGA =====
+let _chokiAudio=null;
+function playChoki(){
+try{
+let ctx=new (window.AudioContext||window.webkitAudioContext)();
+let t=ctx.currentTime;
+[880,1174].forEach((f,i)=>{
+let o=ctx.createOscillator(); let g=ctx.createGain();
+o.type='sine'; o.frequency.value=f;
+g.gain.setValueAtTime(0,t+i*0.12);
+g.gain.linearRampToValueAtTime(0.25,t+i*0.12+0.02);
+g.gain.exponentialRampToValueAtTime(0.01,t+i*0.12+0.25);
+o.connect(g); g.connect(ctx.destination);
+o.start(t+i*0.12); o.stop(t+i*0.12+0.3);
+});
+}catch(e){}
+}
+
+function showAppNotif(msg){
+let old=document.getElementById('appNotifBox');
+if(old) old.remove();
+let box=document.createElement('div');
+box.id='appNotifBox';
+box.style.cssText='position:fixed;top:12px;left:12px;right:12px;background:#111;color:white;padding:12px 14px;border-radius:12px;z-index:999999;display:flex;gap:10px;align-items:center;box-shadow:0 4px 20px rgba(0,0,0,.4)';
+box.innerHTML=`<div style="width:36px;height:36px;background:#e60016;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🔔</div><div style="flex:1"><b style="font-size:13px">JS Mart</b><div style="font-size:12px;opacity:.9">${msg}</div></div><b onclick="document.getElementById('appNotifBox').remove()" style="font-size:18px;padding:0 4px">×</b>`;
+document.body.appendChild(box);
+setTimeout(()=>{if(box) box.remove();},4000);
+}
+// ===== SIRF CHOKI - 1 DAFA =====
+window.alert=function(msg){
+playChoki();
+try{pushNotif('JS Mart',msg,Date.now(),{});}catch(e){}
+};
+// Koi Bhi JS Error Aaye - App Me Notification + Choki
+window.onerror=function(msg){
+playChoki();
+showAppNotif('Error: '+msg);
+try{pushNotif('Error',String(msg),Date.now(),{});}catch(e){}
+return true;
+};
+window.addEventListener('unhandledrejection',function(e){
+playChoki();
+showAppNotif('Error: '+(e.reason&&e.reason.message?e.reason.message:'Kuch Ghalat Hua'));
+});
 </script>
 <div id="page-topay" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Pay</b></div><div id="toPayList" class="box"></div></div>
 <div id="page-toship" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Ship</b></div><div id="toShipList" class="box"></div></div>
@@ -2900,6 +3137,20 @@ let _notifSwiped=false;
     </div>
     <button onclick="showPage('home')" style="width:100%;background:#333;color:white;border:none;padding:10px;border-radius:8px;font-size:13px;font-weight:bold;margin-top:8px">Done</button>
   </div>
+</div>
+<!-- SELLER PICKUP PAGE -->
+<div id="page-seller-pickup" class="page">
+<div class="head2"><button onclick="goBack()">←</button><b>Pickup</b></div>
+<div id="sellerPickupList" class="box"></div>
+</div>
+
+<!-- BRANCH SELECT PAGE -->
+<div id="page-branch" class="page">
+<div class="head2"><button onclick="goBack()">←</button><b>Select Branch</b></div>
+<div class="box"><div id="branchList"></div>
+<input type="hidden" id="branchOrderId">
+<button onclick="confirmBranchPickup()" style="margin-top:10px">Pickup</button>
+</div>
 </div>
 </body>
 </html>
