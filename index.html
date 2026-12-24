@@ -548,7 +548,8 @@ button:active{transform:scale(.97)}
 </div>
 <div id="page-seller-orders" class="page">
 <div class="head2"><button onclick="goBack()">←</button><b>Orders</b></div>
-<div class="box"><h3>My Orders</h3><div id="myOrders">No order yet.</div><button onclick="alert('Pack order and send via TCS / Leopard')">Ship Order</button></div>
+<div class="tab"><button class="active">Orders</button><button onclick="renderToPayShip();showPage('seller-pickup')">Pickup</button></div>
+<div class="box"><div id="myOrders">No order yet.</div></div>
 </div>
 <div id="page-seller-vouchers" class="page">
 <div class="head2"><button onclick="goBack()">←</button><b>Vouchers</b></div>
@@ -909,9 +910,9 @@ let cmtHtml=isLive?`<div class="live-comments" id="cmtBox-${p.id}">${cmts.map(c=
 let bottomHtml=`<div class="tk-bottom"><div class="tk-seller"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Live Now - Selling</div></div><button class="tk-follow" onclick="event.stopPropagation();joinLive('${p.id}');this.innerText='Joined'">Join Live</button></div><div style="font-size:13px;margin-top:8px">${p.name}</div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div><div class="live-input" onclick="event.stopPropagation()"><input id="liveInp${i}" placeholder="Comment likhen..."><button onclick="sendLiveCmt(${i})">Send</button></div>`;
 let likeKey=p.id||i;
 let rightHtml=`<div class="tk-right" onclick="event.stopPropagation()"><button class="tk-cbtn" onclick="likeLive('${likeKey}',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><div class="tk-cnum">${liveLikesCount[likeKey]||0}</div><button class="tk-cbtn" onclick="document.getElementById('liveInp${i}').focus()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7L4 21l2-5.5A8 8 0 1 1 21 12z"/><path d="M8 10h8M8 13h5"/></svg></button><div class="tk-cnum">${cmts.length}/30</div></div>`;
-return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" autoplay muted loop playsinline preload="auto" onclick="event.stopPropagation();this.paused?this.play():this.pause()" style="width:100%;height:100%;object-fit:cover"></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}<span class="tk-live-tag">LIVE</span><span class="tk-view">${Object.keys(liveJoinedIds[p.id]||{}).length} Watching</span><span class="live-joined">${liveJoined[p.id]?'Joined • Live':''}</span><div class="live-hearts" id="hearts-${p.id}"></div>${cmtHtml}${rightHtml}${bottomHtml}</div>`;
+return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" autoplay loop playsinline preload="auto" onclick="event.stopPropagation();this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}<span class="tk-live-tag">LIVE</span><span class="tk-view">${Object.keys(liveJoinedIds[p.id]||{}).length} Watching</span><span class="live-joined">${liveJoined[p.id]?'Joined • Live':''}</span><div class="live-hearts" id="hearts-${p.id}"></div>${cmtHtml}${rightHtml}${bottomHtml}</div>`;
 }
-return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" autoplay muted loop playsinline preload="auto" onclick="event.stopPropagation();this.muted=!this.muted;this.paused?this.play():this.pause()" style="width:100%;height:100%;object-fit:cover"></video><span onclick="event.stopPropagation();let v=this.parentElement.querySelector('video');v.muted=!v.muted;v.play();this.innerText=v.muted?'🔇':'🔊'" style="position:absolute;bottom:60px;right:12px;background:rgba(0,0,0,.6);color:white;padding:8px 10px;border-radius:50%;font-size:16px;z-index:5">🔇</span>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}${isLive?`<span class="tk-live-tag">LIVE</span><span class="tk-view">${p.views||0} Watching</span>`:``}<div class="tk-bottom"><div class="tk-seller" onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Video</div></div></div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div></div>`;
+return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" autoplay loop playsinline preload="auto" onclick="event.stopPropagation();this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video><span onclick="event.stopPropagation();let v=this.parentElement.querySelector('video');v.muted=!v.muted;v.play();this.innerText=v.muted?'🔇':'🔊'" style="position:absolute;bottom:60px;right:12px;background:rgba(0,0,0,.6);color:white;padding:8px 10px;border-radius:50%;font-size:16px;z-index:5">🔇</span>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}${isLive?`<span class="tk-live-tag">LIVE</span><span class="tk-view">${p.views||0} Watching</span>`:``}<div class="tk-bottom"><div class="tk-seller" onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Video</div></div></div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div></div>`;
 }).join('')+'</div>';
 };
 let fl=makeFeed('live');let fv=makeFeed('video');let fa=makeFeed('all');
@@ -924,29 +925,20 @@ setupAutoPlayVideos();
 function setupAutoPlayVideos(){
 let feed=document.getElementById('tiktokFeed');if(!feed)return;
 let vids=feed.querySelectorAll('video');
-vids.forEach(v=>{if(!window._soundOn)v.muted=true;v.play().catch(()=>{});});
+vids.forEach(v=>{v.muted=false;v.volume=1;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});});
 if(window._vidObs)window._vidObs.disconnect();
 window._vidObs=new IntersectionObserver((entries)=>{
 entries.forEach(en=>{
 let v=en.target;
-if(en.isIntersecting){if(!window._soundOn)v.muted=true;else v.muted=false;v.play().catch(()=>{});}
-else{v.pause();}
+if(en.isIntersecting){document.querySelectorAll('#tiktokFeed video').forEach(x=>{if(x!==v){x.pause();x.muted=true;}});v.muted=!window._soundOn;v.play().catch(()=>{});}
+else{v.pause();v.muted=true;}
 });
 },{threshold:0.6});
 vids.forEach(v=>window._vidObs.observe(v));
-if(!window._soundInit){
-window._soundInit=true;
-let unmuteAll=function(){
 window._soundOn=true;
-document.querySelectorAll('#tiktokFeed video').forEach(v=>{v.muted=false;v.play().catch(()=>{});});
-document.querySelectorAll('#tiktokFeed span').forEach(s=>{if(s.innerText=='🔇')s.innerText='🔊';});
-};
-document.addEventListener('touchstart',unmuteAll,{once:false});
-document.addEventListener('click',unmuteAll,{once:false});
-}
 }
 if(window._liveTimer) clearInterval(window._liveTimer);
-window._liveTimer=setInterval(async()=>{ if(currentPage=='live'){ await d1LoadProducts(); if(currentPage=='live') renderLive(); } },15000);
+window._liveTimer=setInterval(async()=>{ if(currentPage=='live'){ await d1LoadProducts(); if(currentPage=='live') renderLive(); } },2000);
 }
 function likeLive(k,btn){
 liveLikesCount[k]=(liveLikesCount[k]||0)+1;
@@ -970,10 +962,8 @@ let box=document.getElementById('cmtBox-'+pid);if(box){box.innerHTML=liveComment
 }
 let currentPage='';
 async function loadAllData(){
-try{await d1LoadProducts();}catch(e){}
-try{await loadJSOrders();}catch(e){}
-try{await loadAllChats();}catch(e){}
-try{await checkDepositApproved();}catch(e){}
+try{JS_ORDERS=JSON.parse(localStorage.getItem('JS_ORDERS')||'[]');renderJSOrders();}catch(e){}
+await Promise.allSettled([d1LoadProducts(),loadJSOrders(),loadAllChats(),checkDepositApproved()]);
 try{render();}catch(e){}
 }
 async function loadAllChats(){
@@ -1009,6 +999,7 @@ function renderPage(p){
   if(p=='checkout')renderCheckout();
   if(p=='settings'||p=='seller-settings')fillSettings();
   if(p=='live')renderLive();
+  else{document.querySelectorAll('#tiktokFeed video').forEach(v=>{v.pause();v.muted=true;});window._soundOn=false;}
   if(p=='notif')renderNotifications();
   if(p=='chats'||p=='seller-chats'||p=='seller-orders'||p=='topay'||p=='toship'||p=='toreceive'||p=='home'||p=='shop'||p=='seller-products'){
     loadAllData().then(()=>{if(p=='chats')renderChatsList();if(p=='seller-chats')renderSellerChatsList();if(p=='topay'||p=='toship'||p=='toreceive'||p=='seller-orders')renderToPayShip();if(p=='seller-orders')renderJSOrders();});
@@ -1737,7 +1728,7 @@ async function refreshBalance(){
 }
 // Page khulte hi ek dafa zabardasti balance le lo
 setTimeout(()=>{ refreshBalance(); }, 1000);
-setInterval(()=>{if(['jspay','transactions','home','me','trmsg'].includes(currentPage))refreshBalance();},8000);
+setInterval(()=>{refreshBalance();},2000);
 function updateUI(){
 setTxt('cartCount',cart.length);setTxt('cartCount2',cart.length);
 setTxt('topCartCount',cart.length);
@@ -2037,7 +2028,7 @@ pushNotif('Deposit Approved','Rs '+diff+' Added To Balance',Date.now(),{});
 }
 }catch(e){}
 }
-setInterval(checkDepositApproved,30000);
+setInterval(checkDepositApproved,2000);
 const TURSO_URL="https://jsmart-jsmart.aws-ap-south-1.turso.io";
 const TURSO_TOKEN="eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTc1MDkwMDEsImlkIjoiMDFhMjgzZTEtNWYwMS03NmRlLWI4MzAtYTE4ZGMxZjBkZTQ0Iiwia2lkIjoiX0Rsb0JTT1hqQU90Wk50NEpPenNsREJqZ1BaYmVrZkRucUNZYU8tUzktQSIsInJpZCI6IjE4NTdmN2NjLWM0ZTEtNGYwZC1hNTViLTdjMDE3MzY1ODI5MiJ9.ql17THdn96XHWjMRd9zQ30pCfyE4e3pqxHhjuCWvt8QmQYO-7e0ZN_3kk_f8rBbkPXpXV9GI03kpJ-s38oJHCA";
 let JS_ORDERS=[];
@@ -2069,7 +2060,7 @@ let _ordersLoaded=false;
 function renderJSOrders(){
 let el=document.getElementById('myOrders');if(!el)return;
 let mine=JS_ORDERS.filter(o=>o.seller_uid==myUID||o.seller==(U.name||'Seller'));
-el.innerHTML=mine.length?mine.map(o=>`<div class="hist-item" style="display:block"><b>${o.orderNo}</b> - ${o.product.name} x ${o.product.qty} - Rs ${o.product.price}<br><span style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Location: ${o.buyer.location}<br>Courier: ${o.courier.name} - Rs ${o.courier.price} - Payment: ${o.payMethod} - ${o.payStatus}<br>Status: ${o.status} ${o.branch? '| Branch: '+o.branch:''}</span><br>${o.status=='to_pay'?`<span style="font-size:12px;color:#e60016">Waiting for Payment</span>`:''}${o.status=='to_ship'?`<button onclick="openBranchSelect('${o.id}')" style="background:#e60016;color:white;border:none;padding:8px 14px;border-radius:8px;font-weight:bold">Pickup</button>`:''}</div>`).join(''):'No order yet.';
+el.innerHTML=mine.length?mine.map(o=>`<div class="hist-item" style="display:block"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;flex:0 0 70px"><div style="flex:1"><b>${o.orderNo}</b> - ${o.product.name} x ${o.product.qty} - Rs ${o.product.price}<br><span style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Location: ${o.buyer.location}<br>Courier: ${o.courier.name} - Rs ${o.courier.price} - Payment: ${o.payMethod} - ${o.payStatus}<br>Status: ${o.status} ${o.branch? '| Branch: '+o.branch:''}</span></div></div>${o.status=='to_pay'?`<span style="font-size:12px;color:#e60016">Waiting for Payment</span>`:''}${o.status=='to_ship'?`<div style="display:flex;gap:8px;margin-top:8px"><button onclick="sellerCancelOrder('${o.id}')" style="flex:1;background:#333;color:white;border:none;padding:10px;border-radius:8px;font-weight:bold">Cancel</button><button onclick="openBranchSelect('${o.id}')" style="flex:1;background:#e60016;color:white;border:none;padding:10px;border-radius:8px;font-weight:bold">Pickup</button></div>`:''}</div>`).join(''):'No order yet.';
 }
 function sellerAcceptOrder(id){let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;o.status='accepted';saveJSOrders();renderJSOrders();}
 // SELLER - Pickup Dabao -> Branch List Khulegi
@@ -2232,8 +2223,8 @@ return `<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10
 };
 if(payEl) payEl.innerHTML=myOrders.filter(o=>o.status=='to_pay').map(o=>buyerCard(o)).join('')||'No order in To Pay';
 if(shipEl){
-let shipOrders=myOrders.filter(o=>o.status=='to_ship'||o.status=='accepted');
-shipEl.innerHTML=shipOrders.map(o=>isSellerOrder(o)?sellerCard(o):buyerCard(o)).join('')||'No order in To Ship';
+let shipOrders=myOrders.filter(o=>o.buyer&&o.buyer.uid==myUID&&(o.status=='to_ship'||o.status=='accepted'));
+shipEl.innerHTML=shipOrders.map(o=>buyerCard(o)).join('')||'No order in To Ship';
 }
 if(recEl) recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive'||o.status=='delivered'||(o.status=='pickup'&&!isSellerOrder(o))).map(o=>receiveCard(o)).join('')||'No order in To Receive';
 let pickEl=document.getElementById('sellerPickupList');
@@ -2439,7 +2430,7 @@ function showTransferReceipt(_rcNum,_rcAmt,_rcRecv){
     name=num; uid='-';
   }
   _lastReceipt={name:name,dp:dp,uid:uid,phone:num,amt:amt,method:trMethod,trx:trTransferID||('TR-'+Date.now()),time:new Date().toLocaleString()};
-  document.getElementById('rcDP').innerHTML=dp?`<img src="${dp}" style="width:70px;height:70px;border-radius:50%;object-fit:cover">`:`<div style="width:70px;height:70px;border-radius:50%;background:#f00016;color:white;display:flex;align-items:center;justify-content:center;font-size:30px">${name[0].toUpperCase()}</div>`;
+  document.getElementById('rcDP').innerHTML=dp?`<img crossorigin="anonymous" src="${dp}" style="width:70px;height:70px;border-radius:50%;object-fit:cover">`:`<div style="width:70px;height:70px;border-radius:50%;background:#f00016;color:white;display:flex;align-items:center;justify-content:center;font-size:30px">${name[0].toUpperCase()}</div>`;
   document.getElementById('rcName').innerText=name;
   document.getElementById('rcID').innerText='ID: '+uid;
   document.getElementById('rcPhone').innerText=num;
@@ -2452,19 +2443,26 @@ function showTransferReceipt(_rcNum,_rcAmt,_rcRecv){
 _pinVal=''; for(let i=0;i<4;i++){ let e=document.getElementById('pin'+i); if(e) e.innerText=''; }
 async function receiptImage(){
   let el=document.getElementById('receiptShot');
-  let canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true});
+  let imgs=el.querySelectorAll('img');
+  await Promise.all([...imgs].map(img=>img.complete?Promise.resolve():new Promise(r=>{img.onload=r;img.onerror=r;})));
+  await new Promise(r=>setTimeout(r,300));
+  let canvas=await html2canvas(el,{backgroundColor:'#ffffff',scale:3,useCORS:true,allowTaint:false,logging:false,width:el.scrollWidth,height:el.scrollHeight,windowWidth:document.documentElement.clientWidth});
   return canvas;
 }
 async function saveReceiptGallery(){
+  let btn=document.querySelector('#page-receipt button[onclick="saveReceiptGallery()"]');
+  if(btn){btn.disabled=true;btn.style.opacity='0.6';btn.innerText='Processing...';}
   try{
     let canvas=await receiptImage();
     let dataUrl=canvas.toDataURL('image/png');
-    if(window.JSApp && JSApp.saveImage){ JSApp.saveImage(dataUrl,'JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png'); return; }
-    let a=document.createElement('a'); a.download='JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png'; a.href=dataUrl; document.body.appendChild(a); a.click(); a.remove();
-    alert('Receipt Save ho gayi - Gallery / Downloads me dekho');
-  }catch(e){ alert('Save Failed - Dobara dabao'); }
+    if(window.JSApp && JSApp.saveImage){ JSApp.saveImage(dataUrl,'JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png'); }
+    else{let a=document.createElement('a'); a.download='JS-Mart-'+(_lastReceipt.trx||'Receipt')+'.png'; a.href=dataUrl; document.body.appendChild(a); a.click(); a.remove();}
+  }catch(e){ alert('Save Failed'); }
+  if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Save to Gallery';}
 }
 async function shareReceipt(){
+  let btn=document.querySelector('#page-receipt button[onclick="shareReceipt()"]');
+  if(btn){btn.disabled=true;btn.style.opacity='0.6';btn.innerText='Processing...';}
   try{
     let canvas=await receiptImage();
     let dataUrl=canvas.toDataURL('image/png');
@@ -2473,8 +2471,9 @@ async function shareReceipt(){
     let file=new File([blob],'JS-Mart-Receipt.png',{type:'image/png'});
     if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file],title:'JS Mart Receipt',text:'JS Mart Transfer Receipt'}); return; }
     let a=document.createElement('a'); a.download='JS-Mart-Receipt.png'; a.href=dataUrl; document.body.appendChild(a); a.click(); a.remove();
-    alert('Share nahi khula, Receipt Save kar di - Gallery se Share karo');
-  }catch(e){ alert('Share Fail - Save dabao'); }
+    alert('Share did not open, Receipt saved - Share it from Gallery');
+  }catch(e){ alert('Share Fail'); }
+  if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Share Receipt';}
 }
 function showTrTab(n){[1,2].forEach(i=>{document.getElementById('tr-tab'+i).style.display=i==n?'block':'none';document.getElementById('trtab'+i).classList.toggle('active',i==n);});}
 function updateTrMsg(){let p=trList.filter(x=>x.status=='Pending');let c=trList.filter(x=>x.status=='Confirmed');document.getElementById('trPending').innerHTML=p.length?p.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Pending</b></div>`).join(''):'No pending transfer';document.getElementById('trConfirmed').innerHTML=c.length?c.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Confirmed</b></div>`).join(''):'No confirmed transfer';let b=document.getElementById('msgBadge');if(b){let total=trList.length;if(total>0){b.style.display='flex';b.innerText=total;}else{b.style.display='none';}}}
@@ -2723,7 +2722,7 @@ if(isOldUser){
 showPage('signup');
 })();
 setInterval(()=>{renderFlash();},1000);
-setInterval(()=>{if(['home','shop','live','chats','seller-chats','seller-orders','topay','toship','toreceive','notif'].includes(currentPage)) loadAllData().then(()=>{if(currentPage=='chats')renderChatsList();if(currentPage=='seller-chats')renderSellerChatsList();if(currentPage=='seller-orders')renderJSOrders();if(['topay','toship','toreceive'].includes(currentPage))renderToPayShip();});},15000);
+setInterval(()=>{loadAllData().then(()=>{if(currentPage=='chats')renderChatsList();if(currentPage=='seller-chats')renderSellerChatsList();if(currentPage=='seller-orders')renderJSOrders();if(['topay','toship','toreceive'].includes(currentPage))renderToPayShip();if(currentPage=='notif')renderNotifications();});},2000);
 // TO PAY - Pay Karne Ke Baad To Ship Me Jayega
 async function deleteOrderFromDB(id){
   try{
@@ -2894,7 +2893,7 @@ document.getElementById('trackMap').innerHTML=`<iframe src="https://maps.google.
 document.getElementById('trackList').innerHTML=`<div style="font-size:13px"><b>${status}</b><div style="font-size:11px;color:#888">Track ID: ${o.trackId||'-'} | Branch: ${o.branch||'-'}</div></div>${tlHtml}<div style="margin-top:10px"><b>How was the driver?</b><div style="font-size:22px">⭐⭐⭐⭐⭐</div><div style="display:flex;gap:8px;margin-top:6px"><button style="flex:1">Tip 1k</button><button style="flex:1">Tip 2k</button><button style="flex:1">Tip 3k</button></div></div>`;
 }
 render();
-d1LoadProducts();
+loadAllData();
 let JS_NOTIFS=[];
 let JS_NOTIF_ALL=[];
 window.saveFcmToken=async function(token){
@@ -3034,31 +3033,17 @@ setInterval(()=>{if(currentPage=='notif')renderNotifications();},30000);
 let _notifSwiped=false;
 async function getBuyerAddressFromMap(){
   if(!navigator.geolocation){ alert('Location On karo'); return; }
-  alert('Location li ja rahi hai, thora wait karo...');
   navigator.geolocation.getCurrentPosition(async (p)=>{
-    let lat = p.coords.latitude, lng = p.coords.longitude;
-    localStorage.setItem('js_buyer_lat', lat);
-    localStorage.setItem('js_buyer_lng', lng);
-
-    // Google Maps se asli Address nikalna
-    let fullAddr = 'https://maps.google.com/?q=' + lat + ',' + lng;
-    try{
-      let r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lng+'&localityLanguage=en');
-      let j = await r.json();
-      if(j && (j.city || j.locality || j.principalSubdivision)){
-        fullAddr = (j.locality || j.city || '') + ', ' + (j.principalSubdivision || '') + ', ' + (j.countryName || 'Pakistan') + ' | ' + 'https://maps.google.com/?q=' + lat + ',' + lng;
-      }
-    }catch(e){}
-
-    // App + Supabase dono me save
-    U.addr = fullAddr;
+    let lat=p.coords.latitude, lng=p.coords.longitude;
+    localStorage.setItem('js_buyer_lat',lat);
+    localStorage.setItem('js_buyer_lng',lng);
+    let fullAddr='https://maps.google.com/?q='+lat+','+lng;
+    U.addr=fullAddr;
     saveU();
-    await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({address: fullAddr})});
-
-    fillSettings();
-    render();
-    alert('Address Google Maps se mil gaya: ' + fullAddr);
-  }, ()=>{ alert('Location Permission Do'); });
+    try{await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({address:fullAddr})});}catch(e){}
+    fillSettings();render();
+    alert('Address Saved - Google Map');
+  },()=>{alert('Location Permission');});
 }
 // ===== APP NOTIF + SHOPPEE CHOKI SOUND - SAB ERROR YAHIN AAYEGA =====
 let _chokiAudio=null;
@@ -3149,7 +3134,7 @@ showAppNotif('Error: '+(e.reason&&e.reason.message?e.reason.message:'Kuch Ghalat
 <div class="head2"><button onclick="goBack()">←</button><b>Select Branch</b></div>
 <div class="box"><div id="branchList"></div>
 <input type="hidden" id="branchOrderId">
-<button onclick="confirmBranchPickup()" style="margin-top:10px">Pickup</button>
+<button onclick="confirmBranchPickup()" style="margin-top:10px">Continue</button>
 </div>
 </div>
 </body>
