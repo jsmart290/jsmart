@@ -135,16 +135,40 @@ button:active{transform:scale(.97)}
 .bottom .active b{color:#f00016}
 #page-cservice.active{display:flex !important}
 #page-chat.active{display:flex !important}
-.lv-top{display:flex;gap:8px;padding:12px;background:white;overflow-x:auto;white-space:nowrap}
-.lv-top::-webkit-scrollbar{display:none}
-.lv-top button{min-width:100px;padding:10px 16px;border:1px solid #e60016;background:white;color:#e60016;border-radius:20px;font-weight:bold}
-.lv-top button.active{background:#e60016;color:white}
-.lv-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+#page-live{position:relative}
+.lv-top{position:absolute;top:0;left:0;right:0;z-index:20;display:flex;justify-content:center;gap:34px;padding:22px 16px 12px;background:linear-gradient(to bottom,rgba(0,0,0,.45),transparent)}
+.lv-top button{background:none;border:none;color:rgba(255,255,255,.85);font-size:17px;padding:4px 0}
+.lv-top button.active{color:white;font-weight:bold;border-bottom:3px solid white}
+.lv-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .lv-swipe::-webkit-scrollbar{display:none}
 .lv-page{min-width:100%;scroll-snap-align:start}
-.tk-feed{height:calc(100vh - 210px);overflow-y:auto;scroll-snap-type:y mandatory}
+.tk-feed{height:calc(100dvh - 80px);overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
 .tk-feed::-webkit-scrollbar{display:none}
-.tk-item{height:calc(100vh - 210px);scroll-snap-align:start;position:relative;background:#111;overflow:hidden}
+.tk-item{height:calc(100dvh - 80px);scroll-snap-align:start;position:relative;background:#111;overflow:hidden}
+.vd-bottom{position:absolute;left:12px;right:12px;bottom:14px;z-index:5}
+.vd-product{background:white;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+.vd-flash{background:linear-gradient(90deg,#ff3b00,#ff7a00);color:white;display:flex;align-items:center;justify-content:space-between;padding:9px 12px}
+.vd-flash b{display:flex;align-items:center;gap:6px;font-size:15px}
+.vd-flash svg{width:18px;height:18px;stroke:white;fill:white;stroke-width:1.5;stroke-linejoin:round}
+.vd-count{display:flex;align-items:center;gap:4px;font-size:12px}
+.vd-count span{background:#222;color:white;padding:3px 6px;border-radius:4px;font-size:13px;font-weight:bold;min-width:31px;text-align:center}
+.vd-main{display:flex;gap:11px;padding:11px}
+.vd-main>img{width:92px;height:92px;object-fit:cover;border-radius:8px;flex:0 0 92px}
+.vd-name{font-size:15px;font-weight:bold;color:#222;line-height:20px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.vd-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.vd-tags span{font-size:11px;color:#f00016;border:1px solid #ffb3b3;padding:2px 6px;border-radius:4px;font-weight:bold}
+.vd-tags .vd-star{background:#f00016;color:white;border-color:#f00016}
+.vd-price-row{display:flex;justify-content:space-between;align-items:end;margin-top:7px}
+.vd-price{font-size:21px;font-weight:900;color:#f00016}
+.vd-old{font-size:12px;color:#999;text-decoration:line-through;margin-left:5px}
+.vd-sold{font-size:12px;color:#777}
+.vd-actions{display:flex;gap:8px;padding:0 11px 11px}
+.vd-cart{width:58px;border:none;border-radius:8px;background:#fff0f0;display:flex;align-items:center;justify-content:center}
+.vd-cart svg{width:24px;height:24px;stroke:#f00016;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.vd-buy{flex:1;border:none;border-radius:8px;background:#f00016;color:white;padding:13px;font-size:16px;font-weight:bold}
+.vd-seller{color:white;margin-top:12px;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+.vd-seller b{font-size:16px}
+.vd-seller p{font-size:14px;line-height:20px;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tk-item img{width:100%;height:100%;object-fit:cover;display:block}
 .tk-item video{width:100%;height:100%;object-fit:cover}
 .tk-live-tag{position:absolute;top:10px;left:10px;background:#f00016;color:white;padding:5px 10px;border-radius:15px;font-size:12px;font-weight:bold;z-index:3}
@@ -175,7 +199,9 @@ button:active{transform:scale(.97)}
 .nt-head span{font-size:13px;color:#555}
 .nt-badge{background:#f00016;color:white;font-size:11px;padding:2px 7px;border-radius:12px;margin-left:5px}
 .nt-wrap{padding:0 12px}
-.nt-card{position:relative;background:white;border:1px solid #eee;border-radius:12px;padding:14px;margin:10px 0;display:flex;gap:12px;overflow:hidden;touch-action:pan-y;transition:transform .25s,opacity .25s}
+.nt-row{position:relative;margin:10px 0;border-radius:12px;overflow:hidden;background:#f00016}
+.nt-del{position:absolute;top:0;right:0;bottom:0;width:90px;background:#f00016;color:white;border:none;font-weight:bold;font-size:14px}
+.nt-card{position:relative;background:white;border:1px solid #eee;border-radius:12px;padding:14px;display:flex;gap:12px;touch-action:pan-y;transition:transform .25s}
 .nt-card.complete{background:#fff5f5;border-color:#ffd6d6}
 .nt-card img{width:82px;height:82px;object-fit:cover;border-radius:8px;flex:0 0 82px;background:#f5f5f5}
 .nt-title{font-size:15px;font-weight:bold;color:#222;line-height:21px}
@@ -187,7 +213,6 @@ button:active{transform:scale(.97)}
 .nt-tabs button span{display:block;font-size:24px;margin-bottom:5px}
 .nt-tabs button.active{color:#f00016;font-weight:bold;border-bottom-color:#f00016}
 .nt-empty{text-align:center;padding:45px 20px;color:#888;background:white;border-radius:12px}
-.nt-delete-bg{position:absolute;inset:0;background:#f00016;color:white;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;font-weight:bold;z-index:0}
 .nt-card>*{position:relative;z-index:1}
 </style>
 </head>
@@ -236,16 +261,16 @@ button:active{transform:scale(.97)}
 
 <!-- NOTIFICATION PAGE -->
 <div id="page-notif" class="page" style="background:#f7f7f7">
-<div class="head2"><button onclick="goBack()">←</button><b>Notifications</b><span onclick="showPage('cart')" style="margin-left:auto;cursor:pointer;font-size:20px">🛒</span><span onclick="showPage('chats')" style="cursor:pointer;font-size:20px">💬</span></div>
+<div class="head2"><button onclick="goBack()">&#8592;</button><b>Notifications</b><span onclick="showPage('cart')" style="margin-left:auto;cursor:pointer"><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:white;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2.5 12h11L21 7H6"/></svg></span><span onclick="showPage('chats')" style="cursor:pointer"><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:white;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M21 12a8 8 0 0 1-11.5 7L4 21l2-5.5A8 8 0 1 1 21 12z"/><path d="M8 10h8M8 13h5"/></svg></span></div>
 <div class="nt-head"><b>Order Updates <span class="nt-badge" id="ntOrderCount">0</span></b><span onclick="showPurchases(0)">View All ›</span></div>
 <div class="nt-wrap" id="ntOrderList"></div>
 <div class="nt-head" style="margin-top:14px"><b>Latest Updates</b><span onclick="readAllNotifs()">Read All</span></div>
 <div class="nt-tabs" id="ntTabs">
-<button class="active" onclick="filterNotifs(0,this)"><span>👍</span>Top Picks</button>
-<button onclick="filterNotifs(1,this)"><span>🎁</span>Promotions</button>
-<button onclick="filterNotifs(2,this)"><span>▶️</span>Live, Video & Prizes</button>
-<button onclick="filterNotifs(3,this)"><span>💳</span>Finance Updates</button>
-<button onclick="filterNotifs(4,this)"><span>🛍️</span>JS Updates</button>
+<button class="active" onclick="filterNotifs(0,this)"><span><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#f00016;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.5 2.5L13 10h6l-1.2 7H7"/></svg></span>Top Picks</button>
+<button onclick="filterNotifs(1,this)"><span><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#f00016;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="8" width="18" height="13"/><path d="M12 8v13M3 12h18M12 8s-4 0-4-3 4-3 4 3M12 8s4 0 4-3-4-3-4 3"/></svg></span>Promotions</button>
+<button onclick="filterNotifs(2,this)"><span><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#f00016;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M10 10l5 2.5-5 2.5z"/></svg></span>Live, Video &amp; Prizes</button>
+<button onclick="filterNotifs(3,this)"><span><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#f00016;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>Finance Updates</button>
+<button onclick="filterNotifs(4,this)"><span><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#f00016;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3z"/><path d="M9 20v-6h6v6"/></svg></span>JS Updates</button>
 </div>
 <div class="nt-wrap" id="notifList"></div>
 </div>
@@ -715,12 +740,11 @@ button:active{transform:scale(.97)}
 </div>
 </div>
 <!-- LIVE & VIDEO - TIKTOK SYSTEM -->
-<div id="page-live" class="page" style="padding-bottom:0">
-<div class="head2"><button onclick="goBack()">←</button><b>Live & Video</b></div>
+<div id="page-live" class="page" style="padding-bottom:0;background:#000">
 <div class="lv-top">
-<button id="ltab1" class="active" onclick="showLiveTab(1)">Live</button>
 <button id="ltab2" onclick="showLiveTab(2)">Video</button>
-<button id="ltab3" onclick="showLiveTab(3)">For You</button>
+<button id="ltab1" onclick="showLiveTab(1)">Live</button>
+<button id="ltab3" class="active" onclick="showLiveTab(3)">For You</button>
 </div>
 <div id="tiktokFeed" class="lv-swipe" onscroll="onLiveSwipe()"></div>
 </div>
@@ -764,7 +788,7 @@ button:active{transform:scale(.97)}
 <div onclick="showPage('flash')" id="nav-flash"><svg class="ic-s" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>Flash Sale<span class="noti-dot" id="dot-flash"></span></div>
 <div onclick="showPage('cart')" id="nav-cart"><svg class="ic-s" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2.5 12h11L21 7H6"/></svg>Cart <span id="cartCount">0</span><span class="noti-dot" id="dot-cart"></span></div>
 <div onclick="showPage('live')" id="nav-live"><svg class="ic-s" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M10 10l5 2.5-5 2.5z"/></svg>Live & Video<span class="noti-dot" id="dot-live"></span></div>
-<div onclick="renderNotifications();showPage('notif')" id="nav-notif"><svg class="ic-s" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notification<span class="noti-dot" id="dot-notif"></span></div>
+<div onclick="showPage('notif')" id="nav-notif"><svg class="ic-s" viewBox="0 0 24 24"><path d="M18 9a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Notification<span class="noti-dot" id="dot-notif"></span></div>
 <div onclick="showPage('me')" id="nav-me"><svg class="ic-s" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Me<span class="noti-dot" id="dot-me"></span></div>
 </div>
 <script>
@@ -870,7 +894,7 @@ let curDetail=-1;let curChat='';let selPay='JS Pay Wallet';let selCourier={name:
 let qrStream=null;
 function save(){saveU();try{localStorage.setItem('JS_CART',JSON.stringify(cart));localStorage.setItem('JS_CART_SEL',JSON.stringify(cartSel));localStorage.setItem('JS_CART_QTY',JSON.stringify(cartQty));}catch(e){}updateUI();}
 try{cart=JSON.parse(localStorage.getItem('JS_CART')||'[]');cartSel=JSON.parse(localStorage.getItem('JS_CART_SEL')||'[]');cartQty=JSON.parse(localStorage.getItem('JS_CART_QTY')||'{}');}catch(e){cart=[];cartSel=[];cartQty={};}
-let liveTab=1;
+let liveTab=3;
 let liveComments={};
 let liveLikesCount={};
 let liveJoined={};
@@ -955,7 +979,12 @@ let likeKey=p.id||i;
 let rightHtml=`<div class="tk-right" onclick="event.stopPropagation()"><button class="tk-cbtn" onclick="likeLive('${likeKey}',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><div class="tk-cnum">${liveLikesCount[likeKey]||0}</div><button class="tk-cbtn" onclick="document.getElementById('liveInp${i}').focus()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7L4 21l2-5.5A8 8 0 1 1 21 12z"/><path d="M8 10h8M8 13h5"/></svg></button><div class="tk-cnum">${cmts.length}/30</div></div>`;
 return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" autoplay loop playsinline preload="auto" onclick="event.stopPropagation();this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}<span class="tk-live-tag">LIVE</span><span class="tk-view">${Object.keys(liveJoinedIds[p.id]||{}).length} Watching</span><span class="live-joined">${liveJoined[p.id]?'Joined • Live':''}</span><div class="live-hearts" id="hearts-${p.id}"></div>${cmtHtml}${rightHtml}${bottomHtml}</div>`;
 }
-return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" autoplay loop playsinline preload="auto" onclick="event.stopPropagation();this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video><span onclick="event.stopPropagation();let v=this.parentElement.querySelector('video');v.muted=!v.muted;v.play();this.innerText=v.muted?'🔇':'🔊'" style="position:absolute;bottom:60px;right:12px;background:rgba(0,0,0,.6);color:white;padding:8px 10px;border-radius:50%;font-size:16px;z-index:5">🔇</span>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}${isLive?`<span class="tk-live-tag">LIVE</span><span class="tk-view">${p.views||0} Watching</span>`:``}<div class="tk-bottom"><div class="tk-seller" onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Video</div></div></div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div></div>`;
+let isFlash=!!(p.flashPrice&&p.flashEnd&&new Date(p.flashEnd)>new Date());
+let left=isFlash?flashLeft(p).split(':'):null;
+let off=isFlash&&p.price?Math.max(0,Math.round((1-p.flashPrice/p.price)*100)):0;
+let flashIcon='<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>';
+let cartIcon='<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2.5 12h11L21 7H6"/></svg>';
+return `<div class="tk-item">${p.videoUrl?`<video src="${p.videoUrl}" autoplay loop playsinline preload="auto" onclick="this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}<div class="vd-bottom"><div class="vd-product">${isFlash?`<div class="vd-flash"><b>${flashIcon} FLASH SALE</b><div class="vd-count">End in <span>${left[0]}</span>:<span>${left[1]}</span>:<span>${left[2]}</span></div></div>`:''}<div class="vd-main" onclick="openDetail(${i})"><img src="${p.img}"><div style="flex:1;min-width:0"><div class="vd-name">${p.name}</div><div class="vd-tags"><span class="vd-star">Star+</span>${isFlash&&off?`<span>-${off}%</span>`:''}<span>COD</span></div><div class="vd-price-row"><div><span class="vd-price">Rs ${getDisplayPrice(p)}</span>${isFlash?`<span class="vd-old">Rs ${p.price}</span>`:''}</div><span class="vd-sold">${p.sold||'0 Sold'}</span></div></div></div><div class="vd-actions"><button class="vd-cart" onclick="event.stopPropagation();addCart(${i})">${cartIcon}</button><button class="vd-buy" onclick="event.stopPropagation();buyNow(${i})">Buy Now</button></div></div><div class="vd-seller"><b>@${p.seller||'Seller'}</b><p>${p.desc||p.name}</p></div></div></div>`;
 }).join('')+'</div>';
 };
 let fl=makeFeed('live');let fv=makeFeed('video');let fa=makeFeed('all');
@@ -1829,7 +1858,35 @@ if(found<0){cart.push(products[i]);found=cart.length-1;cartQty[found]=1;}
 cartSel=[found];
 save();openCheckout();
 }
+function ensurePurchasesPage(){
+if(document.getElementById('page-purchases'))return;
+let page=document.createElement('div');
+page.id='page-purchases';
+page.className='page';
+page.innerHTML=`
+<div class="head2"><button onclick="goBack()">&#8592;</button><b>My Purchases</b></div>
+<div class="mp-tabs" id="mpTabs">
+<button onclick="goPurchaseTab(0)">All</button>
+<button onclick="goPurchaseTab(1)">To Pay</button>
+<button onclick="goPurchaseTab(2)">To Ship</button>
+<button onclick="goPurchaseTab(3)">To Receive</button>
+<button onclick="goPurchaseTab(4)">Completed</button>
+<button onclick="goPurchaseTab(5)">To Rate</button>
+</div>
+<div class="mp-swipe" id="mpSwipe" onscroll="onPurchaseSwipe()">
+<div class="mp-panel" id="mpPanel0"></div>
+<div class="mp-panel" id="mpPanel1"></div>
+<div class="mp-panel" id="mpPanel2"></div>
+<div class="mp-panel" id="mpPanel3"></div>
+<div class="mp-panel" id="mpPanel4"></div>
+<div class="mp-panel" id="mpPanel5"></div>
+</div>
+<div class="mp-like">You May Also Like</div>
+<div class="section"><div class="grid" id="mpProducts"></div></div>`;
+document.body.appendChild(page);
+}
 async function showPurchases(tab){
+ensurePurchasesPage();
 showPage('purchases');
 await loadJSOrders();
 renderPurchases();
@@ -1845,11 +1902,17 @@ if(tab==5)return mine.filter(o=>o.status=='delivered'&&!o.rated);
 return mine;
 }
 function renderPurchases(){
+ensurePurchasesPage();
+let emptyIcon='<svg viewBox="0 0 24 24" style="width:64px;height:64px;stroke:#bbb;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4a3 3 0 0 1 6 0M9 11h6M9 15h4"/></svg>';
+let starIcon='<svg viewBox="0 0 24 24" style="width:12px;height:12px;stroke:#ff9800;fill:#ff9800;stroke-width:1.5;stroke-linejoin:round;vertical-align:-1px"><path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9z"/></svg>';
 for(let tab=0;tab<6;tab++){
+let panel=document.getElementById('mpPanel'+tab);
+if(!panel)continue;
 let list=purchaseOrders(tab);
-document.getElementById('mpPanel'+tab).innerHTML=list.length?list.map(o=>`<div class="box" style="margin:0 0 10px" onclick="openTrackMap('${o.id}')"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:75px;height:75px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px;color:#888">${o.orderNo} | x ${o.product.qty}</div><div style="color:#f00016;font-weight:bold;margin-top:5px">Rs ${o.total}</div><div style="font-size:12px;color:#666">${o.courierStatus||o.status}</div></div><span style="color:#f00016;font-size:12px;font-weight:bold">${o.status.replaceAll('_',' ')}</span></div>${o.status=='to_pay'?`<button onclick="event.stopPropagation();payNowOrder('${o.id}')" style="width:100%;margin-top:10px;background:#f00016;color:white;border:none;padding:12px;border-radius:8px;font-weight:bold">Pay Now</button>`:''}${o.status=='delivered'&&!o.rated?`<button onclick="event.stopPropagation();buyerRateOrder('${o.id}');setTimeout(renderPurchases,500)" style="width:100%;margin-top:10px;background:#f00016;color:white;border:none;padding:12px;border-radius:8px;font-weight:bold">Rate</button>`:''}</div>`).join(''):'<div class="mp-empty"><div>📋</div><p>No Orders Yet</p></div>';
+panel.innerHTML=list.length?list.map(o=>`<div class="box" style="margin:0 0 10px" onclick="openTrackMap('${o.id}')"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:75px;height:75px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px;color:#888">${o.orderNo} | x ${o.product.qty}</div><div style="color:#f00016;font-weight:bold;margin-top:5px">Rs ${o.total}</div><div style="font-size:12px;color:#666">${o.courierStatus||o.status}</div></div><span style="color:#f00016;font-size:12px;font-weight:bold">${o.status.replaceAll('_',' ')}</span></div>${o.status=='to_pay'?`<button onclick="event.stopPropagation();payNowOrder('${o.id}')" style="width:100%;margin-top:10px;background:#f00016;color:white;border:none;padding:12px;border-radius:8px;font-weight:bold">Pay Now</button>`:''}${o.status=='delivered'&&!o.rated?`<button onclick="event.stopPropagation();buyerRateOrder('${o.id}');setTimeout(renderPurchases,500)" style="width:100%;margin-top:10px;background:#f00016;color:white;border:none;padding:12px;border-radius:8px;font-weight:bold">Rate</button>`:''}</div>`).join(''):'<div class="mp-empty">'+emptyIcon+'<p>No Orders Yet</p></div>';
 }
-document.getElementById('mpProducts').innerHTML=products.map((p,i)=>`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold||'0 Sold'}<br>${p.seller||'Seller'}</div></div>`).join('');
+let productsBox=document.getElementById('mpProducts');
+if(productsBox)productsBox.innerHTML=products.map((p,i)=>`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">${starIcon} 4.8 | ${p.sold||'0 Sold'}<br>${p.seller||'Seller'}</div></div>`).join('');
 }
 function goPurchaseTab(tab){
 let swipe=document.getElementById('mpSwipe');
@@ -2101,19 +2164,17 @@ async function checkDepositApproved(){
 try{
 let r=await fetch(SUPABASE_URL+'/rest/v1/deposits?uid=eq.'+myUID+'&status=eq.approved&select=*',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
 let rows=await r.json();
-if(!rows||!rows.length) return;
-let added=parseInt(localStorage.getItem('js_dep_added')||'0');
-let totalApproved=rows.reduce((a,x)=>a+(parseInt(x.amount)||0),0);
-if(totalApproved>added){
-let diff=totalApproved-added;
-balance+=diff;
-localStorage.setItem('js_dep_added',totalApproved);
-await updateSupabaseMoney(balance,U.earning||0);
-hist.unshift({text:'Deposit Approved - Balance Added',amt:'+ Rs '+diff});
-save();
-alert('Deposit Approved! Rs '+diff+' Added To Balance');
-pushNotif('Deposit Approved','Rs '+diff+' Added To Balance',Date.now(),{});
-}
+if(!rows||!rows.length)return;
+let seen=[];
+try{seen=JSON.parse(localStorage.getItem('JS_DEP_SEEN')||'[]');}catch(e){seen=[];}
+let fresh=rows.filter(x=>!seen.includes(String(x.order_no||x.id)));
+if(!fresh.length)return;
+fresh.forEach(x=>{
+seen.push(String(x.order_no||x.id));
+pushNotif('Deposit Approved','Rs '+x.amount+' - '+x.order_no,Date.now(),{});
+});
+localStorage.setItem('JS_DEP_SEEN',JSON.stringify(seen));
+await refreshBalance();
 }catch(e){}
 }
 setInterval(checkDepositApproved,2000);
@@ -3049,11 +3110,14 @@ JS_NOTIFS.unshift({id:'N'+Date.now(),title:title,msg:msg,time:time||Date.now(),d
 if(JS_NOTIFS.length>100) JS_NOTIFS=JS_NOTIFS.slice(0,100);
 localStorage.setItem('JS_NOTIFS',JSON.stringify(JS_NOTIFS));
 }
+let _ntLoading=false;
 async function renderNotifications(){
+if(_ntLoading)return;
+_ntLoading=true;
 try{JS_NOTIFS=JSON.parse(localStorage.getItem('JS_NOTIFS')||'[]');}catch(e){JS_NOTIFS=[];}
 let el=document.getElementById('notifList');
-if(!el) return;
-el.innerHTML='Loading...';
+if(!el){_ntLoading=false;return;}
+if(!window._ntAll||!window._ntAll.length)el.innerHTML='Loading...';
 let all=[...JS_NOTIFS.map(n=>({...n,src:'local'}))];
 try{
 let h={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
@@ -3081,6 +3145,7 @@ let fresh=all.filter(n=>now-(n.time||0) < 30*24*60*60*1000);
 JS_NOTIF_ALL=fresh;
 window._ntAll=fresh;
 renderNotifCards();
+_ntLoading=false;
 }
 let _ntTab=0;
 function notifCategory(n){
@@ -3101,7 +3166,7 @@ let img=notifImage(n);
 let complete=(n.title+' '+n.msg).toLowerCase().includes('delivered')||(n.title+' '+n.msg).toLowerCase().includes('complete');
 let title=complete?'Your order is completed':n.title;
 let msg=complete?"Don't forget to rate your delivered items":n.msg;
-return `<div class="nt-card ${complete?'complete':''}" data-idx="${idx}" onclick="openNotifDetail(${idx})"><div class="nt-delete-bg">Delete</div><div style="flex:1"><div class="nt-title">${title}</div><div class="nt-msg">${msg}</div><div class="nt-time">${new Date(n.time).toLocaleString()}</div></div>${img?`<img src="${img}">`:''}</div>`;
+return `<div class="nt-row"><button class="nt-del" onclick="event.stopPropagation();deleteNotif(${idx})">Delete</button><div class="nt-card ${complete?'complete':''}" data-idx="${idx}" onclick="openNotifDetail(${idx})"><div style="flex:1"><div class="nt-title">${title}</div><div class="nt-msg">${msg}</div><div class="nt-time">${new Date(n.time).toLocaleString()}</div></div>${img?`<img src="${img}">`:''}</div></div>`;
 }
 function renderNotifCards(){
 let all=window._ntAll||[];
@@ -3116,12 +3181,11 @@ if(el)el.innerHTML=latest.length?latest.slice(0,50).map(n=>notifCard(n,all.index
 document.querySelectorAll('.nt-card').forEach(card=>{
 let sx=0,dx=0;
 card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;dx=0;_notifSwiped=false;card.style.transition='none';},{passive:true});
-card.addEventListener('touchmove',e=>{dx=e.touches[0].clientX-sx;if(dx<0)card.style.transform='translateX('+dx+'px)';},{passive:true});
+card.addEventListener('touchmove',e=>{dx=e.touches[0].clientX-sx;if(dx<0)card.style.transform='translateX('+Math.max(dx,-90)+'px)';},{passive:true});
 card.addEventListener('touchend',()=>{
-card.style.transition='transform .25s,opacity .25s';
-if(dx<-90){_notifSwiped=true;card.style.transform='translateX(-110%)';card.style.opacity='0';let idx=parseInt(card.dataset.idx);setTimeout(()=>deleteNotif(idx,card),260);}
+card.style.transition='transform .25s';
+if(dx<-45){_notifSwiped=true;card.style.transform='translateX(-90px)';}
 else card.style.transform='translateX(0)';
-});
 });
 }
 function filterNotifs(tab,btn){
@@ -3161,24 +3225,19 @@ delBtn.onclick=function(){lockBtn(delBtn);deleteNotif(idx);box.style.display='no
 }
 async function deleteNotif(idx,el){
 let n=JS_NOTIF_ALL[idx];if(!n) return;
-if(!confirm('Delete This Notification?')) return;
 try{
 let h={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY};
 if(n.src=='transaction'&&n.detail&&n.detail.trx){await fetch(SUPABASE_URL+'/rest/v1/transactions?trx_id=eq.'+encodeURIComponent(n.detail.trx),{method:'DELETE',headers:h});}
 if(n.src=='deposit'&&n.detail&&n.detail.trx){await fetch(SUPABASE_URL+'/rest/v1/deposits?order_no=eq.'+encodeURIComponent(n.detail.trx),{method:'DELETE',headers:h});}
 }catch(e){}
-if(n.src=='order'){
 let hidden=JSON.parse(localStorage.getItem('JS_NOTIF_HIDDEN')||'[]');
-hidden.push(String(n.id));
+if(!hidden.includes(String(n.id)))hidden.push(String(n.id));
 localStorage.setItem('JS_NOTIF_HIDDEN',JSON.stringify(hidden));
-JS_NOTIF_ALL.splice(idx,1);
-renderNotifications();
-return;
-}
 JS_NOTIFS=JS_NOTIFS.filter(x=>String(x.id)!==String(n.id));
 localStorage.setItem('JS_NOTIFS',JSON.stringify(JS_NOTIFS));
-JS_NOTIF_ALL.splice(idx,1);
-renderNotifications();
+JS_NOTIF_ALL=JS_NOTIF_ALL.filter(x=>String(x.id)!==String(n.id));
+window._ntAll=JS_NOTIF_ALL;
+renderNotifCards();
 }
 async function autoCleanNotif(){
 let now=Date.now();
@@ -3196,7 +3255,7 @@ await fetch(SUPABASE_URL+'/rest/v1/deposits?uid=eq.'+myUID+'&created_at=lt.'+enc
 }catch(e){}
 }
 setInterval(autoCleanNotif,60000);
-setInterval(()=>{if(currentPage=='notif')renderNotifications();},30000);
+setInterval(()=>{if(currentPage=='notif'&&!_ntLoading)renderNotifications();},30000);
 let _notifSwiped=false;
 async function getBuyerAddressFromMap(){
   if(!navigator.geolocation){ alert('Location On karo'); return; }
