@@ -938,7 +938,7 @@ vids.forEach(v=>window._vidObs.observe(v));
 window._soundOn=true;
 }
 if(window._liveTimer) clearInterval(window._liveTimer);
-window._liveTimer=setInterval(async()=>{ if(currentPage=='live'){ await d1LoadProducts(); if(currentPage=='live') renderLive(); } },2000);
+window._liveTimer=setInterval(async()=>{ if(currentPage=='live'){ let oldSig=window._liveSig||''; await d1LoadProducts(); let newSig=products.filter(p=>p.isLive||p.videoUrl).map(p=>p.id+'_'+(p.videoUrl||'')).join('|'); if(currentPage=='live'&&newSig!==oldSig){window._liveSig=newSig;renderLive();} } },2000);
 }
 function likeLive(k,btn){
 liveLikesCount[k]=(liveLikesCount[k]||0)+1;
@@ -2230,7 +2230,8 @@ if(recEl) recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive'||o.status=='
 let pickEl=document.getElementById('sellerPickupList');
 if(pickEl){
 let picks=JS_ORDERS.filter(o=>o.status=='pickup'&&(o.seller_uid==myUID||o.seller==myName));
-pickEl.innerHTML=picks.map(o=>`<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px">Order: ${o.orderNo} | Branch: ${o.branch||''}</div><div style="font-size:13px"><b>Total: Rs ${o.total}</b></div><div style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}</div></div></div></div>`).join('')||'No Pickup Yet';
+pickEl.innerHTML=picks.map(o=>`<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px">Order: ${o.orderNo} | Branch: ${o.branch||''}</div><div style="font-size:13px"><b>Total: Rs ${o.total}</b></div><div style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}</div><div style="font-size:11px;color:#888">Parcel ID: ${o.id}</div></div><div id="pqr-${o.id}" style="width:70px;height:70px;flex:0 0 70px"></div></div><button onclick="saveParcelQR('${o.id}')" style="width:100%;margin-top:10px;background:#e60016;color:white;border:none;padding:11px;border-radius:8px;font-weight:bold">Save QR To Gallery</button></div>`).join('')||'No Pickup Yet';
+picks.forEach(o=>{let q=document.getElementById('pqr-'+o.id);if(q&&window.QRCode)new QRCode(q,{text:o.id,width:70,height:70,correctLevel:QRCode.CorrectLevel.M});});
 }
 }
 
@@ -2238,6 +2239,31 @@ function buyerToReceive(id){
 openTrackMap(id);
 }
 function checkout(){openCheckout();}
+async function saveParcelQR(id){
+let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
+let holder=document.createElement('div');holder.style.cssText='position:fixed;left:-9999px;top:0;background:white';
+document.body.appendChild(holder);
+new QRCode(holder,{text:o.id,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});
+await new Promise(r=>setTimeout(r,400));
+let qrImg=holder.querySelector('img')||holder.querySelector('canvas');
+let c=document.createElement('canvas');c.width=900;c.height=1250;
+let x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,900,1250);
+x.fillStyle='#111';x.textAlign='center';
+x.font='900 64px Arial';x.fillText('JS Mart',450,90);
+x.font='bold 34px Arial';x.fillText(o.product.name,450,160);
+x.font='28px Arial';
+x.fillText('Order: '+o.orderNo,450,215);
+x.fillText('Branch: '+(o.branch||''),450,260);
+x.fillText('Buyer: '+o.buyer.name+' - '+o.buyer.phone,450,305);
+x.fillText('Total: Rs '+o.total,450,350);
+x.drawImage(qrImg,150,390,600,600);
+x.font='bold 26px Arial';x.fillText(o.id,450,1050);
+x.font='24px Arial';x.fillText('Courier Scan Karo Ya Ye ID Likho',450,1105);
+let dataUrl=c.toDataURL('image/png');
+holder.remove();
+if(window.JSApp&&JSApp.saveImage){JSApp.saveImage(dataUrl,'JS-Parcel-'+o.orderNo+'.png');}
+else{let a=document.createElement('a');a.download='JS-Parcel-'+o.orderNo+'.png';a.href=dataUrl;a.click();}
+}
 let depMethod='';
 function openDepositInApp(url){
 let box=document.getElementById('depFrameBox');
@@ -3046,20 +3072,12 @@ async function getBuyerAddressFromMap(){
   },()=>{alert('Location Permission');});
 }
 // ===== APP NOTIF + SHOPPEE CHOKI SOUND - SAB ERROR YAHIN AAYEGA =====
-let _chokiAudio=null;
+let _chokiAudio=new Audio('https://raw.githubusercontent.com/jsmart290/jsmart-app/main/choki.mp3');
+_chokiAudio.preload='auto';
 function playChoki(){
 try{
-let ctx=new (window.AudioContext||window.webkitAudioContext)();
-let t=ctx.currentTime;
-[880,1174].forEach((f,i)=>{
-let o=ctx.createOscillator(); let g=ctx.createGain();
-o.type='sine'; o.frequency.value=f;
-g.gain.setValueAtTime(0,t+i*0.12);
-g.gain.linearRampToValueAtTime(0.25,t+i*0.12+0.02);
-g.gain.exponentialRampToValueAtTime(0.01,t+i*0.12+0.25);
-o.connect(g); g.connect(ctx.destination);
-o.start(t+i*0.12); o.stop(t+i*0.12+0.3);
-});
+_chokiAudio.currentTime=0;
+_chokiAudio.play();
 }catch(e){}
 }
 
@@ -3089,6 +3107,103 @@ window.addEventListener('unhandledrejection',function(e){
 playChoki();
 showAppNotif('Error: '+(e.reason&&e.reason.message?e.reason.message:'Kuch Ghalat Hua'));
 });
+
+// ===== CHAT FIX - UID SE, NAAM SE NAHI =====
+let _chatMeta={};try{_chatMeta=JSON.parse(localStorage.getItem('JS_CHATMETA')||'{}');}catch(e){}
+let _curMeta=null;let _sendingChat=false;let _chatLong=false;
+function saveChatMeta(){localStorage.setItem('JS_CHATMETA',JSON.stringify(_chatMeta));}
+function getChatKey(other,otherUid){
+if(otherUid)return 'JS_CHAT_'+[myUID,otherUid].sort().join('_');
+return 'JS_CHAT_'+[U.name||'Guest',other||'Seller'].sort().map(encodeURIComponent).join('|');
+}
+async function loadAllChats(){
+chats={};sellerChats={};
+let addChat=function(key,msgs,meta){
+if(!meta||!meta.otherName||meta.otherName=='undefined')return;
+if(meta.myUid&&meta.myUid!=myUID)return;
+_chatMeta[key]=meta;
+if(meta.role=='seller')sellerChats[meta.otherName]=msgs;else chats[meta.otherName]=msgs;
+};
+Object.keys(localStorage).filter(k=>k.startsWith('JS_CHAT_')).forEach(k=>{
+try{addChat(k,JSON.parse(localStorage.getItem(k)||'[]'),_chatMeta[k]);}catch(e){}
+});
+try{
+let r=await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"SELECT id,data FROM chats"}}]})});
+let j=await r.json();
+let rows=(j.results&&j.results[0]&&j.results[0].response&&j.results[0].response.result&&j.results[0].response.result.rows)||[];
+rows.forEach(row=>{try{let d=JSON.parse(row[1].value);let msgs=d.msgs||[];let meta=d.meta||_chatMeta[row[0].value];
+if(meta&&meta.otherUid==myUID){meta={...meta,otherName:meta.myName,otherUid:meta.myUid,otherDP:meta.myDP,myName:meta.otherName,myUid:meta.otherUid,myDP:meta.otherDP,role:meta.role=='seller'?'buyer':'seller'};}
+addChat(row[0].value,msgs,meta);localStorage.setItem(row[0].value,JSON.stringify(msgs));}catch(e){}});
+saveChatMeta();
+}catch(e){}
+}
+async function openChat(seller){
+let p=products.find(x=>x.seller==seller);
+let otherUid=p?p.seller_uid||'':'';
+let dp=p?p.sellerDP||'':'';
+if(seller==(U.name||'Seller')){otherUid=myUID;dp=U.dp||'';}
+let ck=getChatKey(seller,otherUid);
+_curMeta={myUid:myUID,myName:U.name||'Guest',myDP:U.dp||'',otherUid:otherUid,otherName:seller,otherDP:dp,role:'buyer'};
+_chatMeta[ck]=_curMeta;saveChatMeta();
+chatMode='user';curChat=seller;window._curChatKey=ck;
+chats[seller]=await loadChatFromDB(ck);
+let av=dp?`<img src="${dp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:sellerDP(seller);
+document.getElementById('chatHead').innerHTML=`<div class="dp dp-sm" style="overflow:hidden;padding:0">${av}</div><div><b>${seller}</b><div style="font-size:11px;color:#aaffaa">● Seller • Online</div></div>`;
+renderChat();showPage('chat');
+}
+async function openSellerChat(buyer){
+let o=JS_ORDERS.find(x=>x.buyer&&x.buyer.name==buyer);
+let otherUid=o?o.buyer.uid||'':'';
+let ck=getChatKey(buyer,otherUid);
+_curMeta={myUid:myUID,myName:U.name||'Guest',myDP:U.dp||'',otherUid:otherUid,otherName:buyer,otherDP:'',role:'seller'};
+_chatMeta[ck]=_curMeta;saveChatMeta();
+chatMode='seller';curChat=buyer;window._curChatKey=ck;
+sellerChats[buyer]=await loadChatFromDB(ck);
+document.getElementById('chatHead').innerHTML=`<div class="dp dp-sm">${sellerDP(buyer)}</div><div><b>${buyer}</b><div style="font-size:11px;color:#aaffaa">● Buyer • Online</div></div>`;
+renderChat();showPage('chat');
+}
+function chatDP(name,role){
+let meta=Object.values(_chatMeta).find(m=>m.otherName==name&&m.role==role);
+let dp=meta?meta.otherDP:'';
+if(!dp&&role=='buyer'){let p=products.find(x=>x.seller==name);dp=p?p.sellerDP||'':'';}
+return dp?`<img src="${dp}" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:sellerDP(name);
+}
+function chatPress(name,role){
+_chatLong=false;
+window._chatTimer=setTimeout(async()=>{
+_chatLong=true;
+if(!confirm(name+' Ki Chat Delete Kar Dun?'))return;
+let key=Object.keys(_chatMeta).find(k=>_chatMeta[k].otherName==name&&_chatMeta[k].role==role);
+if(key){localStorage.removeItem(key);delete _chatMeta[key];saveChatMeta();
+try{await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"DELETE FROM chats WHERE id=?",args:[{type:"text",value:String(key)}]}}]})});}catch(e){}}
+if(role=='seller')delete sellerChats[name];else delete chats[name];
+renderChatsList();renderSellerChatsList();
+},600);
+}
+function chatRelease(){clearTimeout(window._chatTimer);}
+function renderChatsList(){
+let keys=Object.keys(chats).filter(k=>k&&k!='undefined');
+document.getElementById('chatsList').innerHTML=keys.length?keys.map(k=>`<div class="box" ontouchstart="chatPress('${k}','buyer')" ontouchend="chatRelease()" onclick="if(_chatLong){_chatLong=false;return;}openChat('${k}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${chatDP(k,'buyer')}</div><div style="flex:1"><b>${k}</b><div style="font-size:11px;color:#666">Seller • Chat • Dabaye Rakho Delete Ke Liye</div></div><div>></div></div></div>`).join(''):'<div class="box">No chat yet</div>';
+}
+function renderSellerChatsList(){
+let keys=Object.keys(sellerChats).filter(k=>k&&k!='undefined');
+document.getElementById('sellerChatsList').innerHTML=keys.length?keys.map(k=>`<div class="box" ontouchstart="chatPress('${k}','seller')" ontouchend="chatRelease()" onclick="if(_chatLong){_chatLong=false;return;}openSellerChat('${k}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${chatDP(k,'seller')}</div><div style="flex:1"><b>${k}</b><div style="font-size:11px;color:#666">Buyer • Chat • Dabaye Rakho Delete Ke Liye</div></div><div>></div></div></div>`).join(''):'<div class="box">No chat yet</div>';
+}
+async function sendChatMsg(){
+if(_sendingChat)return;
+let inp=document.getElementById('chatInput');let t=inp.value.trim();if(!t||!curChat)return;
+_sendingChat=true;inp.value='';
+let m={id:'M'+Date.now()+Math.floor(Math.random()*999),text:t,me:true,time:Date.now(),from:U.name||'Guest',fromUid:myUID};
+let ck=window._curChatKey||getChatKey(curChat,_curMeta?_curMeta.otherUid:'');
+let old=[];try{old=JSON.parse(localStorage.getItem(ck)||'[]');}catch(e){old=[];}
+if(!old.some(x=>x.id==m.id))old.push(m);
+localStorage.setItem(ck,JSON.stringify(old));
+if(chatMode=='seller')sellerChats[curChat]=old;else chats[curChat]=old;
+renderChat();
+try{await fetch(TURSO_URL+"/v2/pipeline",{method:"POST",headers:{"Authorization":"Bearer "+TURSO_TOKEN,"Content-Type":"application/json"},body:JSON.stringify({requests:[{type:"execute",stmt:{sql:"INSERT OR REPLACE INTO chats (id,data) VALUES (?,?)",args:[{type:"text",value:String(ck)},{type:"text",value:JSON.stringify({msgs:old,meta:_curMeta})}]}}]})});}catch(e){}
+_sendingChat=false;
+}
+
 </script>
 <div id="page-topay" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Pay</b></div><div id="toPayList" class="box"></div></div>
 <div id="page-toship" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Ship</b></div><div id="toShipList" class="box"></div></div>
