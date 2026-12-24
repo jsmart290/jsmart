@@ -50,7 +50,20 @@ body{background:#f5f5f5;padding-bottom:80px}
 .card img{width:100%;height:150px;object-fit:cover;background:#eee}
 .card .name{font-size:13px;padding:8px 8px 0;height:36px;overflow:hidden}
 .card .p{color:#f00016;font-weight:bold;padding:4px 8px}.card .s{font-size:11px;color:#888;padding:0 8px}
-.card button{width:calc(100% - 16px);margin:8px;background:linear-gradient(90deg,#bd0012,#f00016);color:white;border:none;padding:8px;border-radius:5px;font-weight:bold}
+.card button{display:none}
+.mp-tabs{display:flex;overflow-x:auto;background:white;position:sticky;top:57px;z-index:9;scrollbar-width:none}
+.mp-tabs::-webkit-scrollbar{display:none}
+.mp-tabs button{flex:0 0 auto;background:none;border:none;padding:15px 18px;font-size:15px;color:#333;border-bottom:3px solid transparent}
+.mp-tabs button.active{color:#f00016;font-weight:bold;border-bottom-color:#f00016}
+.mp-swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.mp-swipe::-webkit-scrollbar{display:none}
+.mp-panel{min-width:100%;scroll-snap-align:start;padding:12px 10px}
+.mp-empty{text-align:center;padding:55px 20px 35px;color:#888}
+.mp-empty div{font-size:64px}
+.mp-like{display:flex;align-items:center;gap:12px;margin:18px 10px 12px;color:#333;font-weight:bold}
+.mp-like:before,.mp-like:after{content:"";flex:1;height:1px;background:#ccc}
+.detail-buybar{position:sticky;bottom:78px;display:flex;gap:8px;background:white;padding:10px;box-shadow:0 -2px 12px rgba(0,0,0,.08);z-index:12}
+.detail-buybar button{flex:1;border:none;padding:14px;border-radius:8px;font-weight:bold;font-size:15px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:14px 0 16px;border-top:1px solid #eee;font-size:11px;text-align:center;z-index:20}
 .bottom div{cursor:pointer;position:relative;padding:2px 6px}.bottom b{font-size:20px;display:block}.bottom .active{color:#f00016}
 .head2{background:linear-gradient(110deg,#080808,#65000a,#e60016);color:white;padding:14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10}
@@ -157,6 +170,25 @@ button:active{transform:scale(.97)}
 .live-heart{position:absolute;bottom:0;right:10px;font-size:28px;animation:heartUp 2s ease-out forwards}
 @keyframes heartUp{0%{transform:translateY(0) scale(0.6);opacity:1}100%{transform:translateY(-180px) translateX(-20px) scale(1.4);opacity:0}}
 .live-joined{position:absolute;top:40px;left:10px;background:rgba(0,0,0,.6);color:white;padding:4px 10px;border-radius:15px;font-size:11px;z-index:3}
+.nt-head{display:flex;justify-content:space-between;align-items:center;padding:16px 14px 8px}
+.nt-head b{font-size:17px}
+.nt-head span{font-size:13px;color:#555}
+.nt-badge{background:#f00016;color:white;font-size:11px;padding:2px 7px;border-radius:12px;margin-left:5px}
+.nt-wrap{padding:0 12px}
+.nt-card{position:relative;background:white;border:1px solid #eee;border-radius:12px;padding:14px;margin:10px 0;display:flex;gap:12px;overflow:hidden;touch-action:pan-y;transition:transform .25s,opacity .25s}
+.nt-card.complete{background:#fff5f5;border-color:#ffd6d6}
+.nt-card img{width:82px;height:82px;object-fit:cover;border-radius:8px;flex:0 0 82px;background:#f5f5f5}
+.nt-title{font-size:15px;font-weight:bold;color:#222;line-height:21px}
+.nt-msg{font-size:13px;color:#555;line-height:19px;margin-top:5px}
+.nt-time{font-size:12px;color:#999;margin-top:8px}
+.nt-tabs{display:flex;overflow-x:auto;background:white;border-bottom:1px solid #eee;scrollbar-width:none}
+.nt-tabs::-webkit-scrollbar{display:none}
+.nt-tabs button{flex:0 0 92px;background:none;border:none;padding:12px 4px 10px;font-size:12px;color:#333;border-bottom:3px solid transparent}
+.nt-tabs button span{display:block;font-size:24px;margin-bottom:5px}
+.nt-tabs button.active{color:#f00016;font-weight:bold;border-bottom-color:#f00016}
+.nt-empty{text-align:center;padding:45px 20px;color:#888;background:white;border-radius:12px}
+.nt-delete-bg{position:absolute;inset:0;background:#f00016;color:white;display:flex;align-items:center;justify-content:flex-end;padding-right:22px;font-weight:bold;z-index:0}
+.nt-card>*{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -203,9 +235,19 @@ button:active{transform:scale(.97)}
 </div>
 
 <!-- NOTIFICATION PAGE -->
-<div id="page-notif" class="page">
-<div class="head2"><button onclick="goBack()">←</button><b>Notifications</b></div>
-<div id="notifList"></div>
+<div id="page-notif" class="page" style="background:#f7f7f7">
+<div class="head2"><button onclick="goBack()">←</button><b>Notifications</b><span onclick="showPage('cart')" style="margin-left:auto;cursor:pointer;font-size:20px">🛒</span><span onclick="showPage('chats')" style="cursor:pointer;font-size:20px">💬</span></div>
+<div class="nt-head"><b>Order Updates <span class="nt-badge" id="ntOrderCount">0</span></b><span onclick="showPurchases(0)">View All ›</span></div>
+<div class="nt-wrap" id="ntOrderList"></div>
+<div class="nt-head" style="margin-top:14px"><b>Latest Updates</b><span onclick="readAllNotifs()">Read All</span></div>
+<div class="nt-tabs" id="ntTabs">
+<button class="active" onclick="filterNotifs(0,this)"><span>👍</span>Top Picks</button>
+<button onclick="filterNotifs(1,this)"><span>🎁</span>Promotions</button>
+<button onclick="filterNotifs(2,this)"><span>▶️</span>Live, Video & Prizes</button>
+<button onclick="filterNotifs(3,this)"><span>💳</span>Finance Updates</button>
+<button onclick="filterNotifs(4,this)"><span>🛍️</span>JS Updates</button>
+</div>
+<div class="nt-wrap" id="notifList"></div>
 </div>
 
 <!-- SHOP / CART PAGE -->
@@ -267,10 +309,10 @@ button:active{transform:scale(.97)}
 <div onclick="showPage('jscenter')"><svg class="ic-s" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3z"/><path d="M9 20v-6h6v6"/></svg>JS Center</div>
 </div>
 <div class="me-card" style="margin-top:-5px">
-<div onclick="showPage('topay')"><svg class="ic-s" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>To Pay</div>
-<div onclick="showPage('toship')"><svg class="ic-s" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>To Ship</div>
-<div onclick="showPage('toreceive')"><svg class="ic-s" viewBox="0 0 24 24"><path d="M2 7h12v10H2zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/></svg>To Receive</div>
-<div onclick="showPage('cart')"><svg class="ic-s" viewBox="0 0 24 24"><path d="M12 3l2 5 5 1-3.5 4L17 19l-5-2.5L7 19l1.5-6L5 9l5-1z"/></svg>To Rate</div>
+<div onclick="showPurchases(1)"><svg class="ic-s" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>To Pay</div>
+<div onclick="showPurchases(2)"><svg class="ic-s" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>To Ship</div>
+<div onclick="showPurchases(3)"><svg class="ic-s" viewBox="0 0 24 24"><path d="M2 7h12v10H2zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/></svg>To Receive</div>
+<div onclick="showPurchases(5)"><svg class="ic-s" viewBox="0 0 24 24"><path d="M12 3l2 5 5 1-3.5 4L17 19l-5-2.5L7 19l1.5-6L5 9l5-1z"/></svg>To Rate</div>
 </div>
 <div class="list">
 <div onclick="showPage('jspay')">JS Pay Wallet <span>Rs <span id="listPayBal">0</span> ></span></div>
@@ -826,7 +868,8 @@ function unlockBtn(btn,txt){if(!btn)return;btn.disabled=false;btn.style.opacity=
 let myPhone='0300-XXXXXXX';
 let curDetail=-1;let curChat='';let selPay='JS Pay Wallet';let selCourier={name:'TCS',price:0};let couriers=[{name:'TCS',price:0},{name:'Leopard',price:0},{name:'M&P',price:0},{name:'PostEx',price:0}];
 let qrStream=null;
-function save(){saveU();updateUI();}
+function save(){saveU();try{localStorage.setItem('JS_CART',JSON.stringify(cart));localStorage.setItem('JS_CART_SEL',JSON.stringify(cartSel));localStorage.setItem('JS_CART_QTY',JSON.stringify(cartQty));}catch(e){}updateUI();}
+try{cart=JSON.parse(localStorage.getItem('JS_CART')||'[]');cartSel=JSON.parse(localStorage.getItem('JS_CART_SEL')||'[]');cartQty=JSON.parse(localStorage.getItem('JS_CART_QTY')||'{}');}catch(e){cart=[];cartSel=[];cartQty={};}
 let liveTab=1;
 let liveComments={};
 let liveLikesCount={};
@@ -1774,7 +1817,52 @@ let videoBadge=p.videoUrl?`<span style="font-size:10px;background:#000;color:#ff
 return `<div class="hist-item" style="display:block"><div style="display:flex;gap:10px;align-items:flex-start">${thumbHtml}<div style="flex:1"><b>${p.name}</b> ${videoBadge}<br><span style="font-size:13px">Rs ${getDisplayPrice(p)} ${p.flashPrice?'| Flash: Rs '+p.flashPrice+' till '+p.flashEnd:''}</span><br><span style="font-size:12px;color:#666">${p.brand?'Brand: '+p.brand+' | ':''}${p.cat||''} | Stock: ${p.stock==null?'':p.stock}</span></div></div><div style="display:flex;gap:8px;margin-top:8px"><button onclick="editProduct(${idx})" style="flex:1;background:#f00016;color:white;border:none;padding:8px;border-radius:8px;font-weight:bold">Edit</button><button onclick="deleteProduct(${idx});lockBtn(this)" style="flex:1;background:#333;color:white;border:none;padding:8px;border-radius:8px;font-weight:bold">Delete</button></div></div>`;
 }).join(''):'No Product Yet';
 }
-function addCart(i){cart.push(products[i]);let idx=cart.length-1;cartSel.push(idx);cartQty[idx]=1;save();showPage('cart');}
+function addCart(i){
+let found=cart.findIndex(c=>String(c.id)===String(products[i].id));
+if(found>=0){cartQty[found]=(cartQty[found]||1)+1;if(!cartSel.includes(found))cartSel.push(found);}
+else{cart.push(products[i]);let idx=cart.length-1;cartSel.push(idx);cartQty[idx]=1;}
+save();showAppNotif('Added To Cart');
+}
+function buyNow(i){
+let found=cart.findIndex(c=>String(c.id)===String(products[i].id));
+if(found<0){cart.push(products[i]);found=cart.length-1;cartQty[found]=1;}
+cartSel=[found];
+save();openCheckout();
+}
+async function showPurchases(tab){
+showPage('purchases');
+await loadJSOrders();
+renderPurchases();
+goPurchaseTab(tab||0);
+}
+function purchaseOrders(tab){
+let mine=JS_ORDERS.filter(o=>o.buyer&&o.buyer.uid==myUID);
+if(tab==1)return mine.filter(o=>o.status=='to_pay');
+if(tab==2)return mine.filter(o=>['to_ship','accepted'].includes(o.status));
+if(tab==3)return mine.filter(o=>['pickup','pickup_assigned','to_receive','out_for_delivery'].includes(o.status));
+if(tab==4)return mine.filter(o=>o.status=='delivered'&&o.rated);
+if(tab==5)return mine.filter(o=>o.status=='delivered'&&!o.rated);
+return mine;
+}
+function renderPurchases(){
+for(let tab=0;tab<6;tab++){
+let list=purchaseOrders(tab);
+document.getElementById('mpPanel'+tab).innerHTML=list.length?list.map(o=>`<div class="box" style="margin:0 0 10px" onclick="openTrackMap('${o.id}')"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:75px;height:75px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px;color:#888">${o.orderNo} | x ${o.product.qty}</div><div style="color:#f00016;font-weight:bold;margin-top:5px">Rs ${o.total}</div><div style="font-size:12px;color:#666">${o.courierStatus||o.status}</div></div><span style="color:#f00016;font-size:12px;font-weight:bold">${o.status.replaceAll('_',' ')}</span></div>${o.status=='to_pay'?`<button onclick="event.stopPropagation();payNowOrder('${o.id}')" style="width:100%;margin-top:10px;background:#f00016;color:white;border:none;padding:12px;border-radius:8px;font-weight:bold">Pay Now</button>`:''}${o.status=='delivered'&&!o.rated?`<button onclick="event.stopPropagation();buyerRateOrder('${o.id}');setTimeout(renderPurchases,500)" style="width:100%;margin-top:10px;background:#f00016;color:white;border:none;padding:12px;border-radius:8px;font-weight:bold">Rate</button>`:''}</div>`).join(''):'<div class="mp-empty"><div>📋</div><p>No Orders Yet</p></div>';
+}
+document.getElementById('mpProducts').innerHTML=products.map((p,i)=>`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold||'0 Sold'}<br>${p.seller||'Seller'}</div></div>`).join('');
+}
+function goPurchaseTab(tab){
+let swipe=document.getElementById('mpSwipe');
+if(swipe)swipe.scrollTo({left:tab*swipe.clientWidth,behavior:'smooth'});
+document.querySelectorAll('#mpTabs button').forEach((b,i)=>b.classList.toggle('active',i==tab));
+let active=document.querySelectorAll('#mpTabs button')[tab];
+if(active)active.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}
+function onPurchaseSwipe(){
+let swipe=document.getElementById('mpSwipe');
+let tab=Math.round(swipe.scrollLeft/swipe.clientWidth);
+document.querySelectorAll('#mpTabs button').forEach((b,i)=>b.classList.toggle('active',i==tab));
+}
 function removeCart(i){cart.splice(i,1);cartSel=cartSel.filter(x=>x!=i).map(x=>x>i?x-1:x);save();}
 function openDetail(i){
 curDetail=i;
@@ -1793,7 +1881,7 @@ let totalSlides=(p.videoUrl?1:0)+imgs.length;
 for(let d=0;d<totalSlides;d++){dots+=`<span style="width:7px;height:7px;border-radius:50%;background:${d==0?'#f00016':'#ddd'};display:inline-block"></span>`;}
 let stockTxt=(p.stock==null||p.stock=='')?'In Stock':(parseInt(p.stock)>0?('Stock: '+p.stock+' Available'):'Out Of Stock');
 let stockColor=(p.stock!=null&&parseInt(p.stock)<=0)?'#f00016':'#2e7d32';
-document.getElementById('detailBox').innerHTML=`<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch" id="detailGallery">${galleryItems}</div><div style="display:flex;gap:5px;justify-content:center;padding:8px 0 0">${dots}<span style="font-size:11px;color:#888;margin-left:6px">Swipe Left / Right</span></div><div class="box"><h3>${p.name}</h3><div class="p" style="color:#f00016;font-weight:bold;font-size:20px">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.cat||''}</div><div style="font-size:13px;line-height:22px;margin-top:10px;color:#333"><div><b>Category:</b> ${p.cat||'-'}</div><div><b>Brand:</b> ${p.brand||'-'}</div><div><b>Stock:</b> <span style="color:${stockColor};font-weight:bold">${stockTxt}</span></div><div style="margin-top:8px"><b>Description:</b><br>${p.desc||'No Description'}</div></div><div style="display:flex;gap:8px;margin-top:12px"><button onclick="openChat('${p.seller||'Seller'}')" style="width:50px">💬</button><button onclick="addCart(${i});lockBtn(this)" style="flex:1">Add to Cart</button></div></div><div class="box" onclick="openChat('${p.seller||'Seller'}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;color:${col}">${on}</div></div><div style="font-size:20px">💬</div></div></div><div class="box"><div style="display:flex;align-items:center;gap:10px"><div class="dp dp-sm">${(U.dp?`<img src="${U.dp}">`:(U.name||'G')[0].toUpperCase())}</div><div><b>${U.name||'Guest'}</b><div style="font-size:11px;color:#666">You</div></div></div></div>`;
+document.getElementById('detailBox').innerHTML=`<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch" id="detailGallery">${galleryItems}</div><div style="display:flex;gap:5px;justify-content:center;padding:8px 0 0">${dots}<span style="font-size:11px;color:#888;margin-left:6px">Swipe Left / Right</span></div><div class="box"><h3>${p.name}</h3><div class="p" style="color:#f00016;font-weight:bold;font-size:20px">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.cat||''}</div><div style="font-size:13px;line-height:22px;margin-top:10px;color:#333"><div><b>Category:</b> ${p.cat||'-'}</div><div><b>Brand:</b> ${p.brand||'-'}</div><div><b>Stock:</b> <span style="color:${stockColor};font-weight:bold">${stockTxt}</span></div><div style="margin-top:8px"><b>Description:</b><br>${p.desc||'No Description'}</div></div><div class="detail-buybar"><button onclick="openChat('${p.seller||'Seller'}')" style="flex:0 0 54px;background:#fff0f0;color:#f00016">💬</button><button onclick="addCart(${i})" style="background:white;color:#f00016;border:1.5px solid #f00016">Add To Cart</button><button onclick="buyNow(${i})" style="background:#f00016;color:white">Checkout</button></div></div><div class="box" onclick="openChat('${p.seller||'Seller'}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;color:${col}">${on}</div></div><div style="font-size:20px">💬</div></div></div><div class="box"><div style="display:flex;align-items:center;gap:10px"><div class="dp dp-sm">${(U.dp?`<img src="${U.dp}">`:(U.name||'G')[0].toUpperCase())}</div><div><b>${U.name||'Guest'}</b><div style="font-size:11px;color:#666">You</div></div></div></div>`;
 document.getElementById('detailMore').innerHTML=products.filter((x,j)=>j!=i).slice(0,4).map((p,j)=>{let oi=products.indexOf(p);return `<div class="card" onclick="openDetail(${oi})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${oi})" style="flex:1">Add to Cart</button></div></div>`;}).join('');
 showPage('detail');
 }
@@ -2241,11 +2329,16 @@ openTrackMap(id);
 function checkout(){openCheckout();}
 async function saveParcelQR(id){
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-let holder=document.createElement('div');holder.style.cssText='position:fixed;left:-9999px;top:0;background:white';
+try{
+let holder=document.createElement('div');holder.style.cssText='position:fixed;left:0;top:0;width:600px;height:600px;background:white;z-index:-1;opacity:0;pointer-events:none';
 document.body.appendChild(holder);
 new QRCode(holder,{text:o.id,width:600,height:600,correctLevel:QRCode.CorrectLevel.M});
-await new Promise(r=>setTimeout(r,400));
-let qrImg=holder.querySelector('img')||holder.querySelector('canvas');
+await new Promise(r=>setTimeout(r,800));
+let qrCanvas=holder.querySelector('canvas');
+let qrImg=holder.querySelector('img');
+let qrSource=qrCanvas||qrImg;
+if(qrImg&&!qrCanvas&&!qrImg.complete){await new Promise(r=>{qrImg.onload=r;qrImg.onerror=r;});}
+if(!qrSource)throw new Error('QR nahi bana');
 let c=document.createElement('canvas');c.width=900;c.height=1250;
 let x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,900,1250);
 x.fillStyle='#111';x.textAlign='center';
@@ -2256,13 +2349,14 @@ x.fillText('Order: '+o.orderNo,450,215);
 x.fillText('Branch: '+(o.branch||''),450,260);
 x.fillText('Buyer: '+o.buyer.name+' - '+o.buyer.phone,450,305);
 x.fillText('Total: Rs '+o.total,450,350);
-x.drawImage(qrImg,150,390,600,600);
+x.drawImage(qrSource,150,390,600,600);
 x.font='bold 26px Arial';x.fillText(o.id,450,1050);
 x.font='24px Arial';x.fillText('Courier Scan Karo Ya Ye ID Likho',450,1105);
 let dataUrl=c.toDataURL('image/png');
 holder.remove();
-if(window.JSApp&&JSApp.saveImage){JSApp.saveImage(dataUrl,'JS-Parcel-'+o.orderNo+'.png');}
-else{let a=document.createElement('a');a.download='JS-Parcel-'+o.orderNo+'.png';a.href=dataUrl;a.click();}
+if(window.JSApp&&JSApp.saveImage){JSApp.saveImage(dataUrl,'JS-Parcel-'+o.orderNo+'.png');showAppNotif('QR Gallery Me Save Ho Gaya');}
+else{let a=document.createElement('a');a.download='JS-Parcel-'+o.orderNo+'.png';a.href=dataUrl;document.body.appendChild(a);a.click();a.remove();showAppNotif('QR Save Ho Gaya');}
+}catch(e){showAppNotif('QR Save Fail: '+e.message);}
 }
 let depMethod='';
 function openDepositInApp(url){
@@ -2985,17 +3079,64 @@ JS_NOTIF_ALL=all;
 let now=Date.now();
 let fresh=all.filter(n=>now-(n.time||0) < 30*24*60*60*1000);
 JS_NOTIF_ALL=fresh;
-if(!fresh.length){el.innerHTML='No Notification';return;}
-el.innerHTML=fresh.slice(0,50).map((n,idx)=>`<div class="hist-item notif-row" data-idx="${idx}" onclick="openNotifDetail(${idx})" style="display:block;position:relative"><b>${n.title}</b><br><span style="font-size:12px;color:#666">${n.msg}</span><br><span style="font-size:11px;color:#999">${new Date(n.time).toLocaleString()}</span><span style="font-size:11px;color:#f00016;float:right">Swipe To Delete</span></div>`).join('');
-let rows=el.querySelectorAll('.notif-row');
-rows.forEach(r=>{
-let sx=0;
-r.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;_notifSwiped=false;});
-r.addEventListener('touchend',e=>{
-let dx=e.changedTouches[0].clientX-sx;
-if(Math.abs(dx)>80){_notifSwiped=true;let idx=parseInt(r.dataset.idx);deleteNotif(idx,r);}
+window._ntAll=fresh;
+renderNotifCards();
+}
+let _ntTab=0;
+function notifCategory(n){
+let t=((n.title||'')+' '+(n.msg||'')).toLowerCase();
+if(n.src=='transaction'||n.src=='deposit'||t.includes('deposit')||t.includes('transfer')||t.includes('payment')||t.includes('balance')||t.includes('refund'))return 3;
+if(t.includes('live')||t.includes('video')||t.includes('prize')||t.includes('coin'))return 2;
+if(t.includes('sale')||t.includes('off')||t.includes('voucher')||t.includes('promo')||t.includes('discount')||t.includes('flash'))return 1;
+if(t.includes('order')||t.includes('delivered')||t.includes('complete'))return 0;
+return 4;
+}
+function notifImage(n){
+let o=JS_ORDERS.find(x=>String(n.id).includes(String(x.id)));
+if(o&&o.product)return o.product.img||'';
+return '';
+}
+function notifCard(n,idx){
+let img=notifImage(n);
+let complete=(n.title+' '+n.msg).toLowerCase().includes('delivered')||(n.title+' '+n.msg).toLowerCase().includes('complete');
+let title=complete?'Your order is completed':n.title;
+let msg=complete?"Don't forget to rate your delivered items":n.msg;
+return `<div class="nt-card ${complete?'complete':''}" data-idx="${idx}" onclick="openNotifDetail(${idx})"><div class="nt-delete-bg">Delete</div><div style="flex:1"><div class="nt-title">${title}</div><div class="nt-msg">${msg}</div><div class="nt-time">${new Date(n.time).toLocaleString()}</div></div>${img?`<img src="${img}">`:''}</div>`;
+}
+function renderNotifCards(){
+let all=window._ntAll||[];
+let orders=all.filter(n=>n.src=='order');
+let latest=all.filter(n=>n.src!='order'&&(_ntTab==0||notifCategory(n)==_ntTab));
+let oc=document.getElementById('ntOrderCount');
+if(oc)oc.innerText=orders.length;
+let ol=document.getElementById('ntOrderList');
+if(ol)ol.innerHTML=orders.length?orders.slice(0,3).map(n=>notifCard(n,all.indexOf(n))).join(''):'<div class="nt-empty">No Order Updates</div>';
+let el=document.getElementById('notifList');
+if(el)el.innerHTML=latest.length?latest.slice(0,50).map(n=>notifCard(n,all.indexOf(n))).join(''):'<div class="nt-empty" style="margin-top:12px">No Notifications</div>';
+document.querySelectorAll('.nt-card').forEach(card=>{
+let sx=0,dx=0;
+card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;dx=0;_notifSwiped=false;card.style.transition='none';},{passive:true});
+card.addEventListener('touchmove',e=>{dx=e.touches[0].clientX-sx;if(dx<0)card.style.transform='translateX('+dx+'px)';},{passive:true});
+card.addEventListener('touchend',()=>{
+card.style.transition='transform .25s,opacity .25s';
+if(dx<-90){_notifSwiped=true;card.style.transform='translateX(-110%)';card.style.opacity='0';let idx=parseInt(card.dataset.idx);setTimeout(()=>deleteNotif(idx,card),260);}
+else card.style.transform='translateX(0)';
 });
 });
+}
+function filterNotifs(tab,btn){
+_ntTab=tab;
+document.querySelectorAll('#ntTabs button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+btn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+renderNotifCards();
+}
+function readAllNotifs(){
+let oc=document.getElementById('ntOrderCount');
+if(oc)oc.innerText='0';
+let dot=document.getElementById('dot-notif');
+if(dot)dot.style.display='none';
+showAppNotif('All Notifications Read');
 }
 function openNotifDetail(idx){
 if(_notifSwiped){_notifSwiped=false;return;}
