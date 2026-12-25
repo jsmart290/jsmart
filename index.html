@@ -1772,7 +1772,7 @@ function logoutUser(){
   showPage('signup');
 }
 function render(){
-let html="";products.forEach((p,i)=>{html+=`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name} ${p.brand?'- '+p.brand:''}</div><div class="p">Rs ${getDisplayPrice(p)} ${p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()?'<span style="font-size:11px;color:#888;text-decoration:line-through">Rs '+p.price+'</span>':''}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.seller||'Seller'}</div><button onclick="event.stopPropagation();addCart(${i})" style="display:flex;align-items:center;justify-content:center;gap:6px"><svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:white;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2.5 12h11L21 7H6"/></svg> Add to Cart</button></div>`;});
+let html="";products.forEach((p,i)=>{html+=`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name} ${p.brand?'- '+p.brand:''}</div><div class="p">Rs ${getDisplayPrice(p)} ${p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()?'<span style="font-size:11px;color:#888;text-decoration:line-through">Rs '+p.price+'</span>':''}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.seller||'Seller'}</div></div>`;});
 document.getElementById('products').innerHTML=html;document.getElementById('products2').innerHTML=products.map((p,i)=>`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${i})" style="flex:1">Add to Cart</button></div></div>`).join('');
 document.getElementById('flashBox').innerHTML=products.filter(p=>p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()).slice(0,4).map(p=>`<div class="flash-item" onclick="openDetail(${products.indexOf(p)})"><img src="${p.img}"><div>${p.name}</div><div class="price">Rs ${getDisplayPrice(p)}</div><div class="old">Rs ${p.price+1000}</div></div>`).join('');
 updateUI();updateSeller();updateVoucherList();updateTrMsg();updateDots();renderFlash();
@@ -1888,8 +1888,7 @@ page.innerHTML=`
 <div class="mp-panel" id="mpPanel4"></div>
 <div class="mp-panel" id="mpPanel5"></div>
 </div>
-<div class="mp-like">You May Also Like</div>
-<div class="section"><div class="grid" id="mpProducts"></div></div>`;
+`;
 document.body.appendChild(page);
 }
 async function showPurchases(tab){
@@ -1919,6 +1918,8 @@ function renderPurchases(){
 for(let t=1;t<6;t++){
 let panel=document.getElementById('mpPanel'+t);if(!panel)continue;
 let list=purchaseOrders(t);
+let mp=document.getElementById('mpProducts');
+if(mp)mp.innerHTML=products.slice(0,10).map(p=>`<div class="card" onclick="openDetail(${products.indexOf(p)})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">${p.sold||''} | ${p.seller||'Seller'}</div></div>`).join('');
 panel.innerHTML=list.length?list.map(o=>{
 let b='';
 if(t==1)b=`<button onclick="if(proc(this))buyerCancelOrder('${o.id}',this)" style="flex:1;background:#333;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold">Cancel</button><button onclick="if(proc(this))payNowOrder('${o.id}')" style="flex:1;background:#f00016;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold">Pay Now</button>`;
@@ -1929,6 +1930,7 @@ if(t==5)b=starRow(o);
 if(t==4||(t==3&&o.status=='delivered'&&o.rated))b=`<button onclick="buyerRefundOrder('${o.id}')" style="flex:1;background:#fff;border:1px solid #ddd;padding:12px;border-radius:8px;font-weight:bold">Refund</button><button onclick="if(proc(this))buyerCompleteOrder('${o.id}',this)" style="flex:1;background:#f00016;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold">Complete</button>`;
 return orderCard(o,b);
 }).join(''):'<div class="mp-empty"><p>No Orders Yet</p></div>';
+panel.innerHTML+='<div class="mp-like" style="margin:18px 0 12px">You May Also Like</div><div class="grid">'+products.slice(0,10).map(p=>`<div class="card" onclick="openDetail(${products.indexOf(p)})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">${p.sold||''} | ${p.seller||'Seller'}</div></div>`).join('')+'</div>';
 }
 }
 async function rateStar(id,s,el){
@@ -1969,7 +1971,7 @@ let totalSlides=(p.videoUrl?1:0)+imgs.length;
 for(let d=0;d<totalSlides;d++){dots+=`<span style="width:7px;height:7px;border-radius:50%;background:${d==0?'#f00016':'#ddd'};display:inline-block"></span>`;}
 let stockTxt=(p.stock==null||p.stock=='')?'In Stock':(parseInt(p.stock)>0?('Stock: '+p.stock+' Available'):'Out Of Stock');
 let stockColor=(p.stock!=null&&parseInt(p.stock)<=0)?'#f00016':'#2e7d32';
-document.getElementById('detailBox').innerHTML=`<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch" id="detailGallery">${galleryItems}</div><div style="display:flex;gap:5px;justify-content:center;padding:8px 0 0">${dots}<span style="font-size:11px;color:#888;margin-left:6px">Swipe Left / Right</span></div><div class="box"><h3>${p.name}</h3><div class="p" style="color:#f00016;font-weight:bold;font-size:20px">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.cat||''}</div><div style="font-size:13px;line-height:22px;margin-top:10px;color:#333"><div><b>Category:</b> ${p.cat||'-'}</div><div><b>Brand:</b> ${p.brand||'-'}</div><div><b>Stock:</b> <span style="color:${stockColor};font-weight:bold">${stockTxt}</span></div><div style="margin-top:8px"><b>Description:</b><br>${p.desc||'No Description'}</div></div><div class="detail-buybar"><button onclick="openChat('${p.seller||'Seller'}')" style="flex:0 0 54px;background:#fff0f0;color:#f00016">💬</button><button onclick="addCart(${i})" style="background:white;color:#f00016;border:1.5px solid #f00016">Add To Cart</button><button onclick="buyNow(${i})" style="background:#f00016;color:white">Checkout</button></div></div><div class="box" onclick="openChat('${p.seller||'Seller'}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;color:${col}">${on}</div></div><div style="font-size:20px">💬</div></div></div><div class="box"><div style="display:flex;align-items:center;gap:10px"><div class="dp dp-sm">${(U.dp?`<img src="${U.dp}">`:(U.name||'G')[0].toUpperCase())}</div><div><b>${U.name||'Guest'}</b><div style="font-size:11px;color:#666">You</div></div></div></div>`;
+document.getElementById('detailBox').innerHTML=`<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch" id="detailGallery">${galleryItems}</div><div style="display:flex;gap:5px;justify-content:center;padding:8px 0 0">${dots}<span style="font-size:11px;color:#888;margin-left:6px">Swipe Left / Right</span></div><div class="box"><h3>${p.name}</h3><div class="p" style="color:#f00016;font-weight:bold;font-size:20px">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.cat||''}</div><div style="font-size:13px;line-height:22px;margin-top:10px;color:#333"><div><b>Category:</b> ${p.cat||'-'}</div><div><b>Brand:</b> ${p.brand||'-'}</div><div><b>Stock:</b> <span style="color:${stockColor};font-weight:bold">${stockTxt}</span></div><div style="margin-top:8px"><b>Description:</b><br>${p.desc||'No Description'}</div></div><div class="detail-buybar"><button onclick="addCart(${i})" style="background:white;color:#f00016;border:1.5px solid #f00016">Add To Cart</button><button onclick="buyNow(${i})" style="background:#f00016;color:white">Checkout</button></div></div><div class="box" onclick="openChat('${p.seller||'Seller'}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;color:${col}">${on}</div></div><div style="font-size:20px">💬</div></div></div>`;
 document.getElementById('detailMore').innerHTML=products.filter((x,j)=>j!=i).slice(0,4).map((p,j)=>{let oi=products.indexOf(p);return `<div class="card" onclick="openDetail(${oi})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${oi})" style="flex:1">Add to Cart</button></div></div>`;}).join('');
 showPage('detail');
 }
@@ -2310,27 +2312,12 @@ delBox=`<div style="background:#eef7f0;border-radius:10px;padding:12px;margin-to
 return `<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${o.product.name}</b><div style="font-size:12px">Order No: ${o.orderNo} | Track: ${o.trackId||'-'}</div><div style="font-size:13px"><b>Total: Rs ${o.total}</b></div><div style="font-size:12px;color:${isDel?'#0a9d4d':'#666'}">${isDel?'Delivered':o.courierStatus||''}</div></div></div><div style="display:flex;gap:8px;margin-top:10px"><button onclick="openTrackMap('${o.id}')">Track</button></div>${delBox}</div>`;
 };
 
-async function rateStar(id,s,el){
-let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-[...el.parentNode.children].forEach((x,i)=>setTimeout(()=>x.classList.toggle('on',i<s),i*90));
-o.stars=s;o.rated=true;
-await saveJSOrders();
-setTimeout(()=>{renderPurchases();alert('Thanks - '+s+' Star - +120 Coins');},650);
-}
 function buyerRateOrder(id){showPurchases(5);}
 async function buyerCompleteOrder(id,btn){
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-if(!confirm('Complete? ')){if(btn){btn.disabled=false;btn.innerText='Complete';}return;}
+if(!confirm('Complete? Turso sab se khatam hoga')){if(btn){btn.disabled=false;btn.innerText='Complete';}return;}
 await deleteJSOrder(id);
 renderPurchases();renderJSOrders();
-alert('Complete ');
-}
-
-async function buyerCompleteOrder(id){
-let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
-if(!confirm('Order Complete Kar Dun? Sab Khatam Ho Jayega')) return;
-await deleteJSOrder(id);
-renderToPayShip(); renderJSOrders();
 alert('Complete - Sab Khatam');
 }
 function buyerToReceive(id){
@@ -2422,9 +2409,6 @@ picks.forEach(o=>{let q=document.getElementById('pqr-'+o.id);if(q&&window.QRCode
 }
 }
 
-function buyerToReceive(id){
-openTrackMap(id);
-}
 function checkout(){openCheckout();}
 async function saveParcelQR(id){
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
@@ -3109,7 +3093,11 @@ if(o.sellerLat)pts.unshift(o.sellerLat+','+o.sellerLng);
 if(o.buyerLat)pts.push(o.buyerLat+','+o.buyerLng);
 let mapUrl=pts.length>1?'https://www.google.com/maps/dir/'+pts.join('/'):'https://www.google.com/maps?q='+(pts[0]||'34.0151,71.5249');
 let embed='https://maps.google.com/maps?q='+encodeURIComponent(pts[pts.length-1]||'Peshawar')+'&z=13&output=embed';
-let tl=tr.length?tr.map(x=>`<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eee"><div style="width:14px;height:14px;border-radius:50%;background:#0a9d4d;margin-top:3px;flex-shrink:0"></div><div><b style="font-size:13px">${x.status}</b><div style="font-size:11px;color:#888">${x.label||''} - ${new Date(x.time).toLocaleString()}</div></div></div>`).join(''):'<p>Waiting for courier pickup</p>';
+let allTr=[...tr];
+let cur=o.courierStatus||o.status;
+if(cur&&!allTr.some(x=>x.status==cur))allTr.push({status:cur,label:o.branch||'',time:o.updatedAt||Date.now()});
+allTr=allTr.slice().reverse();
+let tl=allTr.length?allTr.map(x=>{let d=new Date(x.time||Date.now());let tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});let dt=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #eee"><div style="flex:0 0 62px;text-align:right"><b style="font-size:13px">${tm}</b><div style="font-size:11px;color:#888">${dt}</div></div><div style="flex:1"><b style="font-size:13px">${x.status}</b>${x.label?`<div style="font-size:11px;color:#888">${x.label}</div>`:''}</div></div>`;}).join(''):'<p>Waiting for courier pickup</p>';
 document.getElementById('trackMap').innerHTML=`<iframe src="${embed}" style="width:100%;height:100%;border:0"></iframe><div style="position:absolute;bottom:10px;left:10px;right:10px;background:white;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2)"><img src="${o.product.img}" style="width:45px;height:45px;border-radius:8px;object-fit:cover"><div style="flex:1"><b style="font-size:13px">${o.product.name}</b><div style="font-size:11px;color:#666">${o.courierStatus||o.status}</div></div><button onclick="window.open('${mapUrl}','_blank')" style="background:#e60016;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold">Open Live Map</button></div>`;
 document.getElementById('trackList').innerHTML=`<div style="font-size:13px"><b>${o.courierStatus||o.status}</b><div style="font-size:11px;color:#888">Track ID: ${o.trackId||'-'} | Branch: ${o.branch||'-'}</div></div>${tl}`;
 }
@@ -3467,7 +3455,7 @@ _sendingChat=false;
 <div id="page-topay" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Pay</b></div><div id="toPayList" class="box"></div></div>
 <div id="page-toship" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Ship</b></div><div id="toShipList" class="box"></div></div>
 <div id="page-toreceive" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Receive</b></div><div id="toReceiveList" class="box"></div></div>
-<div id="page-refundchat" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Refund Chat</b></div><div class="box"><input type="hidden" id="refundOrderId"><div id="refundChatBox"></div><input id="refundChatInput" placeholder="Shikayat likhen..."><input id="refundPhotos" type="file" accept="image/*" multiple><button onclick="submitRefundChat()">Submit Refund</button></div></div>
+<div id="page-refundchat" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Refund Chat</b></div><div class="box"><input type="hidden" id="refundOrderId"><div id="refundChatBox"></div><input id="refundChatInput" placeholder="Shikayat likhen..."><input id="refundPhotos" type="file" accept="image/*" multiple><button onclick="submitRefundChat(this)">Submit Refund</button></div></div>
 <div id="page-receipt" class="page">
   <div class="head2"><button onclick="goBack()">←</button><b>Transaction Receipt</b></div>
   <div class="box" id="receiptBox" style="text-align:center;padding:20px;background:#ffffff">
