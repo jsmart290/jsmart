@@ -1901,8 +1901,8 @@ goPurchaseTab(tab||1);
 function purchaseOrders(tab){
 let mine=JS_ORDERS.filter(o=>o.buyer&&o.buyer.uid==myUID);
 if(tab==1)return mine.filter(o=>o.status=='to_pay');
-if(tab==2)return mine.filter(o=>['to_ship','accepted'].includes(o.status));
-if(tab==3)return mine.filter(o=>['pickup','picked_up','picked','pickup_assigned','shipped','to_receive','out_for_delivery','delivered'].includes(o.status));
+if(tab==2)return mine.filter(o=>['to_ship','accepted','pickup'].includes(o.status));
+if(tab==3)return mine.filter(o=>['to_receive','out_for_delivery'].includes(o.status));
 if(tab==4)return mine.filter(o=>o.status=='delivered'&&o.rated);
 if(tab==5)return mine.filter(o=>o.status=='delivered'&&!o.rated);
 return mine;
@@ -2182,7 +2182,11 @@ let p=pIdx>=0?products[pIdx]:null;
 let newStock=p?(parseInt(p.stock||0)-qty):0;
 if(p)p.stock=newStock;
 if(p&&newStock<=0){await d1Delete('products',p.id);products=products.filter(x=>String(x.id)!==String(p.id));myProds=myProds.filter(x=>String(x.id)!==String(p.id));}else{if(p)await d1Save('products',p);}
-JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',courier:{name:selCourier.name,price:selCourier.price},payMethod:'JS Pay Wallet',payStatus:'Paid',payExpireAt:0,total:tot,status:'to_ship',tracking:[],stars:0,createdAt:Date.now(),deliveredAt:0});
+let trackId='TRK-'+Date.now().toString().slice(-8);
+let buyerLat=parseFloat(localStorage.getItem('js_buyer_lat')||'34.0151'),buyerLng=parseFloat(localStorage.getItem('js_buyer_lng')||'71.5249');
+let sellerLat=34.0151,sellerLng=71.5249;
+try{let m=(c.sellerLoc||'').match(/q=(-?[\d.]+),(-?[\d.]+)/);if(m){sellerLat=parseFloat(m[1]);sellerLng=parseFloat(m[2]);}}catch(e){}
+JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,trackId:trackId,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc,lat:buyerLat,lng:buyerLng},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',sellerName:c.seller||'Seller',sellerLocation:c.sellerLoc||'',sellerLat:sellerLat,sellerLng:sellerLng,buyerLat:buyerLat,buyerLng:buyerLng,courier:{name:selCourier.name,price:selCourier.price},courierStatus:'Order Placed',payMethod:'JS Pay Wallet',payStatus:'Paid',payExpireAt:0,total:tot,status:'to_ship',tracking:[{status:'Order Placed',label:'Order Placed',time:Date.now(),lat:sellerLat,lng:sellerLng}],stars:0,createdAt:Date.now(),deliveredAt:0});
 }
 saveJSOrders();
 let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';alert('Order Confirmed! PIN Verified - Order No: '+orderNo);pushNotif('Order Confirmed','Order No: '+orderNo+' - Rs '+tot+' - PIN Verified',Date.now(),{});pushNotif('New Order','Buyer: '+(U.name||'Guest')+' - Order No: '+orderNo,Date.now(),{});showPage('cart');renderJSOrders();
@@ -2240,10 +2244,11 @@ el.innerHTML=mine.length?mine.map(o=>`<div class="hist-item" style="display:bloc
 }
 function sellerAcceptOrder(id){let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;o.status='accepted';saveJSOrders();renderJSOrders();}
 // SELLER - Pickup Dabao -> Branch List Khulegi
-function openBranchSelect(id){
+async function openBranchSelect(id){
 document.getElementById('branchOrderId').value=id;
-selBranch=JS_BRANCHES[0];
-document.getElementById('branchList').innerHTML=JS_BRANCHES.map((b,i)=>`<div class="courier-row ${i==0?'sel':''}" onclick="selBranch='${b}';document.querySelectorAll('#branchList .courier-row').forEach(e=>e.classList.remove('sel'));this.classList.add('sel')"><span>${b}</span><b>Select</b></div>`).join('');
+await loadBranches();
+selBranch=JS_BRANCHES[0]||'';
+document.getElementById('branchList').innerHTML=JS_BRANCHES.length?JS_BRANCHES.map((b,i)=>`<div class="courier-row ${i==0?'sel':''}" onclick="selBranch='${b.replace(/'/g,"\\'")}';document.querySelectorAll('#branchList .courier-row').forEach(e=>e.classList.remove('sel'));this.classList.add('sel')"><span>📍 ${b}</span><b>Select</b></div>`).join(''):'No Branch Found';
 showPage('branch');
 }
 
@@ -2252,11 +2257,14 @@ async function confirmBranchPickup(){
 let id=document.getElementById('branchOrderId').value;
 let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
 if(!selBranch){alert('Branch Select Karo');return;}
-o.branch=selBranch;
+let b=JS_BRANCH_DATA.find(x=>x.branch_name==selBranch)||{};
+o.branch=selBranch;o.originBranch=selBranch;o.currentBranch=selBranch;
+o.branchLat=b.lat||null;o.branchLng=b.lng||null;
+o.assignedCourier='';o.pickedUp=false;
 o.status='pickup';
 o.courierStatus='Courier is coming to pick up the parcel';
 if(!o.tracking) o.tracking=[];
-o.tracking.push({status:'Courier is coming to pick up the parcel',time:Date.now(),label:'Seller - Pickup'});
+o.tracking.push({status:'Courier is coming to pick up the parcel',label:'Seller - Pickup - '+selBranch,time:Date.now(),lat:o.sellerLat,lng:o.sellerLng,branch:selBranch});
 await saveJSOrders();
 renderToPayShip(); renderJSOrders();
 alert('Pickup Done - Branch: '+selBranch);
@@ -2397,10 +2405,10 @@ return `<div class="box" style="margin:0 0 10px"><div style="display:flex;gap:10
 };
 if(payEl) payEl.innerHTML=myOrders.filter(o=>o.status=='to_pay').map(o=>buyerCard(o)).join('')||'No order in To Pay';
 if(shipEl){
-let shipOrders=myOrders.filter(o=>o.buyer&&o.buyer.uid==myUID&&(o.status=='to_ship'||o.status=='accepted'));
+let shipOrders=myOrders.filter(o=>o.buyer&&o.buyer.uid==myUID&&['to_ship','accepted','pickup'].includes(o.status));
 shipEl.innerHTML=shipOrders.map(o=>buyerCard(o)).join('')||'No order in To Ship';
 }
-if(recEl) recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive'||o.status=='delivered'||(o.status=='pickup'&&!isSellerOrder(o))).map(o=>receiveCard(o)).join('')||'No order in To Receive';
+if(recEl) recEl.innerHTML=myOrders.filter(o=>o.status=='to_receive'||o.status=='out_for_delivery'||o.status=='delivered').map(o=>receiveCard(o)).join('')||'No order in To Receive';
 let pickEl=document.getElementById('sellerPickupList');
 if(pickEl){
 let picks=JS_ORDERS.filter(o=>o.status=='pickup'&&(o.seller_uid==myUID||o.seller==myName));
@@ -2820,7 +2828,7 @@ let btn=document.querySelector('#page-seller-add button[onclick="sellerAddProduc
 if(btn) lockBtn(btn);
 let n=document.getElementById('sName').value;let pr=parseInt(document.getElementById('sPrice').value);if(!n||!pr){alert('Enter Name And Price');if(btn) unlockBtn(btn,'Add Product');lockOff();return;}let finalPrice=calcFinalPrice(pr);let flashFinal=0;if(document.getElementById('isFlash').checked){let fp=parseInt(document.getElementById('flashPrice').value||0);flashFinal=calcFinalPrice(fp);}let nid=Date.now().toString()+Math.floor(Math.random()*1000);
 let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(document.getElementById('sStock').value||0),cat:document.getElementById('sCat').value,brand:document.getElementById('sBrand').value,desc:document.getElementById('sDesc').value||'',img:compressedImgs[0]||"",imgs:compressedImgs,flashPrice:flashFinal||0,flashEnd:document.getElementById('isFlash').checked?document.getElementById('flashEnd').value:'',seller:U.name||'Seller',sellerDP:U.dp||'',
-seller_uid:myUID,
+seller_uid:myUID,sellerLoc:U.shopCity||'',
 sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false,likes:0,views:0};if(editIdx>=0){let oldP=myProds[editIdx];for(let u of (oldP.imgs||[])){if(!compressedImgs.includes(u))await deleteFromR2(u);}if(oldP.videoUrl&&oldP.videoUrl!=selVideoUrl)await deleteFromR2(oldP.videoUrl);if(oldP.img&&oldP.img!=p.img&&!compressedImgs.includes(oldP.img))await deleteFromR2(oldP.img);let oldId=oldP.id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';p.likes=myProds[editIdx].likes||0;p.views=myProds[editIdx].views||0;let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
 let ok = await d1Save('products',p);
 if(!ok){ alert('Not saved in R2, try again - Product stayed local'); }
@@ -2966,11 +2974,12 @@ setInterval(async()=>{
 let JS_BRANCHES=[];
 let selBranch='';
 
+let JS_BRANCH_DATA=[];
 async function loadBranches(){
 try{
-let r=await fetch(SUPABASE_URL+'/rest/v1/branches?select=branch_name&status=eq.active',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
+let r=await fetch(SUPABASE_URL+'/rest/v1/branches?select=*&status=eq.active',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
 let j=await r.json();
-if(Array.isArray(j)&&j.length) JS_BRANCHES=j.map(x=>x.branch_name).filter(Boolean);
+if(Array.isArray(j)&&j.length){JS_BRANCH_DATA=j;JS_BRANCHES=j.map(x=>x.branch_name).filter(Boolean);}
 }catch(e){}
 }
 function buyerRefundOrder(id){
@@ -3078,28 +3087,59 @@ async function openChatWithClean(chatId){
   },100);
 }
 </script>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<div id="page-trackmap" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Track Map</b></div><div id="trackMap" style="height:400px;width:100%;position:relative"></div><div id="trackList" class="box"></div></div>
+<div id="page-trackmap" class="page" style="padding-bottom:0"><div style="position:relative;height:100dvh"><div id="trackMap" style="position:absolute;inset:0;background:#0b2a3a"></div><div style="position:absolute;top:12px;left:12px;right:12px;background:#fff;border-radius:16px;padding:14px;display:flex;align-items:center;gap:14px;z-index:5;box-shadow:0 2px 12px rgba(0,0,0,.25)"><button onclick="goBack()" style="background:none;border:none;color:#f00016;font-size:24px">←</button><b id="trackTitle" style="font-size:18px;flex:1">Tracking</b><span style="color:#f00016;font-size:20px">🎧</span><span style="color:#f00016;font-size:20px">?</span></div><div id="trackBottom" style="position:absolute;left:12px;right:12px;bottom:12px;z-index:5;max-height:46vh;overflow:auto"></div></div></div>
 <script>
-// BUYER TRACK - Shopee Jaisa - Seller Se Buyer Tak Line + Timeline
+const GOOGLE_MAPS_KEY='YAHAN_API_KEY_LAGAO';
+let _trackTimer=null,_gMap=null,_gLine=null,_gMarkers=[],_lastTrackKey='';
+function loadGoogleMap(cb){
+if(window.google&&google.maps)return cb();
+let s=document.createElement('script');
+s.src='https://maps.googleapis.com/maps/api/js?key='+GOOGLE_MAPS_KEY;
+s.onload=cb;document.head.appendChild(s);
+}
 async function openTrackMap(id){
 showPage('trackmap');
+clearInterval(_trackTimer);_lastTrackKey='';_gMap=null;
+loadGoogleMap(()=>{
+async function updateLive(){
+if(currentPage!='trackmap'){clearInterval(_trackTimer);return;}
 await loadJSOrders();
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
-let tr=o.tracking||[];
-let pts=tr.filter(x=>x.lat&&x.lng).map(x=>x.lat+','+x.lng);
-if(o.sellerLat)pts.unshift(o.sellerLat+','+o.sellerLng);
-if(o.buyerLat)pts.push(o.buyerLat+','+o.buyerLng);
-let mapUrl=pts.length>1?'https://www.google.com/maps/dir/'+pts.join('/'):'https://www.google.com/maps?q='+(pts[0]||'34.0151,71.5249');
-let embed='https://maps.google.com/maps?q='+encodeURIComponent(pts[pts.length-1]||'Peshawar')+'&z=13&output=embed';
-let allTr=[...tr];
-let cur=o.courierStatus||o.status;
-if(cur&&!allTr.some(x=>x.status==cur))allTr.push({status:cur,label:o.branch||'',time:o.updatedAt||Date.now()});
-allTr=allTr.slice().reverse();
-let tl=allTr.length?allTr.map(x=>{let d=new Date(x.time||Date.now());let tm=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',hour12:true});let dt=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});return `<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #eee"><div style="flex:0 0 62px;text-align:right"><b style="font-size:13px">${tm}</b><div style="font-size:11px;color:#888">${dt}</div></div><div style="flex:1"><b style="font-size:13px">${x.status}</b>${x.label?`<div style="font-size:11px;color:#888">${x.label}</div>`:''}</div></div>`;}).join(''):'<p>Waiting for courier pickup</p>';
-document.getElementById('trackMap').innerHTML=`<iframe src="${embed}" style="width:100%;height:100%;border:0"></iframe><div style="position:absolute;bottom:10px;left:10px;right:10px;background:white;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2)"><img src="${o.product.img}" style="width:45px;height:45px;border-radius:8px;object-fit:cover"><div style="flex:1"><b style="font-size:13px">${o.product.name}</b><div style="font-size:11px;color:#666">${o.courierStatus||o.status}</div></div><button onclick="window.open('${mapUrl}','_blank')" style="background:#e60016;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold">Open Live Map</button></div>`;
-document.getElementById('trackList').innerHTML=`<div style="font-size:13px"><b>${o.courierStatus||o.status}</b><div style="font-size:11px;color:#888">Track ID: ${o.trackId||'-'} | Branch: ${o.branch||'-'}</div></div>${tl}`;
+let seller={lat:o.sellerLat||34.0151,lng:o.sellerLng||71.5249};
+let buyer={lat:o.buyerLat||34.0151,lng:o.buyerLng||71.5249};
+let branches=(o.branchHistory||[]).filter(b=>b.lat&&b.lng).map(b=>({lat:+b.lat,lng:+b.lng,name:b.branch}));
+let next=(o.nextBranch&&o.branchLat&&!branches.some(b=>b.name==o.nextBranch))?{lat:+o.branchLat,lng:+o.branchLng,name:o.nextBranch}:null;
+let courier=(o.status=='out_for_delivery'||o.status=='delivered')?{lat:o.courierLat||o.branchLat||seller.lat,lng:o.courierLng||o.branchLng||seller.lng}:null;
+let pts=[seller,...branches];
+if(next)pts.push(next);
+if(courier)pts.push(courier);
+pts.push(buyer);
+let key=JSON.stringify(pts)+o.status+(o.tracking||[]).length;
+if(key==_lastTrackKey)return;
+_lastTrackKey=key;
+let title=o.status=='delivered'?'Delivered':o.status=='out_for_delivery'?'Out for Delivery':'Shipped';
+document.getElementById('trackTitle').innerText=title;
+if(!_gMap){
+_gMap=new google.maps.Map(document.getElementById('trackMap'),{zoom:7,center:buyer,disableDefaultUI:true,styles:[{elementType:'geometry',stylers:[{color:'#0b2a3a'}]},{elementType:'labels.text.fill',stylers:[{color:'#ffffff'}]},{elementType:'labels.text.stroke',stylers:[{color:'#0b2a3a'}]},{featureType:'water',elementType:'geometry',stylers:[{color:'#062033'}]},{featureType:'road',elementType:'geometry',stylers:[{color:'#1d4a5f'}]}]});
+}
+_gMarkers.forEach(m=>m.setMap(null));_gMarkers=[];
+if(_gLine)_gLine.setMap(null);
+_gLine=new google.maps.Polyline({path:pts,geodesic:true,strokeColor:'#f00016',strokeWeight:3,map:_gMap});
+pts.forEach((p,i)=>{
+let isLast=i==pts.length-1;
+_gMarkers.push(new google.maps.Marker({position:p,map:_gMap,title:isLast?'Buyer':i==0?'Seller':(p.name||'Branch')}));
+});
+let bounds=new google.maps.LatLngBounds();
+pts.forEach(p=>bounds.extend(p));
+_gMap.fitBounds(bounds,80);
+let step=o.status=='delivered'?2:o.status=='out_for_delivery'?1:0;
+let steps=['Shipped','Out for Delivery','Delivered'];
+let allTr=[...(o.tracking||[])].reverse();
+document.getElementById('trackBottom').innerHTML=`<div style="background:#fff;border-radius:16px;padding:16px;margin-bottom:10px"><b style="color:#0a9d7a;font-size:16px">${o.courierStatus||title}</b><div style="display:flex;align-items:center;margin:18px 6px 6px">${steps.map((s,i)=>`<div style="width:22px;height:22px;border-radius:50%;background:${i<=step?'#0a9d7a':'#ddd'};color:#fff;text-align:center;line-height:22px;font-size:12px">${i==2&&step==2?'✓':'•'}</div>${i<2?`<div style="flex:1;height:3px;background:${i<step?'#0a9d7a':'#ddd'}"></div>`:''}`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:11px;color:#666"><span>Shipped</span><span>Out for Delivery</span><span style="color:#0a9d7a">Delivered</span></div></div><div style="background:#fff;border-radius:16px;padding:16px"><b>Tracking Details</b><div style="font-size:11px;color:#888;margin:4px 0 8px">Track ID: ${o.trackId||'-'}</div>${allTr.map(x=>`<div style="padding:10px 0;border-bottom:1px solid #eee"><b style="font-size:13px">${x.label||x.status}</b><div style="font-size:11px;color:#999">${new Date(x.time).toLocaleString()}</div></div>`).join('')}</div>`;
+}
+updateLive();
+_trackTimer=setInterval(updateLive,5000);
+});
 }
 render();
 loadAllData();
