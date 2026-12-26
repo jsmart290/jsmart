@@ -825,9 +825,8 @@ if(!path) return;
 let m=await import("https://cdn.jsdelivr.net/npm/aws4fetch@1.0.17/dist/aws4fetch.esm.js");
 let client=new m.AwsClient({accessKeyId:R2_ACCESS_KEY,secretAccessKey:R2_SECRET_KEY,service:"s3",region:"auto"});
 let delUrl="https://"+ACCOUNT_ID+".r2.cloudflarestorage.com/"+BUCKET+"/"+path;
-let r=await client.fetch(delUrl,{method:"DELETE"});
-showAppNotif('R2 Delete: '+r.status+' '+path);
-}catch(e){showAppNotif('R2 Delete Fail: '+e.message);}
+await client.fetch(delUrl,{method:"DELETE"});
+}catch(e){}
 }
 async function r2LoadAll(){
 try{
@@ -1928,7 +1927,7 @@ if(t==2)b=`<button onclick="if(proc(this))buyerCancelOrder('${o.id}',this)" styl
 if(t==3&&o.status!='delivered')b=`<button onclick="openTrackMap('${o.id}')" style="flex:1;background:#f00016;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold">Track</button>`;
 if(t==3&&o.status=='delivered'&&!o.rated)b=starRow(o);
 if(t==5)b=starRow(o);
-if(t==4||(t==3&&o.status=='delivered'&&o.rated))b=`<button onclick="buyerRefundOrder('${o.id}')" style="flex:1;background:#fff;border:1px solid #ddd;padding:12px;border-radius:8px;font-weight:bold">Refund</button><button onclick="if(proc(this))buyerCompleteOrder('${o.id}',this)" style="flex:1;background:#f00016;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold">Complete</button>`;
+if(t==4||(t==3&&o.status=='delivered'&&o.rated))b=`<button onclick="buyerRefundOrder('${o.id}')" style="flex:1;background:#fff;color:#333;border:1px solid #ddd;padding:12px;border-radius:8px;font-weight:bold">Refund</button><button onclick="if(proc(this))buyerCompleteOrder('${o.id}',this)" style="flex:1;background:#f00016;color:#fff;border:none;padding:12px;border-radius:8px;font-weight:bold">Complete</button>`;
 return orderCard(o,b);
 }).join(''):'<div class="mp-empty"><p>No Orders Yet</p></div>';
 panel.innerHTML+='<div class="mp-like" style="margin:18px 0 12px">You May Also Like</div><div class="grid">'+products.slice(0,10).map(p=>`<div class="card" onclick="openDetail(${products.indexOf(p)})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">${p.sold||''} | ${p.seller||'Seller'}</div></div>`).join('')+'</div>';
@@ -2309,7 +2308,7 @@ let receiveCard=(o)=>{
 let isDel=o.status=='delivered';
 let delDate=o.deliveredAt?new Date(o.deliveredAt):new Date();
 let delStr=delDate.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-let compDate=new Date(delDate.getTime()+2*24*60*60*1000);
+let compDate=new Date(delDate.getTime()+3*24*60*60*1000);
 let compStr=compDate.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 let delBox='';
 if(isDel&&!o.rated){
@@ -2781,6 +2780,8 @@ inp.value='';
 let selVideoUrl='';
 async function handleVideo(inp){
 let f=inp.files[0];if(!f)return;
+let dur=await new Promise(r=>{let v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(0);v.src=URL.createObjectURL(f);});
+if(dur>15){showAppNotif('Video Is Large Just 15 Second video: '+Math.round(dur)+' Second');inp.value='';return;}
 if(selVideoUrl&&selVideoUrl.includes('r2.dev')){ await deleteFromR2(selVideoUrl); }
 selVideoUrl=URL.createObjectURL(f);
 document.getElementById('videoInfo').innerHTML='Video Select ho gaya | Upload ho raha hai...';
@@ -2965,7 +2966,7 @@ pushNotif('New Order Paid','Buyer Ne Pay Kar Diya - '+o.orderNo,Date.now(),{});
 setInterval(async()=>{
   let now=Date.now(); let changed=false;
   for(let o of [...JS_ORDERS]){
-    if(o.status=='delivered' && o.deliveredAt && (now-o.deliveredAt) > 2*24*60*60*1000){
+    if(o.status=='delivered' && o.deliveredAt && (now-o.deliveredAt) > 3*24*60*60*1000){
       await deleteJSOrder(o.id);
       changed=true;
     }
@@ -3243,7 +3244,7 @@ let img=notifImage(n);
 let complete=(n.title+' '+n.msg).toLowerCase().includes('delivered')||(n.title+' '+n.msg).toLowerCase().includes('complete');
 let title=complete?'Your order is completed':n.title;
 let msg=complete?"Don't forget to rate your delivered items":n.msg;
-return `<div class="nt-row"><button class="nt-del" onclick="event.stopPropagation();deleteNotif(${idx})">Delete</button><div class="nt-card ${complete?'complete':''}" data-idx="${idx}" onclick="openNotifDetail(${idx})"><div style="flex:1"><div class="nt-title">${title}</div><div class="nt-msg">${msg}</div><div class="nt-time">${new Date(n.time).toLocaleString()}</div></div>${img?`<img src="${img}">`:''}</div></div>`;
+return `<div class="nt-row"><button class="nt-del" style="z-index:10" ontouchend="event.stopPropagation();event.preventDefault();deleteNotif(${idx})" onclick="event.stopPropagation();deleteNotif(${idx})">Delete</button><div class="nt-card ${complete?'complete':''}" data-idx="${idx}" onclick="openNotifDetail(${idx})"><div style="flex:1"><div class="nt-title">${title}</div><div class="nt-msg">${msg}</div><div class="nt-time">${new Date(n.time).toLocaleString()}</div></div>${img?`<img src="${img}">`:''}</div></div>`;
 }
 function renderNotifCards(){
 let all=window._ntAll||[];
