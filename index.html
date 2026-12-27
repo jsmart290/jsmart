@@ -946,11 +946,11 @@ function saveU(){try{localStorage.setItem('js_u',JSON.stringify(U));}catch(e){} 
 const IS_AUTH=new URLSearchParams(location.search).get('auth')=='1';
 function finishAuth(){
 if(!IS_AUTH)return false;
+showPage('home');
 if(window.JSApp && JSApp.finishAuth){
   JSApp.finishAuth(myUID);
   return true;
 }
-location.href='jsmart://login?uid='+encodeURIComponent(myUID);
 return true;
 }
 function showLiveTab(n){
@@ -2603,7 +2603,7 @@ trList.unshift({to:recv.name,amt:amt,method:'JS Pay',status:'Confirmed'});
 if(balance<amt)throw new Error('Low Balance');
 let r1=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:head,body:JSON.stringify({balance:balance-amt})});
 if(!r1.ok)throw new Error('Save Failed');
-let r2=await fetch(SUPABASE_URL+'/rest/v1/transactions',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,type:'withdraw',method:trMethod,amount:amt,trx_id:trTransferID||num,status:'pending'})});
+let r2=await fetch(SUPABASE_URL+'/rest/v1/transactions',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,type:'withdraw',method:trMethod,number:num,amount:amt,trx_id:trTransferID||num,status:'pending'})});
 if(!r2.ok)throw new Error('Save Failed');
 balance-=amt;
 trList.unshift({to:num,amt:amt,method:trMethod,status:'Pending'});
@@ -2687,7 +2687,18 @@ async function shareReceipt(){
   if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Share Receipt';}
 }
 function showTrTab(n){[1,2].forEach(i=>{document.getElementById('tr-tab'+i).style.display=i==n?'block':'none';document.getElementById('trtab'+i).classList.toggle('active',i==n);});}
-function updateTrMsg(){let p=trList.filter(x=>x.status=='Pending');let c=trList.filter(x=>x.status=='Confirmed');document.getElementById('trPending').innerHTML=p.length?p.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Pending</b></div>`).join(''):'No pending transfer';document.getElementById('trConfirmed').innerHTML=c.length?c.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Confirmed</b></div>`).join(''):'No confirmed transfer';let b=document.getElementById('msgBadge');if(b){let total=trList.length;if(total>0){b.style.display='flex';b.innerText=total;}else{b.style.display='none';}}}
+async function updateTrMsg(){
+try{
+let r=await fetch(SUPABASE_URL+'/rest/v1/transactions?uid=eq.'+myUID+'&type=eq.withdraw&order=created_at.desc&select=*',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
+let rows=await r.json();
+if(Array.isArray(rows)) trList=rows.map(x=>({to:x.number||'-',amt:x.amount,method:x.method,status:x.status=='approved'||x.status=='confirmed'?'Confirmed':x.status=='rejected'?'Rejected':'Pending'}));
+}catch(e){}
+let p=trList.filter(x=>x.status=='Pending');
+let c=trList.filter(x=>x.status=='Confirmed'||x.status=='Rejected');
+document.getElementById('trPending').innerHTML=p.length?p.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - Pending</b></div>`).join(''):'No pending transfer';
+document.getElementById('trConfirmed').innerHTML=c.length?c.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - ${x.status=='Rejected'?'Rejected':'Approved'}</b></div>`).join(''):'No confirmed transfer';
+let b=document.getElementById('msgBadge');if(b){let total=p.length;if(total>0){b.style.display='flex';b.innerText=total;}else{b.style.display='none';}}
+}
 function openSellerPage(p){showPage(p);if(p=='seller-live'){let sel=document.getElementById('liveProduct');sel.innerHTML='<option value="">Live Me Konsa Product Bechna Hai?</option>'+myProds.map((x)=>`<option value="${x.id}">${x.name} - Rs ${getDisplayPrice(x)}</option>`).join('');checkFbLiveConnected();}if(p=='seller-products'||p=='seller-orders'||p=='seller-vouchers'){updateSeller();updateVoucherList();}}
 function showSellerTab(n){let m={1:'seller-add',2:'seller-products',3:'seller-orders',4:'seller-vouchers',5:'seller-live'};openSellerPage(m[n]||'seller-add');}
 let sellerLiveStream=null;
