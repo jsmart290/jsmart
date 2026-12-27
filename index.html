@@ -2604,7 +2604,10 @@ if(balance<amt)throw new Error('Low Balance');
 let r1=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:head,body:JSON.stringify({balance:balance-amt})});
 if(!r1.ok)throw new Error('Save Failed');
 let r2=await fetch(SUPABASE_URL+'/rest/v1/transactions',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,type:'withdraw',method:trMethod,number:num,amount:amt,trx_id:trTransferID||num,status:'pending'})});
-if(!r2.ok)throw new Error('Save Failed');
+if(!r2.ok){
+await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:head,body:JSON.stringify({balance:balance})});
+throw new Error('Save Failed');
+}
 balance-=amt;
 trList.unshift({to:num,amt:amt,method:trMethod,status:'Pending'});
 hist.unshift({text:'Transfer to '+num+' - '+trMethod+' Pending',amt:'- Rs '+amt});
