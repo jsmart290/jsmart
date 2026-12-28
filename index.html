@@ -5,7 +5,6 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script async defer crossorigin="anonymous" src="https://connect.facebook.net/en_US/sdk.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JS Mart</title>
 <style>
@@ -110,9 +109,6 @@ body{background:#f5f5f5;padding-bottom:80px}
 .ai-chat{max-height:300px;overflow-y:auto}
 .faq-q{padding:13px;border-bottom:1px solid #eee;cursor:pointer;display:flex;justify-content:space-between;font-size:13px}
 .faq-a{display:none;padding:12px;background:#fff0f0;font-size:13px;line-height:20px;color:#333;border-radius:8px;margin:6px 0}
-.policy-sec{margin:12px 0;padding-bottom:12px;border-bottom:1px solid #eee}
-.policy-sec b{color:#e60016}
-.policy-sec p{font-size:13px;line-height:21px;color:#333;margin-top:4px}
 .noti-dot{position:absolute;top:0;right:6px;width:9px;height:9px;background:#f00016;border-radius:50%;border:1.5px solid white;display:none}
 .dp{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#080808,#f00016);color:white;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;flex-shrink:0;overflow:hidden}
 .dp img{width:100%;height:100%;object-fit:cover}
@@ -202,9 +198,11 @@ button:active{transform:scale(.97)}
 .nt-head span{font-size:13px;color:#555}
 .nt-badge{background:#f00016;color:white;font-size:11px;padding:2px 7px;border-radius:12px;margin-left:5px}
 .nt-wrap{padding:0 12px}
-.nt-row{position:relative;margin:10px 0;border-radius:12px;overflow:hidden;background:#f00016}
-.nt-del{position:absolute;top:0;right:0;bottom:0;width:90px;background:#f00016;color:white;border:none;font-weight:bold;font-size:14px}
-.nt-card{position:relative;background:white;border:1px solid #eee;border-radius:12px;padding:14px;display:flex;gap:12px;touch-action:pan-y;transition:transform .25s}
+.nt-row{position:relative;margin:10px 0;border-radius:12px;overflow:hidden;background:#ffffff}
+.nt-del{position:absolute;top:0;right:0;bottom:0;width:90px;background:#f00016;color:white;border:none;font-weight:bold;font-size:14px;opacity:0;pointer-events:none}
+.nt-row.swiped{background:#f00016}
+.nt-row.swiped .nt-del{opacity:1;pointer-events:auto}
+.nt-card{position:relative;width:100%;transform:translateX(0);background:white;border:1px solid #eee;border-radius:12px;padding:14px;display:flex;gap:12px;touch-action:pan-y;transition:transform .25s;z-index:2}
 .nt-card.complete{background:#fff5f5;border-color:#ffd6d6}
 .nt-card img{width:82px;height:82px;object-fit:cover;border-radius:8px;flex:0 0 82px;background:#f5f5f5}
 .nt-title{font-size:15px;font-weight:bold;color:#222;line-height:21px}
@@ -348,9 +346,11 @@ button:active{transform:scale(.97)}
 <div onclick="openSellerFlow()">JS Center - Become Seller <span>></span></div>
 <div onclick="showPage('cservice')">Customer Service <span>></span></div>
 <div onclick="showPage('help')">Help Center <span>></span></div>
-<div onclick="showPage('policy')">Policy <span>></span></div>
+<div onclick="window.open('https://jsmart290.github.io/jsmart/privacy.html','_blank')">Policy <span>></span></div>
 <div onclick="showPage('settings')">Settings <span>></span></div>
 </div>
+<div class="mp-like">You May Also Like</div>
+<div class="section"><div class="grid" id="meProducts"></div></div>
 </div>
 <!-- JS PAY SETUP PAGE -->
 <div id="page-jspay-setup" class="page">
@@ -422,15 +422,15 @@ button:active{transform:scale(.97)}
 </div>
 </div>
 <div style="background:white;margin:0 14px;border-radius:22px;padding:26px 20px 20px;box-shadow:0 12px 30px rgba(0,0,0,.12)">
-<div onclick="document.getElementById('trPin').focus()" style="display:flex;gap:12px;justify-content:center">
+<div style="position:relative;display:flex;gap:12px;justify-content:center">
 <div id="pin0" style="width:56px;height:62px;border:2px solid #eee;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;background:#fafafa"></div>
 <div id="pin1" style="width:56px;height:62px;border:2px solid #eee;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;background:#fafafa"></div>
 <div id="pin2" style="width:56px;height:62px;border:2px solid #eee;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;background:#fafafa"></div>
 <div id="pin3" style="width:56px;height:62px;border:2px solid #eee;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;background:#fafafa"></div>
+<input type="password" id="trPin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" oninput="pinTyping(this.value)" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;border:none;outline:none;background:transparent">
 </div>
-<input type="password" id="trPin" inputmode="numeric" pattern="[0-9]*" maxlength="4" oninput="pinTyping(this.value)" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
 <p style="text-align:center;font-size:12px;color:#999;margin-top:16px">Tap the boxes to open keyboard</p>
-<button onclick="confirmTrPin()" style="margin-top:14px;padding:15px;border-radius:14px;font-size:16px;box-shadow:0 8px 20px rgba(240,0,22,.25)">Confirm Payment</button>
+<button onclick="confirmTrPin()" style="width:100%;background:#f00016;color:white;border:none;margin-top:14px;padding:15px;border-radius:14px;font-size:16px;font-weight:bold;box-shadow:0 8px 20px rgba(240,0,22,.25)">Confirm Payment</button>
 <div style="display:flex;justify-content:space-between;margin-top:14px;font-size:12px"><span style="color:#999">🔒 256-bit Encrypted</span><span onclick="showPage('settings')" style="color:#e60016;font-weight:bold;cursor:pointer">Forgot PIN?</span></div>
 </div>
 <div style="text-align:center;font-size:11px;color:#999;padding:16px">JS Mart • Secure Transaction</div>
@@ -463,7 +463,7 @@ button:active{transform:scale(.97)}
 
 <div id="page-seller-verify" class="page">
 <div class="head2"><button onclick="goBack()">←</button><b>Become Seller</b></div>
-<div class="box" style="text-align:center"><div class="dp" id="svDP" style="margin:0 auto;width:64px;height:64px;font-size:26px">G</div><h3 id="svName" style="margin-top:8px">Guest</h3><p id="svFrom" style="font-size:12px;color:#888"></p><button id="svBtnGoogle" onclick="verifySellerLogin('google')" style="display:none">Continue with Google</button><button id="svBtnFb" onclick="verifySellerLogin('facebook')" style="display:none;background:#1877F2">Continue with Facebook</button><div id="svMsg" style="font-size:12px;color:#2e7d32;margin-top:10px"></div><button id="svContinue" onclick="showPage('seller-cnic')" style="display:none;margin-top:10px">Continue</button></div>
+<div class="box" style="text-align:center"><div class="dp" id="svDP" style="margin:0 auto;width:64px;height:64px;font-size:26px">G</div><h3 id="svName" style="margin-top:8px">Guest</h3><p id="svFrom" style="font-size:12px;color:#888"></p><button id="svBtnGoogle" onclick="verifySellerLogin('google')" style="display:none">Continue with Google</button><div id="svMsg" style="font-size:12px;color:#2e7d32;margin-top:10px"></div><button id="svContinue" onclick="showPage('seller-cnic')" style="display:none;margin-top:10px">Continue</button></div>
 </div>
 
 <div id="page-seller-cnic" class="page" style="background:#111;padding-bottom:0;min-height:100vh">
@@ -693,19 +693,6 @@ button:active{transform:scale(.97)}
 </div>
 <div class="box"><button onclick="showPage('cservice')">JS Mart AI se Baat Karen</button></div>
 </div>
-<!-- POLICY PAGE -->
-<div id="page-policy" class="page">
-<div class="head2"><button onclick="goBack()">←</button><b>Policy</b></div>
-<div class="box"><h3>JS Mart Policy</h3><p style="font-size:12px;color:#666">Last Update: 2026 • Peshawar, Pakistan</p>
-<div class="policy-sec"><b>1. Return Policy</b><p>7 din ke andar return. Product bilkul naya, bina use kiya hua hona chahiye. Kharab ya galat product ka return FREE hai.</p></div>
-<div class="policy-sec"><b>2. Refund Policy</b><p>Return milne ke baad 24 ghante me JS Pay me refund. Cash on Delivery wale order ka refund bhi JS Pay me aayega.</p></div>
-<div class="policy-sec"><b>3. Delivery Policy</b><p>Peshawar me FREE delivery. Baqi shehr me Rs 200. 1-4 din me delivery. Adress ghalat hone pe dobara delivery charges lagenge.</p></div>
-<div class="policy-sec"><b>4. Payment Policy</b><p>JS Pay, Cash on Delivery, JazzCash, Easypaisa aur Raast accept hain. Ghalat Trx ID pe payment confirm nahi hoga.</p></div>
-<div class="policy-sec"><b>5. Privacy Policy</b><p>Apka naam, number aur address kisi teesre bande ko nahi diya jayega. Sirf order delivery ke liye use hoga.</p></div>
-<div class="policy-sec"><b>6. Seller Policy</b><p>Seller ko 10% + Rs 50 fee deni hogi. Nakli ya kharab product bechne pe shop band ho jayegi.</p></div>
-<div class="policy-sec"><b>7. Voucher Policy</b><p>Ek order pe ek voucher. Voucher ki expiry ke baad use nahi hoga. Voucher cash me change nahi hoga.</p></div>
-<div class="policy-sec"><b>8. Account Policy</b><p>Ek number pe ek account. Ghalat PIN ya fraud pe account band ho sakta hai.</p></div>
-</div>
 </div>
 
 <div id="page-settings" class="page">
@@ -714,7 +701,7 @@ button:active{transform:scale(.97)}
 <div class="box" style="padding:0;overflow:hidden">
 <div onclick="openChange('name')" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Name</b><br><b id="vBuyerName">-</b></span><span style="color:#e60016">Change ›</span></div>
 <div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">ID</b><br><b id="vBuyerID">-</b></span><span style="color:#aaa">Locked</span></div>
-<div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Gmail / Facebook</b><br><b id="vBuyerEmail">-</b></span><span style="color:#aaa">Locked</span></div>
+<div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Gmail</b><br><b id="vBuyerEmail">-</b></span><span style="color:#aaa">Locked</span></div>
 <div onclick="openChange('phone')" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Phone</b><br><b id="vBuyerPhone">-</b></span><span style="color:#e60016">Change ›</span></div>
 <div onclick="getBuyerAddressFromMap()" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Address</b><br><b id="vBuyerAddr">-</b></span><span style="color:#e60016">Change ›</span></div>
 <div onclick="openChange('pin')" style="display:flex;justify-content:space-between;padding:14px"><span><b style="font-size:13px;color:#888">JS Pay Pin</b><br><b>••••</b></span><span style="color:#e60016">Change ›</span></div>
@@ -728,7 +715,7 @@ button:active{transform:scale(.97)}
 <div class="box" style="padding:0;overflow:hidden">
 <div onclick="openChange('shopname')" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Shop Name</b><br><b id="vShopName">-</b></span><span style="color:#e60016">Change ›</span></div>
 <div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">ID</b><br><b id="vSellerID">-</b></span><span style="color:#aaa">Locked</span></div>
-<div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Gmail / Facebook</b><br><b id="vSellerEmail">-</b></span><span style="color:#aaa">Locked</span></div>
+<div style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Gmail</b><br><b id="vSellerEmail">-</b></span><span style="color:#aaa">Locked</span></div>
 <div onclick="openChange('phone')" style="display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid #f0f0f0"><span><b style="font-size:13px;color:#888">Phone</b><br><b id="vSellerPhone">-</b></span><span style="color:#e60016">Change ›</span></div>
 <div onclick="openChange('location')" style="display:flex;justify-content:space-between;padding:14px"><span><b style="font-size:13px;color:#888">Location</b><br><b id="vShopLoc">-</b></span><span style="color:#e60016">Change ›</span></div>
 </div>
@@ -770,21 +757,15 @@ button:active{transform:scale(.97)}
 <label style="font-size:13px;display:flex;gap:8px;margin-top:14px"><input type="checkbox" id="suPayCheck" style="width:auto"> Activate JS Pay to enjoy discounts and cashback offers.</label>
 <div style="text-align:center;color:#888;margin:20px 0">——— OR ———</div>
 <button onclick="signupWithGoogle('signup')" style="background:white;color:#333;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;gap:10px"><span style="font-size:20px;font-weight:900"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span> Sign Up with Google</button>
-<button onclick="signupWithFacebook('signup')" style="background:white;color:#333;border:1px solid #ddd;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:10px"><span style="width:26px;height:26px;background:#1877F2;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px">f</span> Sign Up with Facebook</button>
 <div id="suMsg" style="font-size:12px;color:#e60016;text-align:center;margin-top:10px"></div>
 </div>
 <div style="text-align:center;padding:20px;font-size:14px;color:#666">Already have an account? <b style="color:#1a8cff;cursor:pointer" onclick="showPage('login')">Log In</b></div>
-</div>
-
-<div id="page-fb-gmail" class="page" style="background:white">
-<div class="head2"><button onclick="goBack()">←</button><b>Gmail Dalain</b></div>
-<div class="box"><p style="font-size:13px;color:#666">Facebook se Gmail nahi mili. Sirf Gmail dalain, baaki Setting me Save ho jayega.</p><input id="fbGmailInput" type="email" placeholder="Gmail Address"><button onclick="confirmFbGmail()">Confirm</button><div id="fbGmailMsg" style="font-size:12px;color:#e60016;text-align:center;margin-top:10px"></div></div>
 </div>
 <!-- LOGIN PAGE -->
 <div id="page-login" class="page" style="background:white">
 <div style="display:flex;align-items:center;gap:12px;padding:14px"><span onclick="showPage('signup')" style="font-size:26px;color:#e60016;cursor:pointer">←</span><b style="font-size:21px">Log In</b></div>
 <div style="text-align:center;padding:20px 0 10px"><div class="brand-logo" style="margin:0 auto;width:72px;height:72px;border-radius:18px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><text x="4" y="69" font-size="65" font-weight="900" fill="white">J</text><text x="40" y="69" font-size="65" font-weight="900" fill="#ff1717">S</text></svg></div></div>
-<div class="box" style="box-shadow:none;margin:0 12px"><input id="liEmail" type="email" placeholder="Gmail Address"><input id="liPass" type="password" placeholder="Password"><button onclick="loginWithEmail()">Log In</button><button onclick="signupWithGoogle('login')" style="background:white;color:#333;border:1px solid #ddd;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px"><span style="font-size:18px;font-weight:900"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span> Log In with Google</button><button onclick="signupWithFacebook('login')" style="background:white;color:#333;border:1px solid #ddd;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px"><span style="width:24px;height:24px;background:#1877F2;color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px">f</span> Log In with Facebook</button><div id="liMsg" style="font-size:12px;color:#e60016;text-align:center;margin-top:10px"></div></div>
+<div class="box" style="box-shadow:none;margin:0 12px"><input id="liEmail" type="email" placeholder="Gmail Address"><input id="liPass" type="password" placeholder="Password"><button onclick="loginWithEmail()">Log In</button><button onclick="signupWithGoogle('login')" style="background:white;color:#333;border:1px solid #ddd;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px"><span style="font-size:18px;font-weight:900"><span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span></span> Log In with Google</button><div id="liMsg" style="font-size:12px;color:#e60016;text-align:center;margin-top:10px"></div></div>
 </div>
 <div class="bottom">
 <div onclick="showPage('home')" id="nav-home" class="active"><svg class="ic-s" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home<span class="noti-dot" id="dot-home"></span></div>
@@ -941,7 +922,7 @@ h.style.left=Math.floor(Math.random()*30)+'px';
 box.appendChild(h);setTimeout(()=>h.remove(),2000);
 }
 // RAM STORE - LocalStorage ki jagah, sab yahan hai
-let U=JSON.parse(localStorage.getItem('js_u')||'null')||{name:'Guest',email:'',dp:'',logged:false,loginFrom:'google',googleId:'',fbId:'',sellerStatus:'none',shopName:'My Shop',shopCity:'Peshawar',payActive:false,payPhone:'',payPin:'',phone:'0300-XXXXXXX',addr:'',nameChangedAt:0,shopChangedAt:0,shopLocChangedAt:0,qrScan:0,earning:0,pin:''};
+let U=JSON.parse(localStorage.getItem('js_u')||'null')||{name:'Guest',email:'',dp:'',logged:false,loginFrom:'google',googleId:'',sellerStatus:'none',shopName:'My Shop',shopCity:'Peshawar',payActive:false,payPhone:'',payPin:'',phone:'0300-XXXXXXX',addr:'',nameChangedAt:0,shopChangedAt:0,shopLocChangedAt:0,qrScan:0,earning:0,pin:''};
 function saveU(){try{localStorage.setItem('js_u',JSON.stringify(U));}catch(e){} try{localStorage.setItem('js_uid',myUID);}catch(e){}}
 const IS_AUTH=new URLSearchParams(location.search).get('auth')=='1';
 function finishAuth(){
@@ -1089,6 +1070,7 @@ function renderPage(p){
     if(p=='topay'||p=='toship'||p=='toreceive'||p=='seller-orders')renderToPayShip();
   }
   if(p=='cservice')updateCSGreet();
+  if(p=='transfer-pin')setTimeout(function(){let i=document.getElementById('trPin');if(i)i.focus();},300);
   window.scrollTo(0,0);
 }
 function showPage(p){
@@ -1187,16 +1169,14 @@ m.innerText='Ye Gmail nahi hai. Pehle Sign Up karo';
 setTimeout(()=>showPage('signup'),800);
 return;
 }
-if(d.password&&d.password!=p){m.innerText='Password ghalat hai';return;}
+if(d.password&&d.password!=p){m.innerText='Password Wrong';return;}
 if(!d.password&&d.google_id){m.innerText='Ye Google wala hai. Log In with Google dabao';return;}
-if(!d.password&&d.fb_id){m.innerText='Ye Facebook wala hai. Log In with Facebook dabao';return;}
 myUID=d.uid||myUID;
 U.name=d.name||e.split('@')[0];
 U.email=d.email||e;
 U.password=d.password||p;
 U.dp=d.dp||U.dp;
 U.googleId=d.google_id||U.googleId||'';
-U.fbId=d.fb_id||U.fbId||'';
 U.phone=d.phone||'';U.payPhone=d.phone||'';
 U.pin=d.pin||'';U.payPin=d.pin||'';
 U.payActive=!!(d.phone&&d.pin);
@@ -1206,7 +1186,7 @@ U.shopCity=d.shop_city||'';
 U.isSeller=d.is_seller||false;
 U.sellerStatus=d.seller_status||'none';
 if(d.balance!=null)balance=parseFloat(d.balance)||0;
-U.loginFrom=d.login_from||(d.google_id?'google':d.fb_id?'facebook':'gmail');
+U.loginFrom=d.login_from||(d.google_id?'google':'gmail');
 U.logged=true;
 localStorage.setItem('JS_UID',myUID);
 saveU();save();
@@ -1333,126 +1313,6 @@ setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render
 });
 tc.requestAccessToken();
 }
-const FACEBOOK_APP_ID="PASTE_YOUR_FACEBOOK_APP_ID_HERE";
-let _fbMode='signup';
-let _fbUser=null;
-function signupWithFacebook(mode){
-if(window.JSApp && JSApp.facebookLogin){
-  _fbMode=mode||'signup';
-  JSApp.facebookLogin();
-  return;
-}
-_fbMode=mode||'signup';
-if(!window.FB){alert('Check Your Internet');return;}
-if(FACEBOOK_APP_ID=="PASTE_YOUR_FACEBOOK_APP_ID_HERE"){alert('Pehle Facebook App ID yahan paste karo');return;}
-try{FB.init({appId:FACEBOOK_APP_ID,cookie:true,xfbml:false,version:'v19.0'});}catch(e){}
-FB.login(function(res){
-if(!res.authResponse){alert('Facebook Log In cancel ho gaya');return;}
-FB.api('/me',{fields:'id,name,email,picture'},async function(p){
-if(!p||!p.id){alert('Facebook ID nahi mili');return;}
-let fid=p.id;
-let name=p.name||'Guest';
-let email=p.email||'';
-let pic=(p.picture&&p.picture.data&&p.picture.data.url)?p.picture.data.url:'';
-let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-let r=await fetch(SUPABASE_URL+'/rest/v1/users?fb_id=eq.'+fid+'&select=*',{headers:head});
-let rows=await r.json();
-let dbUser=(rows&&rows[0])?rows[0]:null;
-if(dbUser&&_fbMode=='signup'){
-alert('Ye Facebook pehle se hai. Log In karo');
-showPage('login');
-return;
-}
-if(!dbUser&&_fbMode=='login'){
-alert('Ye Facebook nahi hai. Pehle Sign Up karo');
-showPage('signup');
-return;
-}
-if(dbUser){
-myUID=dbUser.uid;
-U.name=dbUser.name||name;
-U.email=dbUser.email||email;
-U.dp=dbUser.dp||pic||U.dp;
-U.phone=dbUser.phone||'';
-U.payPhone=dbUser.phone||'';
-U.pin=dbUser.pin||'';
-U.payPin=dbUser.pin||'';
-U.payActive=!!(dbUser.phone&&dbUser.pin);
-U.addr=dbUser.address||'';
-U.shopName=dbUser.shop_name||'';
-U.shopCity=dbUser.shop_city||'';
-U.isSeller=dbUser.is_seller||false;
-U.sellerStatus=dbUser.seller_status||'none';
-if(dbUser.balance!=null)balance=parseFloat(dbUser.balance)||0;
-U.fbId=fid;U.loginFrom='facebook';U.logged=true;
-localStorage.setItem('JS_UID',myUID);
-saveU();save();
-setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render();if(!finishAuth())showPage('home');
-return;
-}
-_fbUser={fid:fid,name:name,email:email,pic:pic};
-if(!email){
-showPage('fb-gmail');
-return;
-}
-finishFbSignup(email);
-});
-},{scope:'public_profile,email'});
-}
-async function finishFbSignup(email){
-let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-let r2=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:{...head,'Prefer':'return=representation'},body:JSON.stringify({uid:myUID,fb_id:_fbUser.fid,name:_fbUser.name,email:email,dp:_fbUser.pic,login_from:'facebook'})});
-if(!r2.ok){alert('Database me save nahi hua, dobara try karo');return;}
-U.name=_fbUser.name;U.email=email;
-if(_fbUser.pic)U.dp=_fbUser.pic;
-U.phone='';U.payPhone='';U.pin='';U.payPin='';U.payActive=false;
-U.fbId=_fbUser.fid;U.loginFrom='facebook';U.logged=true;
-localStorage.setItem('JS_UID',myUID);
-saveU();save();
-setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render();if(!finishAuth())showPage('home');
-}
-async function onNativeFacebookLogin(jsonStr){
-try{
-let payload=JSON.parse(jsonStr);
-let fid=payload.id||payload.sub||'';
-let name=payload.name||'Guest';
-let email=payload.email||'';
-let pic=(payload.picture&&payload.picture.data&&payload.picture.data.url)?payload.picture.data.url:(payload.picture||'');
-if(!fid){alert('Facebook ID nahi mili');return;}
-let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-let r=await fetch(SUPABASE_URL+'/rest/v1/users?fb_id=eq.'+fid+'&select=*',{headers:head});
-let rows=await r.json();
-let dbUser=(rows&&rows[0])?rows[0]:null;
-if(dbUser&&_fbMode=='signup'){alert('Ye Facebook pehle se hai. Log In karo');showPage('login');return;}
-if(!dbUser&&_fbMode=='login'){alert('Ye Facebook nahi hai. Pehle Sign Up karo');showPage('signup');return;}
-if(dbUser){
-myUID=dbUser.uid;U.name=dbUser.name||name;U.email=dbUser.email||email;U.dp=dbUser.dp||pic||U.dp;
-U.phone=dbUser.phone||'';U.payPhone=dbUser.phone||'';U.pin=dbUser.pin||'';U.payPin=dbUser.pin||'';
-U.payActive=!!(dbUser.phone&&dbUser.pin);U.addr=dbUser.address||'';U.shopName=dbUser.shop_name||'';U.shopCity=dbUser.shop_city||'';
-U.isSeller=dbUser.is_seller||false;U.sellerStatus=dbUser.seller_status||'none';
-if(dbUser.balance!=null)balance=parseFloat(dbUser.balance)||0;
-}else{
-_fbUser={fid:fid,name:name,email:email,pic:pic};
-if(!email){showPage('fb-gmail');return;}
-await finishFbSignup(email);
-return;
-}
-U.fbId=fid;U.loginFrom='facebook';U.logged=true;
-localStorage.setItem('JS_UID',myUID);saveU();save();
-setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render();if(!finishAuth())showPage('home');
-}catch(e){alert('Facebook login fail');}
-}
-function confirmFbGmail(){
-let email=document.getElementById('fbGmailInput').value.trim();
-let m=document.getElementById('fbGmailMsg');
-if(!email||!email.includes('@')){m.innerText='Sahi Gmail likhen';return;}
-if(!_fbUser){m.innerText='Pehle Facebook se Sign Up karo';showPage('signup');return;}
-finishFbSignup(email);
-}
-async function saveFbUser(fid,name,email,pic){
-if(!SUPABASE_URL||!SUPABASE_KEY)return;
-try{await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,fb_id:fid,name:name,email:email,dp:pic,login_from:'facebook'})});}catch(e){}
-}
 let sellerCnicFront='',sellerCnicBack='',sellerLivePic='',sellerStream=null;
 async function openSellerFlow(){
 try{
@@ -1486,20 +1346,19 @@ let from=U.loginFrom||'google';
 let name=U.name||'Guest';
 let dp=U.dp||'';
 setTxt('svName',name);
-setTxt('svFrom',from=='google'?'Signed with Google':from=='facebook'?'Signed with Facebook':'Signed with Gmail');
+setTxt('svFrom',from=='google'?'Signed with Google':'Signed with Gmail');
 setHtml('svDP',dp?`<img src="${dp}">`:name[0].toUpperCase());
 document.getElementById('svBtnGoogle').style.display=from=='google'?'block':'none';
-document.getElementById('svBtnFb').style.display=from=='facebook'?'block':'none';
 document.getElementById('svContinue').style.display=from=='gmail'?'block':'none';
 document.getElementById('svMsg').innerText=from=='gmail'?'Connected ✓':'';
 showPage('seller-verify');
 }
 async function verifySellerLogin(from){
-let id=from=='google'?U.googleId:U.fbId;
+let id=U.googleId;
 if(!id){alert('ID nahi mili');return;}
 if(SUPABASE_URL&&SUPABASE_KEY){
 try{
-let q=from=='google'?'google_id=eq.'+id:'fb_id=eq.'+id;
+let q='google_id=eq.'+id;
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?'+q,{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
 let j=await r.json();
 if(j&&j.length){setTxt('svName',j[0].name||U.name);if(j[0].dp)setHtml('svDP',`<img src="${j[0].dp}">`);}
@@ -1608,7 +1467,7 @@ uploadToSupabaseStorage(sellerCnicBack,'cnic-back-'+myUID+'.jpg'),
 uploadToSupabaseStorage(sellerLivePic,'live-'+myUID+'.jpg')
 ]);
 let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-let r=await fetch(SUPABASE_URL+'/rest/v1/seller_requests',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,google_id:U.googleId||'',fb_id:U.fbId||'',name:U.name||'',shop_name:shop,shop_location:loc,cnic_front:urls[0],cnic_back:urls[1],live_pic:urls[2],status:'pending'})});
+let r=await fetch(SUPABASE_URL+'/rest/v1/seller_requests',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,google_id:U.googleId||'',name:U.name||'',shop_name:shop,shop_location:loc,cnic_front:urls[0],cnic_back:urls[1],live_pic:urls[2],status:'pending'})});
 if(!r.ok)throw new Error('request');
 let r2=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:head,body:JSON.stringify({seller_status:'pending',shop_name:shop,shop_city:loc})});
 if(!r2.ok)throw new Error('user');
@@ -1765,7 +1624,7 @@ function logoutUser(){
   localStorage.removeItem('js_auth_uid');
   myUID = 'JS-' + Date.now().toString().slice(-6) + Math.floor(100 + Math.random()*900);
   localStorage.setItem('js_uid', myUID);
-  U = {name:'Guest',email:'',dp:'',logged:false,loginFrom:'google',googleId:'',fbId:'',sellerStatus:'none',shopName:'My Shop',shopCity:'Peshawar',payActive:false,payPhone:'',payPin:'',phone:'0300-XXXXXXX',addr:'',nameChangedAt:0,shopChangedAt:0,shopLocChangedAt:0,qrScan:0,earning:0,pin:''};
+  U = {name:'Guest',email:'',dp:'',logged:false,loginFrom:'google',googleId:'',sellerStatus:'none',shopName:'My Shop',shopCity:'Peshawar',payActive:false,payPhone:'',payPin:'',phone:'0300-XXXXXXX',addr:'',nameChangedAt:0,shopChangedAt:0,shopLocChangedAt:0,qrScan:0,earning:0,pin:''};
   balance = 0; cart = []; cartSel = []; cartQty = {}; hist = []; trList = []; chats = {}; sellerChats = {}; JS_ORDERS = []; localStorage.removeItem('JS_ORDERS');
   saveU(); save(); fillSettings(); render();
   historyStack = ['signup'];
@@ -1774,7 +1633,8 @@ function logoutUser(){
 function render(){
 let html="";products.forEach((p,i)=>{html+=`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name} ${p.brand?'- '+p.brand:''}</div><div class="p">Rs ${getDisplayPrice(p)} ${p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()?'<span style="font-size:11px;color:#888;text-decoration:line-through">Rs '+p.price+'</span>':''}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.seller||'Seller'}</div></div>`;});
 document.getElementById('products').innerHTML=html;document.getElementById('products2').innerHTML=products.map((p,i)=>`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${i})" style="flex:1">Add to Cart</button></div></div>`).join('');
-document.getElementById('flashBox').innerHTML=products.filter(p=>p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()).slice(0,4).map(p=>`<div class="flash-item" onclick="openDetail(${products.indexOf(p)})"><img src="${p.img}"><div>${p.name}</div><div class="price">Rs ${getDisplayPrice(p)}</div><div class="old">Rs ${p.price+1000}</div></div>`).join('');
+let meBox=document.getElementById('meProducts');
+if(meBox)meBox.innerHTML=products.slice(0,10).map(p=>`<div class="card" onclick="openDetail(${products.indexOf(p)})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">${p.sold||''} | ${p.seller||'Seller'}</div></div>`).join('');
 updateUI();updateSeller();updateVoucherList();updateTrMsg();updateDots();renderFlash();
 }
 function updateDots(){let totalUnread=Object.values(unread).reduce((a,b)=>a+b,0);document.getElementById('dot-home').style.display=products.some(p=>p.flashPrice)?'block':'none';document.getElementById('dot-flash').style.display=products.some(p=>p.flashPrice)?'block':'none';document.getElementById('dot-cart').style.display=cart.length?'block':'none';document.getElementById('dot-notif').style.display=(totalUnread>0||trList.filter(x=>x.status=='Pending').length>0)?'block':'none';document.getElementById('dot-jspay').style.display=hist.length?'block':'none';}
@@ -2229,8 +2089,7 @@ async function loadJSOrders(){
     let j=await r.json();
     let allRows=(j.results&&j.results[0]&&j.results[0].response&&j.results[0].response.result&&j.results[0].response.result.rows)||[];
     let db=allRows.map(x=>{try{return JSON.parse(x[0].value);}catch(e){return null;}}).filter(Boolean);
-    let map={};local.forEach(o=>map[String(o.id)]=o);db.forEach(o=>map[String(o.id)]=o);
-    JS_ORDERS=Object.values(map).filter(o=>o&&(o.buyer&&o.buyer.uid==myUID||o.seller_uid==myUID||o.seller==(U.name||'Seller')));
+    JS_ORDERS=db.filter(o=>o&&(o.buyer&&o.buyer.uid==myUID||o.seller_uid==myUID||o.seller==(U.name||'Seller')));
     localStorage.setItem('JS_ORDERS',JSON.stringify(JS_ORDERS));
   }catch(e){
     JS_ORDERS=local;
@@ -2239,7 +2098,7 @@ async function loadJSOrders(){
 let _ordersLoaded=false;
 function renderJSOrders(){
 let el=document.getElementById('myOrders');if(!el)return;
-let mine=JS_ORDERS.filter(o=>o.seller_uid==myUID||o.seller==(U.name||'Seller'));
+let mine=JS_ORDERS.filter(o=>(o.seller_uid==myUID||o.seller==(U.name||'Seller'))&&o.status!='delivered');
 el.innerHTML=mine.length?mine.map(o=>`<div class="hist-item" style="display:block"><div style="display:flex;gap:10px"><img src="${o.product.img}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;flex:0 0 70px"><div style="flex:1"><b>${o.orderNo}</b> - ${o.product.name} x ${o.product.qty} - Rs ${o.product.price}<br><span style="font-size:12px">Buyer: ${o.buyer.name} - ${o.buyer.phone}<br>Location: ${o.buyer.location}<br>Courier: ${o.courier.name} - Rs ${o.courier.price} - Payment: ${o.payMethod} - ${o.payStatus}<br>Status: ${o.status} ${o.branch? '| Branch: '+o.branch:''}</span></div></div>${o.status=='to_pay'?`<span style="font-size:12px;color:#e60016">Waiting for Payment</span>`:''}${o.status=='to_ship'?`<div style="display:flex;gap:8px;margin-top:8px"><button onclick="sellerCancelOrder('${o.id}')" style="flex:1;background:#333;color:white;border:none;padding:10px;border-radius:8px;font-weight:bold">Cancel</button><button onclick="openBranchSelect('${o.id}')" style="flex:1;background:#e60016;color:white;border:none;padding:10px;border-radius:8px;font-weight:bold">Pickup</button></div>`:''}</div>`).join(''):'No order yet.';
 }
 function sellerAcceptOrder(id){let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;o.status='accepted';saveJSOrders();renderJSOrders();}
@@ -2332,9 +2191,9 @@ function buyerToReceive(id){
 openTrackMap(id);
 }
 async function deleteJSOrder(id){
-JS_ORDERS=JS_ORDERS.filter(x=>x.id!=id);
 await deleteOrderFromDB(id);
-saveJSOrders();
+JS_ORDERS=JS_ORDERS.filter(x=>String(x.id)!==String(id));
+localStorage.setItem('JS_ORDERS',JSON.stringify(JS_ORDERS));
 renderJSOrders();
 }
 // NOTE: Order delete pe Product ki Photo R2 se DELETE NAHI hogi, kyunki wo Product doosre Buyer ko bhi dikhna hai
@@ -2563,7 +2422,14 @@ if(btn) lockBtn(btn);
 let pin=document.getElementById('trPin').value;
 if(pin.length<4){alert('Enter 4 Digit PIN');if(btn) unlockBtn(btn,'Confirm Payment');lockOff();return;}
 if(!U.payPin){alert('Create JS Pay PIN First');if(btn) unlockBtn(btn,'Confirm Payment');lockOff();showPage('jspay-setup');return;}
-if(pin!==U.payPin){alert('Wrong PIN');if(btn) unlockBtn(btn,'Confirm Payment');lockOff();return;}
+if(pin!==U.payPin){
+showAppNotif('Wrong PIN - Try Again');
+document.getElementById('trPin').value='';
+for(let i=0;i<4;i++){let e=document.getElementById('pin'+i);if(e){e.innerText='';e.style.borderColor='#f00016';e.style.background='#fff0f0';}}
+setTimeout(function(){let i=document.getElementById('trPin');if(i)i.focus();},200);
+if(btn) unlockBtn(btn,'Confirm Payment');
+lockOff();return;
+}
 if(pendingPayAction=='placeOrder'){
 pendingPayAction=null;
 document.getElementById('trPin').value='';
@@ -2896,7 +2762,7 @@ let d=(rows&&rows[0])?rows[0]:null;
 if(!d)return;
 myUID=d.uid;
 U.name=d.name||U.name;U.email=d.email||'';U.dp=d.dp||'';
-U.googleId=d.google_id||'';U.fbId=d.fb_id||'';
+U.googleId=d.google_id||'';
 U.phone=d.phone||'';U.payPhone=d.phone||'';
 U.pin=d.pin||'';U.payPin=d.pin||'';
 U.payActive=!!(d.phone&&d.pin);
@@ -2912,7 +2778,7 @@ saveU();location.reload();
 let savedUID = localStorage.getItem('JS_UID') || localStorage.getItem('js_uid') || localStorage.getItem('js_auth_uid') || '';
 let savedU = null;
 try{ savedU = JSON.parse(localStorage.getItem('js_u')||'null'); }catch(e){}
-let isOldUser = !!(savedUID && savedU && savedU.logged === true && (savedU.email || savedU.googleId || savedU.fbId));
+let isOldUser = !!(savedUID && savedU && savedU.logged === true && (savedU.email || savedU.googleId));
 if(isOldUser){
   myUID = savedUID;
   localStorage.setItem('JS_UID', myUID);
@@ -2921,7 +2787,6 @@ if(isOldUser){
   try{
     let q = '';
     if(U.googleId) q = 'google_id=eq.'+U.googleId;
-    else if(U.fbId) q = 'fb_id=eq.'+U.fbId;
     else q = 'uid=eq.'+myUID;
     let r = await fetch(SUPABASE_URL+'/rest/v1/users?'+q+'&select=*',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
     let rows = await r.json();
@@ -2976,17 +2841,22 @@ alert('Payment Successful - PIN Verified - Moved To Ship');
 pushNotif('Payment Successful','Order No: '+o.orderNo+' - Rs '+o.total+' - Moved To Ship',Date.now(),{});
 pushNotif('New Order Paid','Buyer Ne Pay Kar Diya - '+o.orderNo,Date.now(),{});
 }
-// 2 DIN AUTO COMPLETE - Delivered Ke 2 Din Baad Sab Khatam
-setInterval(async()=>{
+async function autoDeleteDelivered(){
   let now=Date.now(); let changed=false;
   for(let o of [...JS_ORDERS]){
-    if(o.status=='delivered' && o.deliveredAt && (now-o.deliveredAt) > 3*24*60*60*1000){
+    if(o.status!='delivered')continue;
+    let t=o.deliveredAt||0;
+    if(!t&&o.tracking){let d=[...o.tracking].reverse().find(x=>String(x.status||'').toLowerCase().includes('delivered'));if(d)t=d.time||0;}
+    if(!t)t=o.createdAt||0;
+    if(t&&(now-t)>7*24*60*60*1000){
       await deleteJSOrder(o.id);
       changed=true;
     }
   }
-  if(changed){ renderJSOrders(); renderToPayShip(); }
-},60000);
+  if(changed){renderJSOrders();renderToPayShip();renderPurchases();}
+}
+setInterval(autoDeleteDelivered,60000);
+setTimeout(autoDeleteDelivered,3000);
 let JS_BRANCHES=[];
 let selBranch='';
 
@@ -3276,8 +3146,8 @@ card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;dx=0;_notifSwiped
 card.addEventListener('touchmove',e=>{dx=e.touches[0].clientX-sx;if(dx<0)card.style.transform='translateX('+Math.max(dx,-90)+'px)';},{passive:true});
 card.addEventListener('touchend',()=>{
 card.style.transition='transform .25s';
-if(dx<-45){_notifSwiped=true;card.style.transform='translateX(-90px)';}
-else card.style.transform='translateX(0)';
+if(dx<-45){_notifSwiped=true;card.parentElement.classList.add('swiped');card.style.transform='translateX(-90px)';}
+else{card.parentElement.classList.remove('swiped');card.style.transform='translateX(0)';}
 setTimeout(()=>{_notifSwiped=false;},350);
 });
 });
