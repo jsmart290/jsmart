@@ -278,11 +278,11 @@ button:active{transform:scale(.97)}
 </div>
 <div style="flex:1;display:flex;align-items:center"><iframe id="dramaFrame" style="width:100%;aspect-ratio:16/9;border:none;background:black" allow="autoplay;encrypted-media;fullscreen" allowfullscreen></iframe></div>
 <div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 12px 28px">
-<button onclick="dramaVol(-20)" style="background:#222;color:white;border:none;border-radius:50%;width:48px;height:48px;font-size:18px">🔉</button>
-<button onclick="dramaMove(-1)" style="background:#222;color:white;border:none;border-radius:50%;width:54px;height:54px;font-size:20px">⏮</button>
-<button id="dramaPlayBtn" onclick="dramaPlayPause()" style="background:#f00016;color:white;border:none;border-radius:50%;width:64px;height:64px;font-size:24px">⏸</button>
-<button onclick="dramaMove(1)" style="background:#222;color:white;border:none;border-radius:50%;width:54px;height:54px;font-size:20px">⏭</button>
-<button onclick="dramaVol(20)" style="background:#222;color:white;border:none;border-radius:50%;width:48px;height:48px;font-size:18px">🔊</button>
+<button onclick="dramaVol(-20)" style="background:#222;border:none;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center"><svg width="23" height="23" viewBox="0 0 24 24" fill="white"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>
+<button onclick="dramaMove(-1)" style="background:#222;border:none;border-radius:50%;width:54px;height:54px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
+<button id="dramaPlayBtn" onclick="dramaPlayPause()" style="background:#f00016;border:none;border-radius:50%;width:64px;height:64px;display:flex;align-items:center;justify-content:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+<button onclick="dramaMove(1)" style="background:#222;border:none;border-radius:50%;width:54px;height:54px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M16 5h2v14h-2zM4 5v14l10.5-7z"/></svg></button>
+<button onclick="dramaVol(20)" style="background:#222;border:none;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center"><svg width="23" height="23" viewBox="0 0 24 24" fill="white"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.8a4.5 4.5 0 010 6.4M18.5 6a8 8 0 010 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>
 </div>
 </div>
 <!-- SEARCH RESULT PAGE -->
@@ -292,15 +292,15 @@ button:active{transform:scale(.97)}
 <div onclick="showPage('search');setTimeout(()=>document.getElementById('searchAIInput').focus(),100)" style="flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid #f00016;border-radius:10px;padding:11px 12px;min-width:0">
 <span id="srQuery" style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
 </div>
-<button id="srLocalBtn" onclick="toggleSrLocal()" style="background:#f5f5f5;border:none;border-radius:10px;padding:11px 12px;font-size:14px">❤️ Local</button>
+<button onclick="openProvincePage()" style="background:#f5f5f5;border:none;border-radius:10px;padding:8px 10px;display:flex;align-items:center"><svg width="34" height="24" viewBox="0 0 34 24"><rect width="34" height="24" rx="3" fill="#01411C"/><rect width="9" height="24" fill="white"/><circle cx="22" cy="12" r="6" fill="white"/><circle cx="24" cy="10.5" r="5" fill="#01411C"/><path d="M27.5 5l.9 2 2.1.2-1.6 1.4.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.6-1.4 2.1-.2z" fill="white"/></svg></button>
 <button onclick="toggleSrSort()" style="background:none;border:none;color:#f00016;font-size:20px;padding:0">⇅</button>
 </div>
 <div style="background:white;padding:0 12px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none">
-<button class="sr-chip" data-f="today" onclick="toggleSrFilter('today')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:8px;padding:10px 14px;font-size:14px">Get by Today ⌄</button>
-<button class="sr-chip" data-f="promo" onclick="toggleSrFilter('promo')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:8px;padding:10px 14px;font-size:14px">Promo XTRA+</button>
+<button id="srDaysBtn" onclick="toggleSrDays()" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:8px;padding:10px 14px;font-size:14px">Get by Today ⌄</button>
 <button class="sr-chip" data-f="mall" onclick="toggleSrFilter('mall')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:8px;padding:10px 14px;font-size:14px">Mall</button>
 <button onclick="alert('Filter jald araha hai')" style="flex:0 0 auto;background:white;border:none;border-left:1px solid #eee;padding:6px 10px;color:#f00016;font-size:13px">⧩<br>Filter</button>
 </div>
+<div id="srDaysBox" style="display:none;background:white;padding:0 12px 12px"></div>
 <div style="background:white;margin-top:8px;padding:14px;text-align:right;color:#666;font-size:14px">More Shops <span style="color:#bbb">›</span></div>
 <div style="padding:10px"><div class="grid" id="srGrid"></div></div>
 </div>
@@ -593,6 +593,17 @@ button:active{transform:scale(.97)}
 <div style="background:white;border-radius:12px;padding:16px;margin-top:16px">
 <label style="font-size:12px;color:#888">Shop Name</label>
 <input id="sellerShopNameInput" placeholder="Enter shop name" style="width:100%;padding:11px;margin-top:6px;border:1px solid #ddd;border-radius:8px">
+<label style="font-size:12px;color:#888;display:block;margin-top:14px">Province</label>
+<select id="sellerProvince" style="width:100%;padding:11px;margin-top:6px;border:1px solid #ddd;border-radius:8px;background:white">
+<option value="">Select Province</option>
+<option>Punjab</option>
+<option>Sindh</option>
+<option>Khyber Pakhtunkhwa</option>
+<option>Balochistan</option>
+<option>Gilgit-Baltistan</option>
+<option>Azad Kashmir</option>
+<option>Islamabad</option>
+</select>
 <label style="font-size:12px;color:#888;display:block;margin-top:14px">Shop Location</label>
 <input id="sellerShopLoc" placeholder="Tap below to add your location" readonly style="width:100%;padding:11px;margin-top:6px;border:1px solid #ddd;border-radius:8px">
 <button onclick="getShopLocation()" style="width:100%;margin-top:12px;background:#f5f5f5;color:#111;border:none;padding:13px;border-radius:10px;font-weight:bold;font-size:14px">Use My Current Location</button>
@@ -1336,10 +1347,129 @@ _shortVolume=Math.max(0,Math.min(100,_shortVolume+step));
 document.querySelectorAll('.short-frame').forEach(function(f){shortCmd(f,'setVolume',[_shortVolume]);});
 showAppNotif('Volume: '+_shortVolume);
 }
+let _dramaList=[];
+let _dramaIdx=0;
+let _dramaVolume=80;
+let _dramaPlaying=true;
+const SVG_PLAY='<svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>';
+const SVG_PAUSE='<svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+function openDramaPage(){
+showPage('drama');
+if(!_dramaList.length)searchDrama('pakistani drama episode');
+}
+function dramaCat(btn,q){
+document.querySelectorAll('.drama-chip').forEach(function(b){
+b.style.background='#f5f5f5';b.style.color='#222';b.style.fontWeight='normal';
+});
+btn.style.background='#ffe9ea';btn.style.color='#f00016';btn.style.fontWeight='bold';
+searchDrama(q);
+}
+async function searchDrama(q){
+q=(q||'').trim();
+if(!q)q='pakistani drama episode';
+let grid=document.getElementById('dramaGrid');
+grid.innerHTML='<div style="grid-column:1/3;text-align:center;color:#888;padding:40px">Loading...</div>';
+try{
+let url='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&regionCode=PK&relevanceLanguage=ur&q='+encodeURIComponent(q)+'&key='+YT_KEY;
+let r=await fetch(url);
+let data=await r.json();
+if(data.error)throw new Error(data.error.message);
+_dramaList=data.items.map(function(it){
+return {id:it.id.videoId,title:it.snippet.title,img:it.snippet.thumbnails.high?it.snippet.thumbnails.high.url:it.snippet.thumbnails.medium.url,channel:it.snippet.channelTitle};
+});
+grid.innerHTML=_dramaList.length?_dramaList.map(function(v,i){
+return '<div onclick="playDrama('+i+')" style="background:white;border-radius:10px;overflow:hidden;cursor:pointer">'
++'<div style="position:relative"><img src="'+v.img+'" style="width:100%;height:105px;object-fit:cover;display:block;background:#111">'
++'<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="width:42px;height:42px;background:rgba(0,0,0,.55);border-radius:50%;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></span></span></div>'
++'<div style="padding:8px"><div style="font-size:13px;line-height:17px;height:51px;overflow:hidden">'+v.title+'</div>'
++'<div style="font-size:11px;color:#888;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+v.channel+'</div></div></div>';
+}).join(''):'<div style="grid-column:1/3;text-align:center;color:#888;padding:40px">Nothing found</div>';
+}catch(e){
+grid.innerHTML='<div style="grid-column:1/3;text-align:center;color:#f00016;padding:40px 16px">Could not load<br><span style="font-size:12px;color:#888">'+e.message+'</span></div>';
+}
+}
+function playDrama(i){
+_dramaIdx=i;
+let v=_dramaList[i];
+if(!v)return;
+document.getElementById('dramaTitle').innerText=v.title;
+document.getElementById('dramaPlayer').style.display='flex';
+_dramaPlaying=true;
+document.getElementById('dramaPlayBtn').innerHTML=SVG_PAUSE;
+let frame=document.getElementById('dramaFrame');
+frame.style.pointerEvents='none';
+frame.src='https://www.youtube.com/embed/'+v.id+'?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1';
+setTimeout(function(){dramaCmd('unMute');dramaCmd('setVolume',[_dramaVolume]);dramaCmd('playVideo');},1200);
+}
+function closeDramaPlayer(){
+document.getElementById('dramaFrame').src='';
+document.getElementById('dramaPlayer').style.display='none';
+}
+function dramaCmd(func,args){
+let f=document.getElementById('dramaFrame');
+if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'*');
+}
+function dramaPlayPause(){
+_dramaPlaying=!_dramaPlaying;
+dramaCmd(_dramaPlaying?'playVideo':'pauseVideo');
+document.getElementById('dramaPlayBtn').innerHTML=_dramaPlaying?SVG_PAUSE:SVG_PLAY;
+}
+function dramaMove(step){
+let n=_dramaIdx+step;
+if(n<0||n>=_dramaList.length)return;
+playDrama(n);
+}
+function dramaVol(step){
+_dramaVolume=Math.max(0,Math.min(100,_dramaVolume+step));
+dramaCmd('unMute');
+dramaCmd('setVolume',[_dramaVolume]);
+showAppNotif('Volume: '+_dramaVolume);
+}
 let _srQuery='';
 let _srFilter='';
 let _srLocal=false;
 let _srSort=0;
+let _srDays=-1;
+function sellerLatLng(p){
+let m=String(p.sellerLoc||p.sellerLocation||'').match(/q=(-?[\d.]+),(-?[\d.]+)/);
+if(m)return {lat:parseFloat(m[1]),lng:parseFloat(m[2])};
+if(p.sellerLat&&p.sellerLng)return {lat:parseFloat(p.sellerLat),lng:parseFloat(p.sellerLng)};
+return null;
+}
+function deliveryInfo(p){
+let s=sellerLatLng(p);
+let blat=parseFloat(localStorage.getItem('js_buyer_lat')||'');
+let blng=parseFloat(localStorage.getItem('js_buyer_lng')||'');
+if(isNaN(blat)||isNaN(blng)){
+let m=String(U.addr||'').match(/q=(-?[\d.]+),(-?[\d.]+)/);
+if(m){blat=parseFloat(m[1]);blng=parseFloat(m[2]);}
+}
+if(!s||isNaN(blat)||isNaN(blng))return {days:6,label:'3-6 Days'};
+let R=6371;
+let dLat=(s.lat-blat)*Math.PI/180;
+let dLng=(s.lng-blng)*Math.PI/180;
+let a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(blat*Math.PI/180)*Math.cos(s.lat*Math.PI/180)*Math.sin(dLng/2)*Math.sin(dLng/2);
+let km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+let days=km<=20?0:km<=80?1:km<=200?2:km<=350?3:km<=500?4:km<=700?5:km<=900?6:km<=1100?7:km<=1300?8:km<=1500?9:10;
+let label=days==0?'Today':days==1?'Tomorrow':'1-'+days+' Days';
+return {days:days,label:label,km:Math.round(km)};
+}
+function toggleSrDays(){
+let box=document.getElementById('srDaysBox');
+if(box.style.display=='block'){box.style.display='none';return;}
+let opts=[[0,'Get by Today'],[1,'Get by Tomorrow'],[2,'Get by 1-2 Days'],[3,'Get by 1-3 Days'],[4,'Get by 1-4 Days'],[5,'Get by 1-5 Days'],[6,'Get by 1-6 Days'],[7,'Get by 1-7 Days'],[8,'Get by 1-8 Days'],[9,'Get by 1-9 Days'],[10,'Get by 1-10 Days'],[-1,'All']];
+box.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">'+opts.map(function(o){
+let on=_srDays==o[0];
+return '<button onclick="setSrDays('+o[0]+',this)" style="background:'+(on?'white':'#f5f5f5')+';color:'+(on?'#0a8a7a':'#333')+';border:'+(on?'1.5px solid #0a8a7a':'1.5px solid transparent')+';border-radius:10px;padding:14px;font-size:15px">'+o[1]+'</button>';
+}).join('')+'</div>';
+box.style.display='block';
+}
+function setSrDays(d,btn){
+_srDays=d;
+document.getElementById('srDaysBtn').innerText=d<0?'Get by Today ⌄':btn.innerText+' ⌄';
+document.getElementById('srDaysBox').style.display='none';
+renderSearchResult();
+}
 function openSearchResult(q){
 _srQuery=q;
 _srFilter='';
@@ -1375,6 +1505,8 @@ let list=_searchList(_normTxt(_srQuery));
 if(_srFilter=='promo')list=list.filter(function(x){return (x.p.oldPrice||x.p.mrp||0)>getDisplayPrice(x.p)||x.p.flashPrice;});
 if(_srFilter=='mall')list=list.filter(function(x){return x.p.sellerVerified||x.p.isMall;});
 if(_srLocal&&currentUser&&currentUser.city)list=list.filter(function(x){return (x.p.city||x.p.sellerCity||'')==currentUser.city;});
+if(_srDays>=0)list=list.filter(function(x){return deliveryInfo(x.p).days<=_srDays;});
+list=list.slice().sort(function(a,b){return deliveryInfo(a.p).days-deliveryInfo(b.p).days;});
 if(_srSort)list=list.slice().sort(function(a,b){return _srSort*(getDisplayPrice(a.p)-getDisplayPrice(b.p));});
 let grid=document.getElementById('srGrid');
 grid.innerHTML=list.length?list.map(function(x){
@@ -1388,7 +1520,7 @@ return '<div onclick="openDetail('+x.i+')" style="background:white;border-radius
 +'<div style="font-size:14px;line-height:19px;height:38px;overflow:hidden"><span style="background:#f00016;color:white;font-size:11px;font-weight:bold;padding:2px 6px;border-radius:4px">Star+</span> '+p.name+'</div>'
 +'<div style="color:#f00016;font-size:18px;font-weight:bold;margin-top:6px">Rs '+price+(off?' <span style="font-size:12px;background:#ffe9ea;padding:2px 5px;border-radius:4px">-'+off+'%</span>':'')+'</div>'
 +'<div style="font-size:12px;color:#666;margin-top:7px"><span style="background:#fff7e0;padding:3px 6px;border-radius:4px">⭐ '+(p.rating||'4.8')+'</span> | '+(p.sold||'0 sold')+'</div>'
-+'<div style="font-size:12px;color:#0a8a7a;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🚚 '+(p.deliveryDays||'3-6 Days')+' <span style="color:#999">| 📍 '+(p.city||p.sellerCity||'Pakistan')+'</span></div>'
++'<div style="font-size:12px;color:#0a8a7a;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+deliveryInfo(p).label+' <span style="color:#999">| '+(p.province||p.sellerProvince||'Pakistan')+'</span></div>'
 +'</div></div>';
 }).join(''):'<div style="grid-column:1/3;text-align:center;color:#888;padding:50px 10px">No product found with this name</div>';
 }
