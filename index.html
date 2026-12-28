@@ -242,16 +242,22 @@ button:active{transform:scale(.97)}
 <div onclick="showPage('shop')"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="13"/><path d="M12 8v13M3 12h18M12 8s-4 0-4-3 4-3 4 3M12 8s4 0 4-3-4-3-4 3"/></svg>Free Gift</div><div onclick="showPage('flash')"><svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>Flash Sale</div><div onclick="showPage('me')"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M15 9.5c0-1.5-1.3-2.5-3-2.5s-3 1-3 2.5 1 2 3 2.5 3 1 3 2.5-1.3 2.5-3 2.5-3-1-3-2.5"/></svg>JS Coins</div><div onclick="showPage('jspay')" style="position:relative"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>JS Pay<div id="homePayBal" style="font-size:10px;color:#e60016;font-weight:bold;margin-top:2px">Rs 0</div><span class="noti-dot" id="dot-jspay" style="right:18px"></span></div><div onclick="showPage('shop')"><svg class="ic" viewBox="0 0 24 24"><path d="M2 7h12v10H2zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17" r="1.5"/><circle cx="17" cy="17" r="1.5"/></svg>Free Delivery</div>
 <div onclick="filterCat('Fashion')"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3L4 7l3 3-2 11h14L17 10l3-3-5-4a3 3 0 0 1-6 0z"/><path d="M12 3v8"/></svg>Fashion</div><div onclick="filterCat('Mobile')"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Mobile</div><div onclick="filterCat('Watch')"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 9v3l2 2M9 3h6M9 21h6"/></svg>Watch</div><div onclick="filterCat('Beauty')"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2 5 5 1-3.5 4L17 19l-5-2.5L7 19l1.5-6L5 9l5-1z"/></svg>Beauty</div><div onclick="filterCat('Home')"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</div>
 </div>
-<div class="flash"><div class="flash-head"><b>FLASH SALE</b><span id="timer">Ends in 02:15:30</span></div><div class="flash-scroll" id="flashBox"></div></div>
+<div id="homeLiveVideo" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px"></div>
 <div class="section"><h3>For You - Daily Discover</h3><div class="grid" id="products"></div></div>
 </div>
 
 <!-- SEARCH AI PAGE -->
-<div id="page-search" class="page">
-<div class="head2"><button onclick="goBack()">←</button><b>Search AI</b></div>
-<div class="box"><div class="search" style="margin:0"><span><svg class="ic-w" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span><input id="searchAIInput" placeholder="Search..." oninput="doAISearch()"></div><div id="aiChips"><span class="chip" onclick="aiQuick('watch')">Watch</span><span class="chip" onclick="aiQuick('mobile')">Mobile</span><span class="chip" onclick="aiQuick('abaya')">Abaya</span><span class="chip" onclick="aiQuick('perfume')">Perfume</span></div></div>
-<div class="box"><div id="aiResult"></div></div>
-<div class="section"><div class="grid" id="searchGrid"></div></div>
+<div id="page-search" class="page" style="background:white;min-height:100vh">
+<div style="display:flex;align-items:center;gap:8px;padding:12px">
+<button onclick="goBack()" style="background:none;border:none;color:#f00016;font-size:26px;padding:0 4px">←</button>
+<div style="flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid #f00016;border-radius:10px;padding:4px 4px 4px 12px">
+<input id="searchAIInput" type="search" enterkeyhint="search" placeholder="Search in JS Mart..." style="flex:1;border:none;outline:none;font-size:15px;min-width:0" oninput="doAISearch()" onkeydown="if(event.key=='Enter'){event.preventDefault();doAISearch(true);this.blur();}">
+<button onclick="doAISearch(true)" style="background:#f00016;color:white;border:none;border-radius:20px;padding:9px 20px;font-weight:bold">Search</button>
+</div>
+</div>
+<div id="aiChips" style="padding:0 12px"></div>
+<div style="padding:14px 12px 8px"><b style="font-size:17px">Search Suggestions</b><div id="aiResult" style="font-size:12px;color:#888;margin-top:3px"></div></div>
+<div style="padding:0 12px"><div class="grid" id="searchGrid"></div></div>
 </div>
 
 <!-- FLASH SALE PAGE -->
@@ -355,11 +361,11 @@ button:active{transform:scale(.97)}
 <!-- JS PAY SETUP PAGE -->
 <div id="page-jspay-setup" class="page">
 <div class="head2"><button onclick="goBack()">←</button><b>JS Pay - Activate</b></div>
-<div style="text-align:center;padding:20px 0 10px"><div class="brand-logo" style="margin:0 auto;width:64px;height:64px;border-radius:16px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><text x="4" y="69" font-size="65" font-weight="900" fill="white">J</text><text x="40" y="69" font-size="65" font-weight="900" fill="#ff1717">S</text></svg></div><h3 style="margin-top:8px">JS Pay Account</h3><p style="font-size:12px;color:#888">Creat A Your Account</p></div>
+<div style="text-align:center;padding:20px 0 10px"><div class="brand-logo" style="margin:0 auto;width:64px;height:64px;border-radius:16px"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><text x="4" y="69" font-size="65" font-weight="900" fill="white">J</text><text x="40" y="69" font-size="65" font-weight="900" fill="#ff1717">S</text></svg></div><h3 style="margin-top:8px">JS Pay Account</h3><p style="font-size:12px;color:#888">Create your account</p></div>
 <div class="box">
 <input id="jspayPhone" type="tel" placeholder="Phone Number - 0300-XXXXXXX">
 <input id="jspayPin" type="password" placeholder="4 Digit PIN - e.g. 1234" maxlength="4" inputmode="numeric">
-<input id="jspayPin2" type="password" placeholder="PIN Dobara Likhen" maxlength="4" inputmode="numeric">
+<input id="jspayPin2" type="password" placeholder="Enter PIN again" maxlength="4" inputmode="numeric">
 <button onclick="setupJSPay()">Activate JS Pay</button>
 <div id="jspaySetupMsg" style="font-size:12px;color:#e60016;text-align:center;margin-top:10px"></div>
 </div>
@@ -606,7 +612,7 @@ button:active{transform:scale(.97)}
 <select id="sCat"><option>Mobile</option><option>Fashion</option><option>Beauty</option><option>Watch</option><option>Home</option></select>
 <input id="sBrand" placeholder="Brand">
 <input id="sStock" type="number" placeholder="Stock">
-<textarea id="sDesc" placeholder="Product Description - e.g. Ye Watch Waterproof hai, 1 Saal Warranty hai" style="width:100%;padding:11px;margin:8px 0;border:1px solid #ddd;border-radius:8px;min-height:70px"></textarea>
+<textarea id="sDesc" placeholder="Product Description - e.g. This watch is waterproof, 1 year warranty" style="width:100%;padding:11px;margin:8px 0;border:1px solid #ddd;border-radius:8px;min-height:70px"></textarea>
 <div style="background:#fff0f0;padding:10px;border-radius:8px;margin:8px 0"><label><input type="checkbox" id="isFlash" onchange="toggleFlash()" style="width:auto"> Flash Sale</label><div id="flashFields" style="display:none"><input id="flashPrice" type="number" placeholder="Flash Sale Amount" oninput="calcFlash()"><input id="flashEnd" type="datetime-local"></div></div>
 <button onclick="sellerAddProduct()">Submit</button>
 <div class="success" id="sellerMsg">Product Added to JS Mart!</div>
@@ -642,7 +648,7 @@ button:active{transform:scale(.97)}
 <button id="fbConnectBtn" onclick="connectFbLive()" style="width:100%;background:#1877F2;color:white;border:none;padding:12px;border-radius:8px;font-weight:bold">Connect With Facebook</button>
 <div id="liveStartBox" style="display:none">
 <video id="sellerLiveVideo" playsinline muted autoplay style="width:100%;height:220px;background:#000;border-radius:12px;object-fit:cover;display:none"></video>
-<select id="liveProduct"><option value="">Live Me Konsa Product Bechna Hai?</option></select>
+<select id="liveProduct"><option value="">Which product do you want to sell live?</option></select>
 <button onclick="startSellerLive()" style="background:#f00016">Start Live</button>
 <button onclick="endSellerLive()" style="background:#333;margin-top:8px">End Live</button>
 <div id="liveStatus" style="font-size:13px;color:#e60016;margin-top:8px"></div>
@@ -958,7 +964,7 @@ if(filterType=='live'){
 if(isLive&&!liveJoined[p.id]) joinLive(p.id);
 let cmts=liveJoined[p.id]?(liveComments[p.id]||[]).slice(-30):[];
 let cmtHtml=isLive?`<div class="live-comments" id="cmtBox-${p.id}">${cmts.map(c=>`<div class="live-cmt"><b>${c.u}:</b> ${c.t}</div>`).join('')}</div>`:'';
-let bottomHtml=`<div class="tk-bottom"><div class="tk-seller"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Live Now - Selling</div></div><button class="tk-follow" onclick="event.stopPropagation();joinLive('${p.id}');this.innerText='Joined'">Join Live</button></div><div style="font-size:13px;margin-top:8px">${p.name}</div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div><div class="live-input" onclick="event.stopPropagation()"><input id="liveInp${i}" placeholder="Comment likhen..."><button onclick="sendLiveCmt(${i})">Send</button></div>`;
+let bottomHtml=`<div class="tk-bottom"><div class="tk-seller"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;opacity:.8">Live Now - Selling</div></div><button class="tk-follow" onclick="event.stopPropagation();joinLive('${p.id}');this.innerText='Joined'">Join Live</button></div><div style="font-size:13px;margin-top:8px">${p.name}</div><div class="tk-shop"><img src="${p.img}"><div style="flex:1"><div style="font-size:12px">${p.name}</div><b style="color:#e60016">Rs ${getDisplayPrice(p)}</b></div><button onclick="event.stopPropagation();addCart(${i})">Add to Cart</button></div></div><div class="live-input" onclick="event.stopPropagation()"><input id="liveInp${i}" placeholder="Write a comment..."><button onclick="sendLiveCmt(${i})">Send</button></div>`;
 let likeKey=p.id||i;
 let rightHtml=`<div class="tk-right" onclick="event.stopPropagation()"><button class="tk-cbtn" onclick="likeLive('${likeKey}',this)"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button><div class="tk-cnum">${liveLikesCount[likeKey]||0}</div><button class="tk-cbtn" onclick="document.getElementById('liveInp${i}').focus()"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.5 7L4 21l2-5.5A8 8 0 1 1 21 12z"/><path d="M8 10h8M8 13h5"/></svg></button><div class="tk-cnum">${cmts.length}/30</div></div>`;
 return `<div class="tk-item" onclick="openDetail(${i})">${p.videoUrl?`<video src="${p.videoUrl}" autoplay loop playsinline preload="auto" onclick="event.stopPropagation();this.muted=!this.muted" style="width:100%;height:100%;object-fit:cover"></video>`:(p.img?`<img src="${p.img}">`:`<div style="width:100%;height:100%;background:#111"></div>`)}<span class="tk-live-tag">LIVE</span><span class="tk-view">${Object.keys(liveJoinedIds[p.id]||{}).length} Watching</span><span class="live-joined">${liveJoined[p.id]?'Joined • Live':''}</span><div class="live-hearts" id="hearts-${p.id}"></div>${cmtHtml}${rightHtml}${bottomHtml}</div>`;
@@ -1013,7 +1019,7 @@ function sendLiveCmt(i){
 let inp=document.getElementById('liveInp'+i);
 let t=inp.value.trim();if(!t) return;
 let pid=products[i]?products[i].id:i;
-if(!liveJoined[pid]){alert('Pehle Live Join Karo');return;}
+if(!liveJoined[pid]){alert('Please join the live first.');return;}
 if(!liveComments[pid]) liveComments[pid]=[];
 liveComments[pid].push({u:(U.name||'Guest'),t:t});
 if(liveComments[pid].length>30) liveComments[pid]=liveComments[pid].slice(-30);
@@ -1110,33 +1116,162 @@ window.addEventListener('popstate',function(){
   }
 });
 historyStack=[];
-function openSearchPage(){showPage('search');setTimeout(()=>{document.getElementById('searchAIInput').focus();},100);}
-function doAISearch(){let q=document.getElementById('searchAIInput').value.toLowerCase();let f=products.filter(p=>p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q));if(!q){document.getElementById('aiResult').innerHTML='';document.getElementById('searchGrid').innerHTML='';return;}document.getElementById('aiResult').innerHTML=f.length+' Results';document.getElementById('searchGrid').innerHTML=f.map((p,i)=>`<div class="card" onclick="openDetail(${products.indexOf(p)})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${products.indexOf(p)})" style="flex:1">Add to Cart</button></div></div>`).join('');}
-function aiQuick(t){document.getElementById('searchAIInput').value=t;doAISearch();}
+function openSearchPage(){
+showPage('search');
+let inp=document.getElementById('searchAIInput');
+inp.value='';
+doAISearch();
+setTimeout(()=>{inp.focus();},100);
+}
+function _normTxt(s){return String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();}
+function _editDist(a,b){
+let m=a.length,n=b.length;
+let d=[];
+for(let i=0;i<=m;i++){d[i]=[i];}
+for(let j=0;j<=n;j++){d[0][j]=j;}
+for(let i=1;i<=m;i++){for(let j=1;j<=n;j++){
+d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));
+}}
+return d[m][n];
+}
+function _wordMatch(qw,words){
+let best=0;
+words.forEach(function(w){
+if(w==qw)best=Math.max(best,100);
+else if(w.startsWith(qw)||qw.startsWith(w))best=Math.max(best,80);
+else if(w.includes(qw)||qw.includes(w))best=Math.max(best,65);
+else{
+let dist=_editDist(qw,w);
+let allow=qw.length<=3?1:qw.length<=6?2:3;
+if(dist<=allow)best=Math.max(best,60-dist*10);
+}
+});
+return best;
+}
+function doAISearch(fromButton){
+let q=_normTxt(document.getElementById('searchAIInput').value);
+let grid=document.getElementById('searchGrid');
+let res=document.getElementById('aiResult');
+let chips=document.getElementById('aiChips');
+let list=products.map(function(p,i){return {p:p,i:i,score:0};});
+if(q){
+let qWords=q.split(' ');
+list.forEach(function(x){
+let words=_normTxt(x.p.name+' '+(x.p.brand||'')+' '+(x.p.cat||'')).split(' ');
+let total=0;
+qWords.forEach(function(qw){total+=_wordMatch(qw,words);});
+x.score=total/qWords.length;
+if(_normTxt(x.p.name).includes(q))x.score+=50;
+});
+list=list.filter(function(x){return x.score>=35;}).sort(function(a,b){return b.score-a.score;});
+}
+let chipNames=[];
+list.slice(0,6).forEach(function(x){if(!chipNames.includes(x.p.name))chipNames.push(x.p.name);});
+chips.innerHTML=chipNames.map(function(n){
+return '<span class="chip" onclick="aiQuick(this.innerText)">'+n+'</span>';
+}).join('');
+res.innerText=q?(list.length?list.length+' products found':'No product found. Try another name.'):'';
+grid.innerHTML=list.length?list.map(function(x){
+return '<div onclick="openDetail('+x.i+')" style="background:white;border:1px solid #eee;border-radius:12px;padding:10px;text-align:center;cursor:pointer">'
++'<img src="'+x.p.img+'" style="width:100%;height:150px;object-fit:cover;border-radius:8px;background:#eee">'
++'<div style="font-size:14px;line-height:19px;margin-top:9px;color:#222">'+x.p.name+'</div></div>';
+}).join(''):'<div style="grid-column:1/3;text-align:center;color:#888;padding:40px 10px">No product found</div>';
+}
+function aiQuick(t){
+document.getElementById('searchAIInput').value=t;
+doAISearch(true);
+}
 function getDisplayPrice(p){if(p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()){return p.flashPrice;}return p.price;}
 function sellerDP(name){return name? name[0].toUpperCase():'S';}
 function flashLeft(p){if(!p.flashEnd)return '02:15:30';let d=new Date(p.flashEnd)-new Date();if(d<0)return '00:00:00';let h=Math.floor(d/3600000);let m=Math.floor(d%3600000/60000);let s=Math.floor(d%60000/1000);return (h<10?'0'+h:h)+':'+(m<10?'0'+m:m)+':'+(s<10?'0'+s:s);}
-function renderFlash(){let f=products.filter(p=>p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date());document.getElementById('flashGrid').innerHTML=f.map(p=>{let oi=products.indexOf(p);return `<div class="card" onclick="openDetail(${oi})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">Ends: ${flashLeft(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${oi})" style="flex:1">Add to Cart</button></div></div>`;}).join('');document.getElementById('flashTimer').innerText=f.length?flashLeft(f[0]):'00:00:00';}
+function renderFlash(){
+let f=products.filter(p=>p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date());
+let fg=document.getElementById('flashGrid');
+if(fg)fg.innerHTML=f.map(p=>{let oi=products.indexOf(p);return `<div class="card" onclick="openDetail(${oi})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">Ends: ${flashLeft(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${oi})" style="flex:1">Add to Cart</button></div></div>`;}).join('');
+let ft=document.getElementById('flashTimer');
+if(ft)ft.innerText=f.length?flashLeft(f[0]):'00:00:00';
+renderHomeLiveVideo();
+}
+function _homeCard(p,tab){
+let viewers=parseInt(p.views||0);
+let badge=tab==1
+?'<span style="position:absolute;top:6px;left:6px;background:#f00016;color:white;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:12px">● LIVE</span>'
+:'<span style="position:absolute;top:6px;left:6px;background:rgba(0,0,0,.55);color:white;font-size:10px;font-weight:bold;padding:3px 8px;border-radius:12px">▶ '+viewers+'</span>';
+let media=p.videoUrl
+?'<video src="'+p.videoUrl+'" muted loop playsinline preload="metadata" style="width:100%;height:120px;object-fit:cover;display:block;background:#111"></video>'
+:'<img src="'+p.img+'" style="width:100%;height:120px;object-fit:cover;display:block;background:#eee">';
+return '<div onclick="openHomeLiveVideo(\''+p.id+'\','+tab+')" style="position:relative;border-radius:10px;overflow:hidden;cursor:pointer;flex:1;min-width:0">'
++media+badge
++'<div style="position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.75));color:white;font-size:11px;font-weight:bold;line-height:14px;padding:16px 7px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+p.name+'</div></div>';
+}
+function renderHomeLiveVideo(){
+let box=document.getElementById('homeLiveVideo');
+if(!box)return;
+let lives=products.filter(p=>p.isLive).sort(function(a,b){return (parseInt(b.views||0))-(parseInt(a.views||0));}).slice(0,2);
+let vids=products.filter(p=>p.videoUrl&&!p.isLive);
+let pick=[];
+if(vids.length){
+let start=Math.floor(Date.now()/15000)%vids.length;
+for(let k=0;k<Math.min(2,vids.length);k++)pick.push(vids[(start+k)%vids.length]);
+}
+let empty='<div style="flex:1;height:120px;background:#f5f5f5;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px;text-align:center;padding:8px">No Live Now</div>';
+let emptyV='<div style="flex:1;height:120px;background:#f5f5f5;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px;text-align:center;padding:8px">No Video Yet</div>';
+box.innerHTML=
+'<div style="background:white;border-radius:12px;padding:12px"><div onclick="showPage(\'live\');showLiveTab(1)" style="color:#f00016;font-weight:900;font-size:17px;cursor:pointer;margin-bottom:10px">JS Live <span style="color:#bbb;font-weight:normal">›</span></div><div style="display:flex;gap:8px">'+(lives.length?lives.map(p=>_homeCard(p,1)).join(''):empty)+'</div></div>'
++'<div style="background:white;border-radius:12px;padding:12px"><div onclick="showPage(\'live\');showLiveTab(2)" style="color:#f00016;font-weight:900;font-size:17px;cursor:pointer;margin-bottom:10px">JS Video <span style="color:#bbb;font-weight:normal">›</span></div><div style="display:flex;gap:8px">'+(pick.length?pick.map(p=>_homeCard(p,2)).join(''):emptyV)+'</div></div>';
+box.querySelectorAll('video').forEach(function(v){v.play().catch(function(){});});
+}
+function openHomeLiveVideo(id,tab){
+showPage('live');
+showLiveTab(tab);
+setTimeout(function(){
+let list=tab==1?products.filter(p=>p.isLive):products.filter(p=>p.videoUrl);
+let idx=list.findIndex(p=>String(p.id)===String(id));
+let pages=document.querySelectorAll('#tiktokFeed .lv-page');
+let feed=pages[tab-1]?pages[tab-1].querySelector('.tk-feed'):null;
+if(feed&&idx>=0){
+feed.scrollTop=idx*feed.clientHeight;
+let vids=feed.querySelectorAll('video');
+vids.forEach(function(v,i){
+if(i==idx){v.muted=false;v.play().catch(function(){v.muted=true;v.play().catch(function(){});});}
+else{v.pause();}
+});
+}
+},350);
+}
 function renderNotif(){renderNotifications();unread={};save();}
 async function signupWithEmail(){
 if(!lockOn())return;
 let e=document.getElementById('suEmail').value.trim().toLowerCase();
 let p=document.getElementById('suPass').value;
 let m=document.getElementById('suMsg');
-if(!e.includes('@')||p.length<6){m.innerText='Sahi Gmail or 6 se zyada Password likhen';lockOff();return;}
+if(!e.includes('@')||p.length<6){m.innerText='Please enter a valid Gmail and a password of at least 6 characters.';lockOff();return;}
 let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
 try{
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(e)+'&select=*',{headers:head});
 let rows=await r.json();
-if(rows&&rows[0]){
-m.innerText='Ye Gmail pehle se hai. Log In karo';
+if(Array.isArray(rows)&&rows[0]){
+m.innerText='This Gmail is already registered. Please log in.';
 lockOff();
 setTimeout(()=>showPage('login'),800);
 return;
 }
 let name=e.split('@')[0];
-let r2=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:{...head,'Prefer':'return=representation'},body:JSON.stringify({uid:myUID,name:name,email:e,password:p,login_from:'gmail',is_seller:false,seller_status:'none'})});
-if(!r2.ok){m.innerText='Database me save nahi hua';lockOff();return;}
+let saved=false;
+let lastError='';
+for(let attempt=0;attempt<2&&!saved;attempt++){
+let r2=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:{...head,'Prefer':'return=representation'},body:JSON.stringify({uid:myUID,name:name,email:e,password:p,login_from:'gmail'})});
+if(r2.ok){saved=true;break;}
+lastError=await r2.text();
+if(lastError.toLowerCase().includes('duplicate')||lastError.toLowerCase().includes('unique')||lastError.toLowerCase().includes('already exists')){
+myUID='JS-'+Date.now().toString().slice(-6)+Math.floor(100+Math.random()*900);
+localStorage.setItem('js_uid',myUID);
+}else{break;}
+}
+if(!saved){
+m.innerText='Could not save to database. '+lastError;
+lockOff();return;
+}
 U.name=name;
 U.email=e;
 U.password=p;
@@ -1148,29 +1283,29 @@ saveU();save();
 document.getElementById('userPhone').innerText=name;
 if(document.getElementById('meUserID'))document.getElementById('meUserID').innerText='ID: '+myUID;
 fillSettings();render();
-alert('Welcome '+name+' - JS Mart me Account ban gaya!');
+alert('Welcome '+name+' - Your JS Mart account has been created!');
 lockOff();
 if(finishAuth()){lockOff();return;}
 if(document.getElementById('suPayCheck').checked){showPage('jspay-setup');}else{showPage('home');}
-}catch(err){m.innerText='Internet masla, save nahi hua';lockOff();}
+}catch(err){m.innerText='Internet problem. Could not save your account.';lockOff();}
 }
 async function loginByID(){
 let e=document.getElementById('liEmail').value.trim().toLowerCase();
 let p=document.getElementById('liPass').value;
 let m=document.getElementById('liMsg');
-if(!e.includes('@')||!p){m.innerText='Gmail or Password likhen';return;}
+if(!e.includes('@')||!p){m.innerText='Please enter your Gmail and password.';return;}
 let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
 try{
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?email=eq.'+encodeURIComponent(e)+'&select=*',{headers:head});
 let rows=await r.json();
 let d=(rows&&rows[0])?rows[0]:null;
 if(!d){
-m.innerText='Ye Gmail nahi hai. Pehle Sign Up karo';
+m.innerText='This Gmail is not registered. Please sign up first.';
 setTimeout(()=>showPage('signup'),800);
 return;
 }
 if(d.password&&d.password!=p){m.innerText='Password Wrong';return;}
-if(!d.password&&d.google_id){m.innerText='Ye Google wala hai. Log In with Google dabao';return;}
+if(!d.password&&d.google_id){m.innerText='This is a Google account. Please tap Log In with Google.';return;}
 myUID=d.uid||myUID;
 U.name=d.name||e.split('@')[0];
 U.email=d.email||e;
@@ -1192,7 +1327,7 @@ localStorage.setItem('JS_UID',myUID);
 saveU();save();
 setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);
 fillSettings();render();if(!finishAuth())showPage('home');
-}catch(err){m.innerText='Internet masla, Log In nahi hua';}
+}catch(err){m.innerText='Internet problem. Could not log in.';}
 }
 function loginWithEmail(){loginByID();}
 
@@ -1215,103 +1350,78 @@ async function onNativeGoogleLogin(jsonStr){
   }catch(e){ alert('Google login fail'); }
 }
 async function handleNativeGoogleUser(){
-  let g = window._nativeGoogle; if(!g) return;
-  let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-  let r=await fetch(SUPABASE_URL+'/rest/v1/users?or=(google_id.eq.'+g.gid+',email.eq.'+encodeURIComponent(g.email)+')&select=*',{headers:head});
-  let rows=await r.json();
-  let dbUser=(rows&&rows[0])?rows[0]:null;
-  if(dbUser && _googleMode=='signup'){ alert('Ye Google pehle se hai. Log In karo'); showPage('login'); return; }
-  if(!dbUser && _googleMode=='login'){ alert('Ye Google nahi hai. Pehle Sign Up karo'); showPage('signup'); return; }
-  if(dbUser){
-    myUID=dbUser.uid; U.name=dbUser.name||g.name; U.email=dbUser.email||g.email; U.dp=dbUser.dp||g.pic||U.dp;
-    U.phone=dbUser.phone||''; U.payPhone=dbUser.phone||''; U.pin=dbUser.pin||''; U.payPin=dbUser.pin||'';
-    U.payActive=!!(dbUser.phone&&dbUser.pin); U.addr=dbUser.address||''; U.shopName=dbUser.shop_name||''; U.shopCity=dbUser.shop_city||'';
-    U.isSeller=dbUser.is_seller||false; U.sellerStatus=dbUser.seller_status||'none';
-    if(dbUser.balance!=null) balance=parseFloat(dbUser.balance)||0;
-  }else{
-    let r2=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:{...head,'Prefer':'return=representation'},body:JSON.stringify({uid:myUID,google_id:g.gid,name:g.name,email:g.email,dp:g.pic,login_from:'google'})});
-    if(!r2.ok){ alert('Database me save nahi hua'); return; }
-    U.name=g.name; U.email=g.email; if(g.pic) U.dp=g.pic; U.phone=''; U.payPhone=''; U.pin=''; U.payPin=''; U.payActive=false;
-  }
-  U.googleId=g.gid; U.loginFrom='google'; U.logged=true;
-  localStorage.setItem('JS_UID',myUID); saveU(); save();
-  setTxt('userPhone',U.name); setTxt('meUserID','ID: '+myUID); fillSettings(); render(); if(!finishAuth()) showPage('home');
+let g=window._nativeGoogle;if(!g)return;
+let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
+try{
+let r=await fetch(SUPABASE_URL+'/rest/v1/users?or=(google_id.eq.'+g.gid+',email.eq.'+encodeURIComponent(g.email)+')&select=*',{headers:head});
+let rows=await r.json();
+let dbUser=(Array.isArray(rows)&&rows[0])?rows[0]:null;
+if(dbUser&&_googleMode=='signup'){alert('This Google account is already registered. Please log in.');showPage('login');return;}
+if(!dbUser&&_googleMode=='login'){alert('This Google account is not registered. Please sign up first.');showPage('signup');return;}
+if(dbUser){
+myUID=dbUser.uid;U.name=dbUser.name||g.name;U.email=dbUser.email||g.email;U.dp=dbUser.dp||g.pic||U.dp;
+U.phone=dbUser.phone||'';U.payPhone=dbUser.phone||'';U.pin=dbUser.pin||'';U.payPin=dbUser.pin||'';
+U.payActive=!!(dbUser.phone&&dbUser.pin);U.addr=dbUser.address||'';U.shopName=dbUser.shop_name||'';U.shopCity=dbUser.shop_city||'';
+U.isSeller=dbUser.is_seller||false;U.sellerStatus=dbUser.seller_status||'none';
+if(dbUser.balance!=null)balance=parseFloat(dbUser.balance)||0;
+}else{
+let saved=false;let lastError='';
+for(let attempt=0;attempt<2&&!saved;attempt++){
+let r2=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:{...head,'Prefer':'return=representation'},body:JSON.stringify({uid:myUID,google_id:g.gid,name:g.name,email:g.email,dp:g.pic,login_from:'google'})});
+if(r2.ok){saved=true;break;}
+lastError=await r2.text();
+if(lastError.toLowerCase().includes('duplicate')||lastError.toLowerCase().includes('unique')){
+myUID='JS-'+Date.now().toString().slice(-6)+Math.floor(100+Math.random()*900);
+localStorage.setItem('js_uid',myUID);
+}else{break;}
+}
+if(!saved){alert('Could not save to database. '+lastError);return;}
+U.name=g.name;U.email=g.email;if(g.pic)U.dp=g.pic;U.phone='';U.payPhone='';U.pin='';U.payPin='';U.payActive=false;
+}
+U.googleId=g.gid;U.loginFrom='google';U.logged=true;
+localStorage.setItem('JS_UID',myUID);saveU();save();
+setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render();if(!finishAuth())showPage('home');
+}catch(e){alert('Internet problem. Google sign in failed.');}
 }
 let _googleInit=false;
 let _googleMode='signup';
 function signupWithGoogle(mode){
-if(window.JSApp && JSApp.googleLogin){
-  _googleMode=mode||'signup';
-  JSApp.googleLogin();
-  return;
-}
 _googleMode=mode||'signup';
-if(!window.google||!window.google.accounts){
-alert('Check Your Internet');
+if(window.JSApp && JSApp.googleLogin){
+JSApp.googleLogin();
 return;
 }
-if(GOOGLE_CLIENT_ID=="PASTE_YOUR_GOOGLE_CLIENT_ID_HERE"){
-alert('Pehle Google Cloud se Client ID yahan paste karo');
+function openGoogle(){
+if(!window.google||!window.google.accounts||!window.google.accounts.oauth2){
+alert('Google could not load. Please check your internet and try again.');
 return;
 }
 let tc=google.accounts.oauth2.initTokenClient({
 client_id:GOOGLE_CLIENT_ID,
 scope:'openid email profile',
-error_callback:function(e){alert('Google window band ho gayi, dobara dabao');},
+error_callback:function(e){
+alert('Google window was closed. Please tap again. '+(e&&e.type?e.type:''));
+},
 callback:async(tr)=>{
-if(!tr||!tr.access_token){alert('Google login cancel ho gaya');return;}
+if(!tr||!tr.access_token){alert('Google sign in was cancelled.');return;}
+try{
 let ur=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+tr.access_token}});
 let payload=await ur.json();
 let gid=payload.sub||'';
-if(!gid){alert('Google ID nahi mili');return;}
-let name=payload.name||payload.given_name||'Guest';
-let email=payload.email||'';
-let pic=payload.picture||'';
-let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-let r=await fetch(SUPABASE_URL+'/rest/v1/users?or=(google_id.eq.'+gid+',email.eq.'+encodeURIComponent(email)+')&select=*',{headers:head});
-let rows=await r.json();
-let dbUser=(rows&&rows[0])?rows[0]:null;
-if(dbUser&&_googleMode=='signup'){
-alert('Ye Google pehle se hai. Log In karo');
-showPage('login');
-return;
-}
-if(!dbUser&&_googleMode=='login'){
-alert('Ye Google nahi hai. Pehle Sign Up karo');
-showPage('signup');
-return;
-}
-if(dbUser){
-myUID=dbUser.uid;
-U.name=dbUser.name||name;
-U.email=dbUser.email||email;
-U.dp=dbUser.dp||pic||U.dp;
-U.phone=dbUser.phone||'';
-U.payPhone=dbUser.phone||'';
-U.pin=dbUser.pin||'';
-U.payPin=dbUser.pin||'';
-U.payActive=!!(dbUser.phone&&dbUser.pin);
-U.addr=dbUser.address||'';
-U.shopName=dbUser.shop_name||'';
-U.shopCity=dbUser.shop_city||'';
-U.isSeller=dbUser.is_seller||false;
-U.sellerStatus=dbUser.seller_status||'none';
-if(dbUser.balance!=null)balance=parseFloat(dbUser.balance)||0;
-}else{
-let r2=await fetch(SUPABASE_URL+'/rest/v1/users',{method:'POST',headers:{...head,'Prefer':'return=representation'},body:JSON.stringify({uid:myUID,google_id:gid,name:name,email:email,dp:pic,login_from:'google'})});
-if(!r2.ok){alert('Database me save nahi hua, dobara try karo');return;}
-U.name=name;U.email=email;
-if(pic)U.dp=pic;
-U.phone='';U.payPhone='';U.pin='';U.payPin='';U.payActive=false;
-}
-U.googleId=gid;U.loginFrom='google';
-U.logged=true;
-localStorage.setItem('JS_UID',myUID);
-saveU();save();
-setTxt('userPhone',U.name);setTxt('meUserID','ID: '+myUID);fillSettings();render();if(!finishAuth())showPage('home');
+if(!gid){alert('Could not get your Google ID.');return;}
+window._nativeGoogle={gid:gid,name:payload.name||payload.given_name||'Guest',email:payload.email||'',pic:payload.picture||''};
+handleNativeGoogleUser();
+}catch(e){alert('Google sign in failed. Please check your internet.');}
 }
 });
 tc.requestAccessToken();
+}
+if(window.google&&window.google.accounts){openGoogle();return;}
+let s=document.createElement('script');
+s.src='https://accounts.google.com/gsi/client';
+s.onload=openGoogle;
+s.onerror=function(){alert('Google could not load. Please check your internet and try again.');};
+document.head.appendChild(s);
 }
 let sellerCnicFront='',sellerCnicBack='',sellerLivePic='',sellerStream=null;
 async function openSellerFlow(){
@@ -1330,7 +1440,7 @@ saveU();save();fillSettings();render();
 if(U.sellerStatus=='approved'||U.isSeller){
 setTxt('approvedShopName',U.shopName||'-');
 setTxt('approvedSellerID',myUID);
-pushNotif('Seller Approved','Apka Shop Approve Hai - '+(U.shopName||''),Date.now(),{});
+pushNotif('Seller Approved','Your shop is approved - '+(U.shopName||''),Date.now(),{});
 showPage('seller-approved');
 return;
 }
@@ -1355,7 +1465,7 @@ showPage('seller-verify');
 }
 async function verifySellerLogin(from){
 let id=U.googleId;
-if(!id){alert('ID nahi mili');return;}
+if(!id){alert('ID not found.');return;}
 if(SUPABASE_URL&&SUPABASE_KEY){
 try{
 let q='google_id=eq.'+id;
@@ -1381,13 +1491,13 @@ document.getElementById(side=='front'?'cnicFrontCamBtn':'cnicBackCamBtn').style.
 document.getElementById(side=='front'?'cnicFrontCapBtn':'cnicBackCapBtn').style.display='block';
 document.getElementById(side=='front'?'cnicFrontNextBtn':'cnicBackNextBtn').style.display='none';
 msg.innerText='';
-}catch(e){msg.style.color='#ffb4b4';msg.innerText='Camera permission allow karo';}
+}catch(e){msg.style.color='#ffb4b4';msg.innerText='Please allow camera permission.';}
 }
 function captureCnic(side){
 let v=document.getElementById(side=='front'?'cnicFrontVideo':'cnicBackVideo');
 let img=document.getElementById(side=='front'?'cnicFrontImg':'cnicBackImg');
 let msg=document.getElementById(side=='front'?'cnicFrontMsg':'cnicBackMsg');
-if(!v.videoWidth){msg.innerText='Pehle camera kholo';return;}
+if(!v.videoWidth){msg.innerText='Please open the camera first.';return;}
 let c=document.createElement('canvas');let w=Math.min(800,v.videoWidth);let h=v.videoHeight*w/v.videoWidth;c.width=w;c.height=h;
 c.getContext('2d').drawImage(v,0,0,w,h);
 let url=c.toDataURL('image/jpeg',0.55);
@@ -1414,7 +1524,7 @@ document.getElementById('liveCapBtn').style.display='block';
 document.getElementById('liveSwitchBtn').style.display='flex';
 document.getElementById('liveNextBtn').style.display='none';
 msg.innerText='';
-}catch(e){msg.style.color='#ffb4b4';msg.innerText='Camera permission allow karo';}
+}catch(e){msg.style.color='#ffb4b4';msg.innerText='Please allow camera permission.';}
 }
 function switchLiveCam(){
 _liveFacing=(_liveFacing=='user')?'environment':'user';
@@ -1424,7 +1534,7 @@ function captureLivePic(){
 let v=document.getElementById('livePicVideo');
 let img=document.getElementById('livePicImg');
 let msg=document.getElementById('livePicMsg');
-if(!v.videoWidth){msg.innerText='Pehle camera kholo';return;}
+if(!v.videoWidth){msg.innerText='Please open the camera first.';return;}
 let c=document.createElement('canvas');let w=Math.min(600,v.videoWidth);let h=v.videoHeight*w/v.videoWidth;c.width=w;c.height=h;
 c.getContext('2d').drawImage(v,0,0,w,h);
 sellerLivePic=c.toDataURL('image/jpeg',0.55);
@@ -1438,11 +1548,11 @@ document.getElementById('liveNextBtn').style.display='block';
 msg.style.color='#7CFC9A';msg.innerText='Captured';
 }
 function getShopLocation(){
-if(!navigator.geolocation){alert('Location On karo');return;}
+if(!navigator.geolocation){alert('Please turn on location.');return;}
 navigator.geolocation.getCurrentPosition(p=>{
 let lat=p.coords.latitude,lon=p.coords.longitude;
 document.getElementById('sellerShopLoc').value='https://maps.google.com/?q='+lat+','+lon;
-},()=>{alert('Location Permission Do');});
+},()=>{alert('Please allow location permission.');});
 }
 async function uploadToSupabaseStorage(base64,fileName){
 let blob=await (await fetch(base64)).blob();
@@ -1455,9 +1565,9 @@ let shop=document.getElementById('sellerShopNameInput').value.trim();
 let loc=document.getElementById('sellerShopLoc').value.trim();
 let msg=document.getElementById('sellerReqMsg');
 let btn=document.querySelector('#page-seller-shopinfo button[onclick="submitSellerRequest()"]');
-if(!sellerCnicFront||!sellerCnicBack){msg.innerText='CNIC Front / Back Scan karo';return;}
-if(!sellerLivePic){msg.innerText='Live Picture do';return;}
-if(!shop||!loc){msg.innerText='Shop Name or Location do';return;}
+if(!sellerCnicFront||!sellerCnicBack){msg.innerText='Please scan CNIC front and back.';return;}
+if(!sellerLivePic){msg.innerText='Please take a live picture.';return;}
+if(!shop||!loc){msg.innerText='Please enter shop name and location.';return;}
 if(btn){btn.disabled=true;btn.style.opacity='0.6';btn.innerText='Processing...';}
 msg.innerText='';
 try{
@@ -1473,7 +1583,7 @@ let r2=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',h
 if(!r2.ok)throw new Error('user');
 }catch(e){
 if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Submit';}
-msg.innerText='Data nahi gaya, dobara Submit karo';
+msg.innerText='Data was not sent. Please submit again.';
 return;
 }
 U.sellerStatus='pending';
@@ -1506,7 +1616,7 @@ if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Check Status';}
 if(U.sellerStatus=='approved'||U.isSeller){
 setTxt('approvedShopName',U.shopName||'-');
 setTxt('approvedSellerID',myUID);
-pushNotif('Seller Approved','Mubarak! Apka Shop Approve Ho Gaya - '+(U.shopName||''),Date.now(),{});
+pushNotif('Seller Approved','Congratulations! Your shop is approved - '+(U.shopName||''),Date.now(),{});
 showPage('seller-approved');
 }else{
 msg.innerText='Still pending. Please wait up to 2 days.';
@@ -1518,16 +1628,16 @@ let pin=document.getElementById('jspayPin').value.trim();
 let pin2=document.getElementById('jspayPin2').value.trim();
 let msg=document.getElementById('jspaySetupMsg');
 msg.style.color='#e60016';
-if(phone.length<11){msg.innerText='Sahi Phone Number likhen - 0300-XXXXXXX';return;}
-if(pin.length!=4||pin!=pin2){msg.innerText='PIN 4 Digit ka ho or dono ek jese hon';return;}
+if(phone.length<11){msg.innerText='Please enter a correct phone number - 0300-XXXXXXX';return;}
+if(pin.length!=4||pin!=pin2){msg.innerText='PIN must be 4 digits and both must match.';return;}
 let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
 try{
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?phone=eq.'+encodeURIComponent(phone)+'&select=uid',{headers:head});
 let rows=await r.json();
-if(rows&&rows[0]&&rows[0].uid!=myUID){msg.innerText='Ye Number pehle se JS Pay account hai';return;}
+if(rows&&rows[0]&&rows[0].uid!=myUID){msg.innerText='This number already has a JS Pay account.';return;}
 let r2=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:head,body:JSON.stringify({phone:phone,pin:pin})});
-if(!r2.ok){msg.innerText='Database me save nahi hua';return;}
-}catch(e){msg.innerText='Internet masla, save nahi hua';return;}
+if(!r2.ok){msg.innerText='Could not save to Server.';return;}
+}catch(e){msg.innerText='Internet problem. Could not save.';return;}
 U.payPhone=phone;
 U.payPin=pin;
 U.payActive=true;
@@ -1536,7 +1646,7 @@ U.pin=pin;
 myPhone=phone;
 saveU();save();
 fillSettings();render();
-msg.style.color='#2e7d32';msg.innerText='JS Pay Account Khul Gaya!';
+msg.style.color='#2e7d32';msg.innerText='Your JS Pay account is ready!';
 setTimeout(()=>{showPage('jspay');},600);
 }
 function isJSPayActive(){return !!(U.payActive&&U.payPhone&&U.payPin);}
@@ -1575,12 +1685,12 @@ function openChange(f){
 curChange=f;
 let t=document.getElementById('changeTitle'),h=document.getElementById('changeHead'),s=document.getElementById('changeSub'),i=document.getElementById('changeInput'),i2=document.getElementById('changeInput2');
 document.getElementById('changeMsg').innerText='';i.value='';i2.value='';i2.style.display='none';i.type='text';i.maxLength=100;
-if(f=='name'){t.innerText='Change Name';h.innerText='New Name';s.innerText='7 Din baad Change hoga';i.placeholder='New Name';i.value=U.name||'';}
-if(f=='phone'){t.innerText='Change Phone';h.innerText='New Phone';s.innerText='Naya Phone Number';i.placeholder='0300-XXXXXXX';i.type='tel';i.value=U.phone||U.payPhone||'';}
-if(f=='address'){t.innerText='Change Address';h.innerText='New Address';s.innerText='Kabhi bhi Change kar sakte ho';i.placeholder='New Address';i.value=U.addr||'';}
-if(f=='pin'){t.innerText='Change Pin';h.innerText='New JS Pay Pin';s.innerText='4 Digit Pin';i.placeholder='New Pin';i.type='password';i.maxLength=4;i2.style.display='block';i2.placeholder='Pin Dobara';i2.type='password';i2.maxLength=4;}
-if(f=='shopname'){t.innerText='Change Shop Name';h.innerText='New Shop Name';s.innerText='7 Din baad Change hoga';i.placeholder='New Shop Name';i.value=U.shopName||'';}
-if(f=='location'){t.innerText='Change Location';h.innerText='New Location';s.innerText='2 Month baad Change hoga';i.placeholder='New Location';i.value=U.shopCity||'';}
+if(f=='name'){t.innerText='Change Name';h.innerText='New Name';s.innerText='You can change after 7 days';i.placeholder='New Name';i.value=U.name||'';}
+if(f=='phone'){t.innerText='Change Phone';h.innerText='New Phone';s.innerText='New phone number';i.placeholder='0300-XXXXXXX';i.type='tel';i.value=U.phone||U.payPhone||'';}
+if(f=='address'){t.innerText='Change Address';h.innerText='New Address';s.innerText='You can change anytime';i.placeholder='New Address';i.value=U.addr||'';}
+if(f=='pin'){t.innerText='Change Pin';h.innerText='New JS Pay Pin';s.innerText='4 digit PIN';i.placeholder='New Pin';i.type='password';i.maxLength=4;i2.style.display='block';i2.placeholder='Enter PIN again';i2.type='password';i2.maxLength=4;}
+if(f=='shopname'){t.innerText='Change Shop Name';h.innerText='New Shop Name';s.innerText='You can change after 7 days';i.placeholder='New Shop Name';i.value=U.shopName||'';}
+if(f=='location'){t.innerText='Change Location';h.innerText='New Location';s.innerText='You can change after 2 months';i.placeholder='New Location';i.value=U.shopCity||'';}
 showPage('change');
 }
 async function confirmChange(){
@@ -1588,12 +1698,12 @@ let v=document.getElementById('changeInput').value.trim();
 let v2=document.getElementById('changeInput2').value.trim();
 let m=document.getElementById('changeMsg');
 m.style.color='#e60016';
-if(!v){m.innerText='Kuch likhen';return;}
-if(curChange=='name'&&daysSince('js_name_changed')<7){m.innerText='7 Din baad Change hoga';return;}
-if(curChange=='shopname'&&daysSince('js_shop_changed')<7){m.innerText='7 Din baad Change hoga';return;}
-if(curChange=='location'&&daysSince('js_shop_loc_changed')<60){m.innerText='2 Month baad Change hoga';return;}
-if(curChange=='phone'&&v.length<11){m.innerText='Sahi Phone likhen';return;}
-if(curChange=='pin'){if(v.length!=4||v!=v2){m.innerText='Pin 4 Digit or Dono Ek jese hon';return;}}
+if(!v){m.innerText='Please write something.';return;}
+if(curChange=='name'&&daysSince('js_name_changed')<7){m.innerText='You can change after 7 days.';return;}
+if(curChange=='shopname'&&daysSince('js_shop_changed')<7){m.innerText='You can change after 7 days.';return;}
+if(curChange=='location'&&daysSince('js_shop_loc_changed')<60){m.innerText='You can change after 2 months.';return;}
+if(curChange=='phone'&&v.length<11){m.innerText='Please enter a correct phone number.';return;}
+if(curChange=='pin'){if(v.length!=4||v!=v2){m.innerText='PIN must be 4 digits and both must match.';return;}}
 let upd={};
 if(curChange=='name'){upd={name:v};}
 if(curChange=='phone'){upd={phone:v};}
@@ -1603,8 +1713,8 @@ if(curChange=='shopname'){upd={shop_name:v};}
 if(curChange=='location'){upd={shop_city:v};}
 try{
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(upd)});
-if(!r.ok){m.innerText='Database me save nahi hua';return;}
-}catch(e){m.innerText='Internet masla, save nahi hua';return;}
+if(!r.ok){m.innerText='Could not save to database.';return;}
+}catch(e){m.innerText='Internet problem. Could not save.';return;}
 if(curChange=='name'){U.name=v;U.nameChangedAt=Date.now();localStorage.setItem('js_name_changed',Date.now());setTxt('userPhone',v);}
 if(curChange=='phone'){U.phone=v;U.payPhone=v;myPhone=v;}
 if(curChange=='address'){U.addr=v;}
@@ -1612,15 +1722,14 @@ if(curChange=='pin'){U.payPin=v;U.pin=v;}
 if(curChange=='shopname'){U.shopName=v;U.shopChangedAt=Date.now();localStorage.setItem('js_shop_changed',Date.now());let s=document.getElementById('sellerShopName');if(s)s.innerText=v;}
 if(curChange=='location'){U.shopCity=v;U.shopLocChangedAt=Date.now();localStorage.setItem('js_shop_loc_changed',Date.now());}
 saveU();
-m.style.color='#2e7d32';m.innerText='Ho Gaya!';
+m.style.color='#2e7d32';m.innerText='Done!';
 setTimeout(()=>{fillSettings();render();goBack();},600);
 }
-function logoutUser(){
-  if(!confirm('Are you sure you want to Log Out?')) return;
+async function logoutUser(){
+  if(!await jsConfirm('Are you sure you want to Log Out?')) return;
   localStorage.removeItem('js_u');
   localStorage.removeItem('JS_UID');
   localStorage.removeItem('js_uid');
-  localStorage.removeItem('js_auth_uid');
   localStorage.removeItem('js_auth_uid');
   myUID = 'JS-' + Date.now().toString().slice(-6) + Math.floor(100 + Math.random()*900);
   localStorage.setItem('js_uid', myUID);
@@ -1630,9 +1739,38 @@ function logoutUser(){
   historyStack = ['signup'];
   showPage('signup');
 }
+let _homeOrder=[];
+let _homeShuffleTimer=null;
+function shuffleHomeOrder(){
+_homeOrder=products.map(function(p,i){return i;});
+for(let i=_homeOrder.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+let t=_homeOrder[i];_homeOrder[i]=_homeOrder[j];_homeOrder[j]=t;
+}
+}
+function renderHomeProducts(){
+let box=document.getElementById('products');
+if(!box)return;
+if(_homeOrder.length!=products.length)shuffleHomeOrder();
+box.innerHTML=_homeOrder.map(function(i){
+let p=products[i];
+if(!p)return '';
+return `<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name} ${p.brand?'- '+p.brand:''}</div><div class="p">Rs ${getDisplayPrice(p)} ${p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()?'<span style="font-size:11px;color:#888;text-decoration:line-through">Rs '+p.price+'</span>':''}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.seller||'Seller'}</div></div>`;
+}).join('');
+}
+function startHomeShuffle(){
+if(_homeShuffleTimer)return;
+shuffleHomeOrder();
+_homeShuffleTimer=setInterval(function(){
+if(currentPage!='home')return;
+if(!products.length)return;
+shuffleHomeOrder();
+renderHomeProducts();
+},15000);
+}
 function render(){
-let html="";products.forEach((p,i)=>{html+=`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name} ${p.brand?'- '+p.brand:''}</div><div class="p">Rs ${getDisplayPrice(p)} ${p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()?'<span style="font-size:11px;color:#888;text-decoration:line-through">Rs '+p.price+'</span>':''}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.seller||'Seller'}</div></div>`;});
-document.getElementById('products').innerHTML=html;document.getElementById('products2').innerHTML=products.map((p,i)=>`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${i})" style="flex:1">Add to Cart</button></div></div>`).join('');
+startHomeShuffle();
+renderHomeProducts();document.getElementById('products2').innerHTML=products.map((p,i)=>`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${i})" style="flex:1">Add to Cart</button></div></div>`).join('');
 let meBox=document.getElementById('meProducts');
 if(meBox)meBox.innerHTML=products.slice(0,10).map(p=>`<div class="card" onclick="openDetail(${products.indexOf(p)})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div class="s">${p.sold||''} | ${p.seller||'Seller'}</div></div>`).join('');
 updateUI();updateSeller();updateVoucherList();updateTrMsg();updateDots();renderFlash();
@@ -1687,20 +1825,20 @@ async function changeDP(input){
 let f=input.files[0];
 if(!f)return;
 input.value='';
-let step='photo choti karna';
+let step='making photo smaller';
 try{
 let small=await compressPhoto(f);
-step='R2 pe photo bhejna';
+step='sending photo';
 let url=await uploadToR2(small,'dp/'+myUID+'_'+Date.now()+'.jpg');
-if(!url){alert('R2 ne photo nahi li');return;}
-step='database me save karna';
+if(!url){alert('Photo was not accepted.');return;}
+step='saving to database';
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({dp:url})});
-if(!r.ok){alert('Database ne mana kiya: '+r.status);return;}
+if(!r.ok){alert('Database refused: '+r.status);return;}
 let oldDP=U.dp||'';
 U.dp=url;
 saveU();updateUI();fillSettings();renderQR();
 if(oldDP&&oldDP.includes('r2.dev')&&oldDP!=url){await deleteFromR2(oldDP);}
-}catch(e){alert('DP ruki yahan: '+step+' | '+e.message);}
+}catch(e){alert('Photo stopped here: '+step+' | '+e.message);}
 }
 function updateSeller(){
 document.getElementById('statProd').innerText=myProds.length;
@@ -1826,12 +1964,9 @@ let galleryItems='';
 if(p.videoUrl){galleryItems+=`<video src="${p.videoUrl}" controls playsinline style="width:100%;height:300px;object-fit:cover;flex:0 0 100%;scroll-snap-align:start;background:#000"></video>`;}
 imgs.forEach((im,gi)=>{galleryItems+=`<img src="${im}" style="width:100%;height:300px;object-fit:cover;flex:0 0 100%;scroll-snap-align:start">`;});
 if(!galleryItems){galleryItems=`<img src="${p.img}" style="width:100%;height:300px;object-fit:cover;flex:0 0 100%">`;}
-let dots='';
-let totalSlides=(p.videoUrl?1:0)+imgs.length;
-for(let d=0;d<totalSlides;d++){dots+=`<span style="width:7px;height:7px;border-radius:50%;background:${d==0?'#f00016':'#ddd'};display:inline-block"></span>`;}
 let stockTxt=(p.stock==null||p.stock=='')?'In Stock':(parseInt(p.stock)>0?('Stock: '+p.stock+' Available'):'Out Of Stock');
 let stockColor=(p.stock!=null&&parseInt(p.stock)<=0)?'#f00016':'#2e7d32';
-document.getElementById('detailBox').innerHTML=`<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch" id="detailGallery">${galleryItems}</div><div style="display:flex;gap:5px;justify-content:center;padding:8px 0 0">${dots}<span style="font-size:11px;color:#888;margin-left:6px">Swipe Left / Right</span></div><div class="box"><h3>${p.name}</h3><div class="p" style="color:#f00016;font-weight:bold;font-size:20px">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.cat||''}</div><div style="font-size:13px;line-height:22px;margin-top:10px;color:#333"><div><b>Category:</b> ${p.cat||'-'}</div><div><b>Brand:</b> ${p.brand||'-'}</div><div><b>Stock:</b> <span style="color:${stockColor};font-weight:bold">${stockTxt}</span></div><div style="margin-top:8px"><b>Description:</b><br>${p.desc||'No Description'}</div></div><div class="detail-buybar"><button onclick="addCart(${i})" style="background:white;color:#f00016;border:1.5px solid #f00016">Add To Cart</button><button onclick="buyNow(${i})" style="background:#f00016;color:white">Checkout</button></div></div><div class="box" onclick="openChat('${p.seller||'Seller'}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;color:${col}">${on}</div></div><div style="font-size:20px">💬</div></div></div>`;
+document.getElementById('detailBox').innerHTML=`<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none" id="detailGallery">${galleryItems}</div><div class="box"><h3>${p.name}</h3><div class="p" style="color:#f00016;font-weight:bold;font-size:20px">Rs ${getDisplayPrice(p)}</div><div class="s">⭐ 4.8 | ${p.sold} | ${p.cat||''}</div><div style="font-size:13px;line-height:22px;margin-top:10px;color:#333"><div><b>Category:</b> ${p.cat||'-'}</div><div><b>Brand:</b> ${p.brand||'-'}</div><div><b>Stock:</b> <span style="color:${stockColor};font-weight:bold">${stockTxt}</span></div><div style="margin-top:8px"><b>Description:</b><br>${p.desc||'No Description'}</div></div><div class="detail-buybar"><button onclick="addCart(${i})" style="background:white;color:#f00016;border:1.5px solid #f00016">Add To Cart</button><button onclick="buyNow(${i})" style="background:#f00016;color:white">Checkout</button></div></div><div class="box" onclick="openChat('${p.seller||'Seller'}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${sellerAvatar}</div><div style="flex:1"><b>${p.seller||'Seller'}</b><div style="font-size:11px;color:${col}">${on}</div></div><div style="font-size:20px">💬</div></div></div>`;
 document.getElementById('detailMore').innerHTML=products.filter((x,j)=>j!=i).slice(0,4).map((p,j)=>{let oi=products.indexOf(p);return `<div class="card" onclick="openDetail(${oi})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${oi})" style="flex:1">Add to Cart</button></div></div>`;}).join('');
 showPage('detail');
 }
@@ -1889,7 +2024,7 @@ inp.value='';if(btn) unlockBtn(btn,'Send');save();pushNotif('New Chat',curChat+'
 function renderQR(){
 let phone=U.payPhone||U.phone||'';
 setTxt('qrName',U.name||'Guest');
-setTxt('qrPhone',phone||'JS Pay Activate karo');
+setTxt('qrPhone',phone||'Activate JS Pay');
 setTxt('qrID','ID: '+myUID);
 let c=document.getElementById('qrCanvas');
 let box=document.createElement('div');
@@ -1897,10 +2032,10 @@ box.id='qrRealBox';
 box.style.cssText='width:210px;height:210px;background:white;border:1px solid #eee;border-radius:12px;display:flex;align-items:center;justify-content:center;margin:10px auto;padding:8px';
 if(c&&c.parentNode){c.parentNode.replaceChild(box,c);}
 else{box=document.getElementById('qrRealBox');if(box)box.innerHTML='';}
-if(!phone){box.innerHTML='<b style="color:#e60016;font-size:13px">Pehle JS Pay Activate karo</b>';return;}
+if(!phone){box.innerHTML='<b style="color:#e60016;font-size:13px">Please activate JS Pay first</b>';return;}
 new QRCode(box,{text:'JSPAY:'+phone+':'+myUID,width:194,height:194,correctLevel:QRCode.CorrectLevel.M});
 }
-function saveQR(){let box=document.getElementById('qrRealBox');if(!box){alert('Pehle QR kholo');return;}let img=box.querySelector('img');if(!img){alert('QR abhi bana nahi');return;}let a=document.createElement('a');a.download=myUID+'-QR.png';a.href=img.src;a.click();}
+function saveQR(){let box=document.getElementById('qrRealBox');if(!box){alert('Please open QR first.');return;}let img=box.querySelector('img');if(!img){alert('QR is not ready yet.');return;}let a=document.createElement('a');a.download=myUID+'-QR.png';a.href=img.src;a.click();}
 async function openCamera(){
 document.getElementById('scanBtn').style.background='#1a8cff';
 document.getElementById('qrPayBtn').style.background='transparent';
@@ -1914,7 +2049,7 @@ v.srcObject=qrStream;
 await v.play();
 let msg=document.getElementById('qrScanResult');
 if(msg)msg.innerText='';
-if(!window.BarcodeDetector){if(msg)msg.innerText='Is phone me Scan nahi hai, Number dal ke Transfer karo';return;}
+if(!window.BarcodeDetector){if(msg)msg.innerText='Scan is not available on this phone. Enter number to transfer.';return;}
 let det=new BarcodeDetector({formats:['qr_code']});
 let timer=setInterval(async()=>{
 try{
@@ -2021,7 +2156,7 @@ let trackId='TRK-'+Date.now().toString().slice(-8);
 let buyerLat=parseFloat(localStorage.getItem('js_buyer_lat')||'34.0151'),buyerLng=parseFloat(localStorage.getItem('js_buyer_lng')||'71.5249');
 let sellerLat=34.0151,sellerLng=71.5249;
 try{let m=(c.sellerLoc||U.shopCity||'').match(/q=(-?[\d.]+),(-?[\d.]+)/);if(m){sellerLat=parseFloat(m[1]);sellerLng=parseFloat(m[2]);}}catch(e){}
-JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,trackId:trackId,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc,lat:buyerLat,lng:buyerLng},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',sellerLat:sellerLat,sellerLng:sellerLng,buyerLat:buyerLat,buyerLng:buyerLng,courier:{name:selCourier.name,price:selCourier.price},courierStatus:'Courier Pickup Ke Liye Aa Raha Hai',payMethod:selPay,payStatus:isCOD?'Unpaid':'Pending',payExpireAt:payExpireAt,total:tot,status:firstStatus,tracking:[{status:'Order Placed',time:Date.now(),lat:sellerLat,lng:sellerLng,label:'Seller - Pickup'}],stars:0,createdAt:Date.now(),deliveredAt:0});
+JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,trackId:trackId,uid:uid,product:{id:c.id,name:c.name,img:c.img,imgs:(c.imgs||[]).slice(),videoUrl:c.videoUrl||'',price:getDisplayPrice(c),qty:qty},buyer:{uid:myUID,name:U.name,phone:phone,location:loc,lat:buyerLat,lng:buyerLng},seller:c.seller||'Seller',seller_uid:c.seller_uid||'',sellerLat:sellerLat,sellerLng:sellerLng,buyerLat:buyerLat,buyerLng:buyerLng,courier:{name:selCourier.name,price:selCourier.price},courierStatus:'Courier is coming for pickup',payMethod:selPay,payStatus:isCOD?'Unpaid':'Pending',payExpireAt:payExpireAt,total:tot,status:firstStatus,tracking:[{status:'Order Placed',time:Date.now(),lat:sellerLat,lng:sellerLng,label:'Seller - Pickup'}],stars:0,createdAt:Date.now(),deliveredAt:0});
 }
 saveJSOrders();
 let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';if(btn) unlockBtn(btn,'Place Order');lockOff();alert('Order Confirmed! Order No: '+orderNo);pushNotif('Order Confirmed','Order No: '+orderNo+' - Rs '+tot,Date.now(),{});pushNotif('New Order','Buyer: '+(U.name||'Guest')+' - Order No: '+orderNo,Date.now(),{});showPage('cart');renderJSOrders();
@@ -2051,18 +2186,27 @@ JS_ORDERS.push({id:orderNo+'-'+c.id,orderNo:orderNo,trackId:trackId,uid:uid,prod
 saveJSOrders();
 let remaining=[];cart.forEach((c,i)=>{if(!cartSel.includes(i))remaining.push(c);});cart=remaining;cartSel=[];cartQty={};appliedVoucher=null;voucherDiscount=0;save();renderCart();render();document.getElementById('orderMsg').style.display='block';alert('Order Confirmed! PIN Verified - Order No: '+orderNo);pushNotif('Order Confirmed','Order No: '+orderNo+' - Rs '+tot+' - PIN Verified',Date.now(),{});pushNotif('New Order','Buyer: '+(U.name||'Guest')+' - Order No: '+orderNo,Date.now(),{});showPage('cart');renderJSOrders();
 }
+let _depBaseDone=false;
 async function checkDepositApproved(){
 try{
+if(!U.logged)return;
 let r=await fetch(SUPABASE_URL+'/rest/v1/deposits?uid=eq.'+myUID+'&status=eq.approved&select=*',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
 let rows=await r.json();
-if(!rows||!rows.length)return;
+if(!Array.isArray(rows))return;
 let seen=[];
 try{seen=JSON.parse(localStorage.getItem('JS_DEP_SEEN')||'[]');}catch(e){seen=[];}
+if(!_depBaseDone){
+_depBaseDone=true;
+rows.forEach(x=>{let id=String(x.order_no||x.id);if(!seen.includes(id))seen.push(id);});
+localStorage.setItem('JS_DEP_SEEN',JSON.stringify(seen));
+await refreshBalance();
+return;
+}
 let fresh=rows.filter(x=>!seen.includes(String(x.order_no||x.id)));
 if(!fresh.length)return;
 fresh.forEach(x=>{
 seen.push(String(x.order_no||x.id));
-pushNotif('Deposit Approved','Rs '+x.amount+' - '+x.order_no,Date.now(),{});
+pushNotif('Deposit Approved','Status: Approved - Rs '+x.amount+' - '+x.order_no,Date.now(),{});
 });
 localStorage.setItem('JS_DEP_SEEN',JSON.stringify(seen));
 await refreshBalance();
@@ -2115,7 +2259,7 @@ showPage('branch');
 async function confirmBranchPickup(){
 let id=document.getElementById('branchOrderId').value;
 let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
-if(!selBranch){alert('Branch Select Karo');return;}
+if(!selBranch){alert('Please select a branch.');return;}
 let b=JS_BRANCH_DATA.find(x=>x.branch_name==selBranch)||{};
 o.branch=selBranch;o.originBranch=selBranch;o.currentBranch=selBranch;
 o.branchLat=b.lat||null;o.branchLng=b.lng||null;
@@ -2153,7 +2297,7 @@ await saveJSOrders(); renderToPayShip();
 
 async function courierMarkDelivered(id){
 let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
-if(o.courierStatus!=='Out For Delivery'){alert('Pehle Out For Delivery Karo');return;}
+if(o.courierStatus!=='Out For Delivery'){alert('Please mark Out For Delivery first.');return;}
 if(!await jsConfirm('Has the parcel been delivered?')) return;
 o.status='delivered';
 o.deliveredAt=Date.now();
@@ -2185,7 +2329,7 @@ let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
 if(!await jsConfirm('Complete this order?')){if(btn){btn.disabled=false;btn.innerText='Complete';}return;}
 await deleteJSOrder(id);
 renderPurchases();renderJSOrders();
-alert('Complete - Sab Khatam');
+alert('Complete. All done.');
 }
 function buyerToReceive(id){
 openTrackMap(id);
@@ -2216,7 +2360,7 @@ alert('Cancelled Refund Money');
 async function sellerCancelOrder(id){
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
 if(o.status=='to_receive'||o.status=='delivered'){alert('Cannot Cancel Now - Order Is In To Receive');return;}
-if(!confirm('Cancel This Order?')) return;
+if(!await jsConfirm('Cancel this order?')) return;
 let p=products.find(x=>String(x.id)===String(o.product.id));
 if(p){p.stock=(parseInt(p.stock||0)+parseInt(o.product.qty||1));await d1Save('products',p);}
 if(o.payStatus=='Paid'&&o.payMethod=='JS Pay Wallet'){
@@ -2233,7 +2377,7 @@ hist.unshift({text:'Refund - Order Cancelled By Seller - '+o.orderNo,amt:'+ Rs '
 pushNotif('Order Cancelled','Refund Rs '+amt+' - '+o.orderNo,Date.now(),{});
 }
 await deleteJSOrder(id);
-alert('Order Cancelled - Refund Auto Ho Gaya');
+alert('Order cancelled. Refund done automatically.');
 }
 async function renderToPayShip(){
 await loadBranches();
@@ -2288,7 +2432,7 @@ let qrCanvas=holder.querySelector('canvas');
 let qrImg=holder.querySelector('img');
 let qrSource=qrCanvas||qrImg;
 if(qrImg&&!qrCanvas&&!qrImg.complete){await new Promise(r=>{qrImg.onload=r;qrImg.onerror=r;});}
-if(!qrSource)throw new Error('QR nahi bana');
+if(!qrSource)throw new Error('QR was not made');
 let c=document.createElement('canvas');c.width=900;c.height=1250;
 let x=c.getContext('2d');x.fillStyle='white';x.fillRect(0,0,900,1250);
 x.fillStyle='#111';x.textAlign='center';
@@ -2301,11 +2445,11 @@ x.fillText('Buyer: '+o.buyer.name+' - '+o.buyer.phone,450,305);
 x.fillText('Total: Rs '+o.total,450,350);
 x.drawImage(qrSource,150,390,600,600);
 x.font='bold 26px Arial';x.fillText(o.id,450,1050);
-x.font='24px Arial';x.fillText('Courier Scan Karo Ya Ye ID Likho',450,1105);
+x.font='24px Arial';x.fillText('Courier, scan this or write this ID',450,1105);
 let dataUrl=c.toDataURL('image/png');
 holder.remove();
-if(window.JSApp&&JSApp.saveImage){JSApp.saveImage(dataUrl,'JS-Parcel-'+o.orderNo+'.png');showAppNotif('QR Gallery Me Save Ho Gaya');}
-else{let a=document.createElement('a');a.download='JS-Parcel-'+o.orderNo+'.png';a.href=dataUrl;document.body.appendChild(a);a.click();a.remove();showAppNotif('QR Save Ho Gaya');}
+if(window.JSApp&&JSApp.saveImage){JSApp.saveImage(dataUrl,'JS-Parcel-'+o.orderNo+'.png');showAppNotif('QR saved to gallery');}
+else{let a=document.createElement('a');a.download='JS-Parcel-'+o.orderNo+'.png';a.href=dataUrl;document.body.appendChild(a);a.click();a.remove();showAppNotif('QR saved');}
 }catch(e){showAppNotif('QR Save Fail: '+e.message);}
 }
 let depMethod='';
@@ -2315,7 +2459,7 @@ if(!box){
 box=document.createElement('div');
 box.id='depFrameBox';
 box.style.cssText='position:fixed;inset:0;background:#fff;z-index:99999;display:flex;flex-direction:column';
-box.innerHTML='<button onclick="closeDepositInApp()" style="padding:14px;font-size:16px;text-align:left">← Wapas</button><iframe id="depFrame" style="flex:1;border:0;width:100%"></iframe>';
+box.innerHTML='<button onclick="closeDepositInApp()" style="padding:14px;font-size:16px;text-align:left">← Back</button><iframe id="depFrame" style="flex:1;border:0;width:100%"></iframe>';
 document.body.appendChild(box);
 }
 box.style.display='flex';
@@ -2344,10 +2488,10 @@ let r2=await fetch(SUPABASE_URL+'/rest/v1/transactions',{method:'POST',headers:h
 if(!r2.ok)throw new Error('transaction');
 }catch(e){
 if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Submit';}
-alert('Data nahi gaya, dobara Submit karo');
+alert('Data was not sent. Please submit again.');
 lockOff();return;
 }
-hist.unshift({text:'Deposit - '+depMethod+' - '+orderNo,amt:'+ Rs '+amt,created:new Date().toISOString()});
+hist.unshift({text:'Deposit - '+depMethod+' - '+orderNo+' - Status: Pending',amt:'Rs '+amt,created:new Date().toISOString()});
 save();
 if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Submit';}
 lockOff();
@@ -2364,7 +2508,7 @@ el.innerHTML='Checking number...';
 try{
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?phone=eq.'+encodeURIComponent(n)+'&select=name,uid',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
 let rows=await r.json();
-el.innerHTML=(rows&&rows[0])?rows[0].name:'Ye Number JS Pay pe nahi hai';
+el.innerHTML=(rows&&rows[0])?rows[0].name:'This number is not on JS Pay';
 }catch(e){el.innerHTML='';}
 }
 let trReceiver=null;
@@ -2383,8 +2527,8 @@ if(trMethod=='jspay'){
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?phone=eq.'+encodeURIComponent(num)+'&select=*',{headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY}});
 let rows=await r.json();
 trReceiver=(rows&&rows[0])?rows[0]:null;
-if(!trReceiver)throw new Error('Ye Number JS Pay pe nahi hai');
-if(trReceiver.uid==myUID)throw new Error('Apne Number pe nahi bhej sakte');
+if(!trReceiver)throw new Error('This number is not on JS Pay');
+if(trReceiver.uid==myUID)throw new Error('You cannot send to your own number');
 setHtml('tcDP',trReceiver.dp?`<img src="${trReceiver.dp}">`:(trReceiver.name||'G')[0].toUpperCase());
 setTxt('tcName',trReceiver.name||'-');
 setTxt('tcID','ID: '+(trReceiver.uid||'-'));
@@ -2406,7 +2550,7 @@ let pa=document.getElementById('pinPayAmount'); if(pa) pa.innerText = 'Rs '+amt;
 showPage('transfer-confirm');
 }catch(e){
 if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Submit';}
-alert(e.message||'Data nahi gaya');
+alert(e.message||'Data was not sent');
 }
 }
 function pinTyping(v){
@@ -2568,7 +2712,7 @@ document.getElementById('trPending').innerHTML=p.length?p.map(x=>`<div class="hi
 document.getElementById('trConfirmed').innerHTML=c.length?c.map(x=>`<div class="hist-item"><span>${x.method} - ${x.to}</span><b>Rs ${x.amt} - ${x.status=='Rejected'?'Rejected':'Approved'}</b></div>`).join(''):'No confirmed transfer';
 let b=document.getElementById('msgBadge');if(b){let total=p.length;if(total>0){b.style.display='flex';b.innerText=total;}else{b.style.display='none';}}
 }
-function openSellerPage(p){showPage(p);if(p=='seller-live'){let sel=document.getElementById('liveProduct');sel.innerHTML='<option value="">Live Me Konsa Product Bechna Hai?</option>'+myProds.map((x)=>`<option value="${x.id}">${x.name} - Rs ${getDisplayPrice(x)}</option>`).join('');checkFbLiveConnected();}if(p=='seller-products'||p=='seller-orders'||p=='seller-vouchers'){updateSeller();updateVoucherList();}}
+function openSellerPage(p){showPage(p);if(p=='seller-live'){let sel=document.getElementById('liveProduct');sel.innerHTML='<option value="">Which product do you want to sell live?</option>'+myProds.map((x)=>`<option value="${x.id}">${x.name} - Rs ${getDisplayPrice(x)}</option>`).join('');checkFbLiveConnected();}if(p=='seller-products'||p=='seller-orders'||p=='seller-vouchers'){updateSeller();updateVoucherList();}}
 function showSellerTab(n){let m={1:'seller-add',2:'seller-products',3:'seller-orders',4:'seller-vouchers',5:'seller-live'};openSellerPage(m[n]||'seller-add');}
 let sellerLiveStream=null;
 async function checkFbLiveConnected(){
@@ -2581,28 +2725,28 @@ else{btn.style.display='block';if(box)box.style.display='none';}
 }catch(e){btn.style.display='block';}
 }
 async function connectFbLive(){
-if(!window.FB){alert('Internet Check Karo');return;}
+if(!window.FB){alert('Please check your internet.');return;}
 try{FB.init({appId:"PASTE_YOUR_FACEBOOK_APP_ID_HERE",cookie:true,xfbml:false,version:'v19.0'});}catch(e){}
 FB.login(async function(res){
-if(!res.authResponse){alert('Facebook Connect Cancel');return;}
+if(!res.authResponse){alert('Facebook connect was cancelled.');return;}
 try{
 let token=res.authResponse.accessToken;
 let r=await fetch('https://graph.facebook.com/v19.0/me/accounts?access_token='+token);
 let j=await r.json();let page=j.data&&j.data[0];
-if(!page){alert('Pehle Facebook Page Banao');return;}
+if(!page){alert('Please make a Facebook Page first.');return;}
 await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({fb_page_id:page.id,fb_page_token:page.access_token,fb_live_connected:true})});
 U.fbLiveConnected=true;
 document.getElementById('fbConnectBtn').style.display='none';document.getElementById('liveStartBox').style.display='block';
-alert('Facebook Live Connect Ho Gaya - Ab Dobara Nahi Karna Parega');
-}catch(e){alert('Connect Fail - Dobara Dabao');}
+alert('Facebook Live is connected. You will not need to do this again.');
+}catch(e){alert('Connect failed. Please tap again.');}
 },{scope:'pages_manage_posts,pages_read_engagement,publish_video'});
 }
 async function startSellerLive(){
-if(!U.fbLiveConnected){await checkFbLiveConnected();if(!U.fbLiveConnected){alert('Pehle Facebook Connect Karo');return;}}
+if(!U.fbLiveConnected){await checkFbLiveConnected();if(!U.fbLiveConnected){alert('Please connect Facebook first.');return;}}
 let id=document.getElementById('liveProduct').value;
-if(!id){alert('Pehle Product Select Karo');return;}
+if(!id){alert('Please select a product first.');return;}
 let v=document.getElementById('sellerLiveVideo');if(!v)return;
-try{sellerLiveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});v.style.display='block';v.srcObject=sellerLiveStream;await v.play();}catch(e){alert('Camera Permission Do');return;}
+try{sellerLiveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});v.style.display='block';v.srcObject=sellerLiveStream;await v.play();}catch(e){alert('Please allow camera permission.');return;}
 let p=myProds.find(x=>String(x.id)===String(id));if(!p)return;
 p.isLive=true;p.liveTitle='Live Sale';p.liveStartedAt=Date.now();p.likes=0;p.views=0;
 let gp=products.find(x=>String(x.id)===String(id));if(gp){gp.isLive=true;gp.liveTitle='Live Sale';gp.liveStartedAt=Date.now();gp.likes=0;gp.views=0;}
@@ -2622,7 +2766,7 @@ products.forEach(p=>{if(p.seller===myId){p.isLive=false;p.liveTitle='';p.liveSta
 if(pid){liveComments[pid]=[];liveLikesCount[pid]=0;liveJoinedIds[pid]={};leaveLive(pid);}
 liveComments={};liveLikesCount={};liveJoined={};liveJoinedIds={};curLiveId='';
 save();renderLive();
-let st=document.getElementById('liveStatus');if(st)st.innerText='Live End Ho Gaya - Sab Clean';
+let st=document.getElementById('liveStatus');if(st)st.innerText='Live ended. All clean.';
 }
 function openGallery(id){let old=document.getElementById(id);let n=old.cloneNode(true);old.parentNode.replaceChild(n,old);n.click();}
 let compressedImgs=[];
@@ -2645,15 +2789,15 @@ if(oldUrl&&oldUrl.includes('r2.dev')){ await deleteFromR2(oldUrl); }
 let localUrl=URL.createObjectURL(f);
 compressedImgs[idx]=localUrl;
 document.getElementById('picPreview').innerHTML=compressedImgs.filter(Boolean).map(u=>`<img src="${u}">`).join('');
-document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Upload ho raha hai...';
+document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Uploading...';
 try{
 let smallFile=await compressPhoto(f);
 let url=await uploadToR2(smallFile,'js-media/'+myUID+'_'+Date.now()+'_'+idx+'.jpg');
 compressedImgs[idx]=url;
 document.getElementById('picPreview').innerHTML=compressedImgs.filter(Boolean).map(u=>`<img src="${u}">`).join('');
-document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Upload ho gaya';
+document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Uploaded';
 }catch(e){
-document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Upload Fail - Net check karo';
+document.getElementById('picCount').innerText=compressedImgs.filter(Boolean).length+' / 4 Photos | Upload failed. Check internet.';
 }
 inp.value='';
 }
@@ -2664,12 +2808,12 @@ let dur=await new Promise(r=>{let v=document.createElement('video');v.preload='m
 if(dur>15){showAppNotif('Video Is Large Just 15 Second video: '+Math.round(dur)+' Second');inp.value='';return;}
 if(selVideoUrl&&selVideoUrl.includes('r2.dev')){ await deleteFromR2(selVideoUrl); }
 selVideoUrl=URL.createObjectURL(f);
-document.getElementById('videoInfo').innerHTML='Video Select ho gaya | Upload ho raha hai...';
+document.getElementById('videoInfo').innerHTML='Video selected | Uploading...';
 try{
 selVideoUrl=await uploadToR2(f,'js-media/'+myUID+'_'+Date.now()+'.mp4');
-document.getElementById('videoInfo').innerHTML='Video Upload ho gaya | 1 / 1';
+document.getElementById('videoInfo').innerHTML='Video uploaded | 1 / 1';
 }catch(e){
-document.getElementById('videoInfo').innerHTML='Video Select ho gaya | Upload Fail - Net check karo';
+document.getElementById('videoInfo').innerHTML='Video selected | Upload failed. Check internet.';
 }
 inp.value='';
 }
@@ -2839,7 +2983,7 @@ o.payStatus='Paid';o.status='to_ship';o.payExpireAt=0;
 saveJSOrders();renderJSOrders();renderToPayShip();
 alert('Payment Successful - PIN Verified - Moved To Ship');
 pushNotif('Payment Successful','Order No: '+o.orderNo+' - Rs '+o.total+' - Moved To Ship',Date.now(),{});
-pushNotif('New Order Paid','Buyer Ne Pay Kar Diya - '+o.orderNo,Date.now(),{});
+pushNotif('New Order Paid','Buyer has paid - '+o.orderNo,Date.now(),{});
 }
 async function autoDeleteDelivered(){
   let now=Date.now(); let changed=false;
@@ -2872,14 +3016,14 @@ function buyerRefundOrder(id){
   let o=JS_ORDERS.find(x=>x.id==id); if(!o) return;
   showPage('refundchat');
   document.getElementById('refundOrderId').value=id;
-  document.getElementById('refundChatBox').innerHTML='<div class="chat-bubble chat-other">Refund Chat - Order '+o.orderNo+'<br>Shikayat likhen + 2 Photo dalen</div>';
+  document.getElementById('refundChatBox').innerHTML='<div class="chat-bubble chat-other">Refund Chat - Order '+o.orderNo+'<br>Write your complaint and add 2 photos</div>';
 }
 async function submitRefundChat(btn){
 let id=document.getElementById('refundOrderId').value;
 let txt=document.getElementById('refundChatInput').value.trim();
 let files=[...document.getElementById('refundPhotos').files];
-if(!txt)return alert('Complain likhen');
-if(files.length<2)return alert('2 Picture zaroori hain');
+if(!txt)return alert('Please write your complaint.');
+if(files.length<2)return alert('2 pictures are required.');
 if(btn){btn.disabled=true;btn.innerText='Processing...';}
 let o=JS_ORDERS.find(x=>x.id==id);if(!o)return;
 let photos=[];
@@ -2942,7 +3086,7 @@ async function openChatWithClean(chatId){
     let last = msgs[msgs.length-1].time || 0;
     if(Date.now() - last > 7*24*60*60*1000){
       localStorage.removeItem(_chatId);
-      alert('Chat 7 Din purani thi, Clean ho gayi');
+      alert('Chat was 7 days old and has been cleaned.');
       return;
     }
   }
@@ -3231,7 +3375,7 @@ setInterval(checkNotifEvents,10000);
 setInterval(()=>{if(currentPage=='notif'&&!_ntLoading)renderNotifications();},30000);
 let _notifSwiped=false;
 async function getBuyerAddressFromMap(){
-  if(!navigator.geolocation){ alert('Location On karo'); return; }
+  if(!navigator.geolocation){ alert('Please turn on location.'); return; }
   navigator.geolocation.getCurrentPosition(async (p)=>{
     let lat=p.coords.latitude, lng=p.coords.longitude;
     localStorage.setItem('js_buyer_lat',lat);
@@ -3242,7 +3386,7 @@ async function getBuyerAddressFromMap(){
     try{await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({address:fullAddr})});}catch(e){}
     fillSettings();render();
     alert('Address Saved - Google Map');
-  },()=>{alert('Location Permission');});
+  },()=>{alert('Please allow location permission.');});
 }
 // ===== APP NOTIF + SHOPPEE CHOKI SOUND - SAB ERROR YAHIN AAYEGA =====
 let _chokiAudio=new Audio('https://raw.githubusercontent.com/jsmart290/jsmart-app/main/choki.mp3');
@@ -3264,10 +3408,23 @@ box.innerHTML=`<div style="width:36px;height:36px;background:#e60016;border-radi
 document.body.appendChild(box);
 setTimeout(()=>{if(box) box.remove();},4000);
 }
-// ===== SIRF CHOKI - 1 DAFA =====
+// ===== APNA ALERT - WEBSITE KA NAAM NAHI AYEGA =====
 window.alert=function(msg){
 playChoki();
 try{pushNotif('JS Mart',msg,Date.now(),{});}catch(e){}
+let box=document.getElementById('jsConfirmBox');
+if(!box){showAppNotif(msg);return;}
+document.getElementById('jsConfirmText').innerText=msg;
+let yes=document.getElementById('jsConfirmYes');
+let no=document.getElementById('jsConfirmNo');
+yes.innerText='OK';
+no.style.display='none';
+box.style.display='flex';
+yes.onclick=function(){
+box.style.display='none';
+yes.innerText='OK';
+no.style.display='block';
+};
 };
 // Koi Bhi JS Error Aaye - App Me Notification + Choki
 window.onerror=function(msg){
@@ -3278,7 +3435,7 @@ return true;
 };
 window.addEventListener('unhandledrejection',function(e){
 playChoki();
-showAppNotif('Error: '+(e.reason&&e.reason.message?e.reason.message:'Kuch Ghalat Hua'));
+showAppNotif('Error: '+(e.reason&&e.reason.message?e.reason.message:'Something went wrong'));
 });
 
 // ===== CHAT FIX - UID SE, NAAM SE NAHI =====
@@ -3356,11 +3513,11 @@ renderChatsList();renderSellerChatsList();
 function chatRelease(){clearTimeout(window._chatTimer);}
 function renderChatsList(){
 let keys=Object.keys(chats).filter(k=>k&&k!='undefined');
-document.getElementById('chatsList').innerHTML=keys.length?keys.map(k=>`<div class="box" ontouchstart="chatPress('${k}','buyer')" ontouchend="chatRelease()" onclick="if(_chatLong){_chatLong=false;return;}openChat('${k}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${chatDP(k,'buyer')}</div><div style="flex:1"><b>${k}</b><div style="font-size:11px;color:#666">Seller • Chat • Dabaye Rakho Delete Ke Liye</div></div><div>></div></div></div>`).join(''):'<div class="box">No chat yet</div>';
+document.getElementById('chatsList').innerHTML=keys.length?keys.map(k=>`<div class="box" ontouchstart="chatPress('${k}','buyer')" ontouchend="chatRelease()" onclick="if(_chatLong){_chatLong=false;return;}openChat('${k}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${chatDP(k,'buyer')}</div><div style="flex:1"><b>${k}</b><div style="font-size:11px;color:#666">Seller • Chat • Press and hold to delete</div></div><div>></div></div></div>`).join(''):'<div class="box">No chat yet</div>';
 }
 function renderSellerChatsList(){
 let keys=Object.keys(sellerChats).filter(k=>k&&k!='undefined');
-document.getElementById('sellerChatsList').innerHTML=keys.length?keys.map(k=>`<div class="box" ontouchstart="chatPress('${k}','seller')" ontouchend="chatRelease()" onclick="if(_chatLong){_chatLong=false;return;}openSellerChat('${k}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${chatDP(k,'seller')}</div><div style="flex:1"><b>${k}</b><div style="font-size:11px;color:#666">Buyer • Chat • Dabaye Rakho Delete Ke Liye</div></div><div>></div></div></div>`).join(''):'<div class="box">No chat yet</div>';
+document.getElementById('sellerChatsList').innerHTML=keys.length?keys.map(k=>`<div class="box" ontouchstart="chatPress('${k}','seller')" ontouchend="chatRelease()" onclick="if(_chatLong){_chatLong=false;return;}openSellerChat('${k}')"><div style="display:flex;align-items:center;gap:10px"><div class="dp" style="overflow:hidden;padding:0">${chatDP(k,'seller')}</div><div style="flex:1"><b>${k}</b><div style="font-size:11px;color:#666">Buyer • Chat • Press and hold to delete</div></div><div>></div></div></div>`).join(''):'<div class="box">No chat yet</div>';
 }
 async function sendChatMsg(){
 if(_sendingChat)return;
@@ -3406,7 +3563,7 @@ if(sp[2])sp[2].innerText=c;
 <div id="page-topay" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Pay</b></div><div id="toPayList" class="box"></div></div>
 <div id="page-toship" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Ship</b></div><div id="toShipList" class="box"></div></div>
 <div id="page-toreceive" class="page"><div class="head2"><button onclick="goBack()">←</button><b>To Receive</b></div><div id="toReceiveList" class="box"></div></div>
-<div id="page-refundchat" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Refund Chat</b></div><div class="box"><input type="hidden" id="refundOrderId"><div id="refundChatBox"></div><input id="refundChatInput" placeholder="Shikayat likhen..."><input id="refundPhotos" type="file" accept="image/*" multiple><button onclick="submitRefundChat(this)">Submit Refund</button></div></div>
+<div id="page-refundchat" class="page"><div class="head2"><button onclick="goBack()">←</button><b>Refund Chat</b></div><div class="box"><input type="hidden" id="refundOrderId"><div id="refundChatBox"></div><input id="refundChatInput" placeholder="Write your complaint..."><input id="refundPhotos" type="file" accept="image/*" multiple><button onclick="submitRefundChat(this)">Submit Refund</button></div></div>
 <div id="page-receipt" class="page">
   <div class="head2"><button onclick="goBack()">←</button><b>Transaction Receipt</b></div>
   <div class="box" id="receiptBox" style="text-align:center;padding:20px;background:#ffffff">
