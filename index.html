@@ -246,18 +246,39 @@ button:active{transform:scale(.97)}
 <div class="section"><h3>For You - Daily Discover</h3><div class="grid" id="products"></div></div>
 </div>
 
+<!-- SEARCH RESULT PAGE -->
+<div id="page-searchresult" class="page" style="background:#f5f5f5;min-height:100vh">
+<div style="background:white;padding:12px;display:flex;align-items:center;gap:10px">
+<button onclick="goBack()" style="background:none;border:none;color:#f00016;font-size:26px;padding:0">←</button>
+<div onclick="showPage('search');setTimeout(()=>document.getElementById('searchAIInput').focus(),100)" style="flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid #f00016;border-radius:10px;padding:11px 12px;min-width:0">
+<span id="srQuery" style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></span>
+</div>
+<button id="srLocalBtn" onclick="toggleSrLocal()" style="background:#f5f5f5;border:none;border-radius:10px;padding:11px 12px;font-size:14px">❤️ Local</button>
+<button onclick="toggleSrSort()" style="background:none;border:none;color:#f00016;font-size:20px;padding:0">⇅</button>
+</div>
+<div style="background:white;padding:0 12px 12px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none">
+<button class="sr-chip" data-f="today" onclick="toggleSrFilter('today')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:8px;padding:10px 14px;font-size:14px">Get by Today ⌄</button>
+<button class="sr-chip" data-f="promo" onclick="toggleSrFilter('promo')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:8px;padding:10px 14px;font-size:14px">Promo XTRA+</button>
+<button class="sr-chip" data-f="mall" onclick="toggleSrFilter('mall')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:8px;padding:10px 14px;font-size:14px">Mall</button>
+<button onclick="alert('Filter jald araha hai')" style="flex:0 0 auto;background:white;border:none;border-left:1px solid #eee;padding:6px 10px;color:#f00016;font-size:13px">⧩<br>Filter</button>
+</div>
+<div style="background:white;margin-top:8px;padding:14px;text-align:right;color:#666;font-size:14px">More Shops <span style="color:#bbb">›</span></div>
+<div style="padding:10px"><div class="grid" id="srGrid"></div></div>
+</div>
 <!-- SEARCH AI PAGE -->
 <div id="page-search" class="page" style="background:white;min-height:100vh">
-<div style="display:flex;align-items:center;gap:8px;padding:12px">
-<button onclick="goBack()" style="background:none;border:none;color:#f00016;font-size:26px;padding:0 4px">←</button>
-<div style="flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid #f00016;border-radius:10px;padding:4px 4px 4px 12px">
-<input id="searchAIInput" type="search" enterkeyhint="search" placeholder="Search in JS Mart..." style="flex:1;border:none;outline:none;font-size:15px;min-width:0" oninput="doAISearch()" onkeydown="if(event.key=='Enter'){event.preventDefault();doAISearch(true);this.blur();}">
+<div style="padding:12px">
+<div style="display:flex;align-items:center;gap:8px;border:1.5px solid #f00016;border-radius:10px;padding:4px 4px 4px 12px">
+<input id="searchAIInput" type="text" enterkeyhint="search" placeholder="Search in JS Mart..." style="flex:1;border:none;outline:none;font-size:15px;min-width:0" oninput="doAISearch()" onkeydown="if(event.key=='Enter'){event.preventDefault();doAISearch(true);this.blur();}">
+<span id="searchClear" onclick="clearSearchAI()" style="display:none;color:#888;font-size:18px;padding:0 4px;cursor:pointer">✕</span>
 <button onclick="doAISearch(true)" style="background:#f00016;color:white;border:none;border-radius:20px;padding:9px 20px;font-weight:bold">Search</button>
 </div>
 </div>
-<div id="aiChips" style="padding:0 12px"></div>
-<div style="padding:14px 12px 8px"><b style="font-size:17px">Search Suggestions</b><div id="aiResult" style="font-size:12px;color:#888;margin-top:3px"></div></div>
+<div id="aiNames"></div>
+<div id="searchSuggestBox">
+<div style="padding:14px 12px 8px"><b style="font-size:17px" id="searchHead">Search Suggestions</b><div id="aiResult" style="font-size:12px;color:#888;margin-top:3px"></div></div>
 <div style="padding:0 12px"><div class="grid" id="searchGrid"></div></div>
+</div>
 </div>
 
 <!-- FLASH SALE PAGE -->
@@ -1148,13 +1169,15 @@ if(dist<=allow)best=Math.max(best,60-dist*10);
 });
 return best;
 }
-function doAISearch(fromButton){
-let q=_normTxt(document.getElementById('searchAIInput').value);
-let grid=document.getElementById('searchGrid');
-let res=document.getElementById('aiResult');
-let chips=document.getElementById('aiChips');
+function clearSearchAI(){
+let inp=document.getElementById('searchAIInput');
+inp.value='';
+doAISearch();
+inp.focus();
+}
+function _searchList(q){
 let list=products.map(function(p,i){return {p:p,i:i,score:0};});
-if(q){
+if(!q)return list;
 let qWords=q.split(' ');
 list.forEach(function(x){
 let words=_normTxt(x.p.name+' '+(x.p.brand||'')+' '+(x.p.cat||'')).split(' ');
@@ -1163,13 +1186,36 @@ qWords.forEach(function(qw){total+=_wordMatch(qw,words);});
 x.score=total/qWords.length;
 if(_normTxt(x.p.name).includes(q))x.score+=50;
 });
-list=list.filter(function(x){return x.score>=35;}).sort(function(a,b){return b.score-a.score;});
+return list.filter(function(x){return x.score>=35;}).sort(function(a,b){return b.score-a.score;});
 }
-let chipNames=[];
-list.slice(0,6).forEach(function(x){if(!chipNames.includes(x.p.name))chipNames.push(x.p.name);});
-chips.innerHTML=chipNames.map(function(n){
-return '<span class="chip" onclick="aiQuick(this.innerText)">'+n+'</span>';
-}).join('');
+function doAISearch(showProducts){
+let raw=document.getElementById('searchAIInput').value;
+let q=_normTxt(raw);
+let grid=document.getElementById('searchGrid');
+let res=document.getElementById('aiResult');
+let names=document.getElementById('aiNames');
+let box=document.getElementById('searchSuggestBox');
+let head=document.getElementById('searchHead');
+document.getElementById('searchClear').style.display=raw?'block':'none';
+let list=_searchList(q);
+if(q&&showProducts){openSearchResult(raw);return;}
+if(q&&!showProducts){
+box.style.display='none';
+let seen=[];
+let rows=[];
+list.forEach(function(x){
+if(seen.includes(x.p.name))return;
+seen.push(x.p.name);
+rows.push(x.p.name);
+});
+names.innerHTML=rows.length?rows.slice(0,10).map(function(n){
+return '<div onclick="aiQuick(this.dataset.name)" data-name="'+n.replace(/"/g,'&quot;')+'" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #f2f2f2;cursor:pointer;font-size:15px;color:#222"><span style="color:#bbb">⌕</span><span>'+n+'</span></div>';
+}).join(''):'<div style="padding:30px 16px;color:#888;text-align:center">No name found</div>';
+return;
+}
+names.innerHTML='';
+box.style.display='block';
+head.innerText=q?raw:'Search Suggestions';
 res.innerText=q?(list.length?list.length+' products found':'No product found. Try another name.'):'';
 grid.innerHTML=list.length?list.map(function(x){
 return '<div onclick="openDetail('+x.i+')" style="background:white;border:1px solid #eee;border-radius:12px;padding:10px;text-align:center;cursor:pointer">'
@@ -1180,6 +1226,62 @@ return '<div onclick="openDetail('+x.i+')" style="background:white;border:1px so
 function aiQuick(t){
 document.getElementById('searchAIInput').value=t;
 doAISearch(true);
+}
+let _srQuery='';
+let _srFilter='';
+let _srLocal=false;
+let _srSort=0;
+function openSearchResult(q){
+_srQuery=q;
+_srFilter='';
+_srLocal=false;
+_srSort=0;
+document.getElementById('srQuery').innerText=q;
+showPage('searchresult');
+renderSearchResult();
+}
+function toggleSrFilter(f){
+_srFilter=(_srFilter==f?'':f);
+renderSearchResult();
+}
+function toggleSrLocal(){
+_srLocal=!_srLocal;
+renderSearchResult();
+}
+function toggleSrSort(){
+_srSort=_srSort==1?-1:1;
+renderSearchResult();
+}
+function renderSearchResult(){
+document.querySelectorAll('.sr-chip').forEach(function(b){
+let on=b.dataset.f==_srFilter;
+b.style.background=on?'#ffe9ea':'#f5f5f5';
+b.style.color=on?'#f00016':'#222';
+b.style.fontWeight=on?'bold':'normal';
+});
+let lb=document.getElementById('srLocalBtn');
+lb.style.background=_srLocal?'#ffe9ea':'#f5f5f5';
+lb.style.color=_srLocal?'#f00016':'#222';
+let list=_searchList(_normTxt(_srQuery));
+if(_srFilter=='promo')list=list.filter(function(x){return (x.p.oldPrice||x.p.mrp||0)>getDisplayPrice(x.p)||x.p.flashPrice;});
+if(_srFilter=='mall')list=list.filter(function(x){return x.p.sellerVerified||x.p.isMall;});
+if(_srLocal&&currentUser&&currentUser.city)list=list.filter(function(x){return (x.p.city||x.p.sellerCity||'')==currentUser.city;});
+if(_srSort)list=list.slice().sort(function(a,b){return _srSort*(getDisplayPrice(a.p)-getDisplayPrice(b.p));});
+let grid=document.getElementById('srGrid');
+grid.innerHTML=list.length?list.map(function(x){
+let p=x.p;
+let price=getDisplayPrice(p);
+let old=p.oldPrice||p.mrp||0;
+let off=old>price?Math.round((old-price)/old*100):0;
+return '<div onclick="openDetail('+x.i+')" style="background:white;border-radius:10px;overflow:hidden;cursor:pointer">'
++'<img src="'+p.img+'" style="width:100%;height:175px;object-fit:cover;display:block;background:#eee">'
++'<div style="padding:9px">'
++'<div style="font-size:14px;line-height:19px;height:38px;overflow:hidden"><span style="background:#f00016;color:white;font-size:11px;font-weight:bold;padding:2px 6px;border-radius:4px">Star+</span> '+p.name+'</div>'
++'<div style="color:#f00016;font-size:18px;font-weight:bold;margin-top:6px">Rs '+price+(off?' <span style="font-size:12px;background:#ffe9ea;padding:2px 5px;border-radius:4px">-'+off+'%</span>':'')+'</div>'
++'<div style="font-size:12px;color:#666;margin-top:7px"><span style="background:#fff7e0;padding:3px 6px;border-radius:4px">⭐ '+(p.rating||'4.8')+'</span> | '+(p.sold||'0 sold')+'</div>'
++'<div style="font-size:12px;color:#0a8a7a;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🚚 '+(p.deliveryDays||'3-6 Days')+' <span style="color:#999">| 📍 '+(p.city||p.sellerCity||'Pakistan')+'</span></div>'
++'</div></div>';
+}).join(''):'<div style="grid-column:1/3;text-align:center;color:#888;padding:50px 10px">Is name ka product nahi mila</div>';
 }
 function getDisplayPrice(p){if(p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()){return p.flashPrice;}return p.price;}
 function sellerDP(name){return name? name[0].toUpperCase():'S';}
