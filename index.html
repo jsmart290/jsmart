@@ -246,6 +246,45 @@ button:active{transform:scale(.97)}
 <div class="section"><h3>For You - Daily Discover</h3><div class="grid" id="products"></div></div>
 </div>
 
+<!-- JS DRAMA PAGE -->
+<div id="page-drama" class="page" style="background:#f5f5f5;min-height:100vh">
+<div style="background:white;padding:12px;display:flex;align-items:center;gap:10px">
+<button onclick="goBack()" style="background:none;border:none;color:#f00016;font-size:26px;padding:0">←</button>
+<b style="color:#f00016;font-size:19px">JS Drama & Movies</b>
+</div>
+<div style="background:white;padding:0 12px 12px">
+<div style="display:flex;align-items:center;gap:8px;border:1.5px solid #f00016;border-radius:10px;padding:4px 4px 4px 12px">
+<input id="dramaSearch" type="text" enterkeyhint="search" placeholder="Drama ya Film ka name likho..." style="flex:1;border:none;outline:none;font-size:15px;min-width:0" onkeydown="if(event.key=='Enter'){event.preventDefault();searchDrama(this.value);this.blur();}">
+<button onclick="searchDrama(document.getElementById('dramaSearch').value)" style="background:#f00016;color:white;border:none;border-radius:20px;padding:9px 20px;font-weight:bold">Search</button>
+</div>
+<div style="display:flex;gap:8px;margin-top:12px;overflow-x:auto;scrollbar-width:none">
+<button class="drama-chip" onclick="dramaCat(this,'pakistani drama episode')" style="flex:0 0 auto;background:#ffe9ea;color:#f00016;border:none;border-radius:20px;padding:9px 16px;font-weight:bold">Pakistani Drama</button>
+<button class="drama-chip" onclick="dramaCat(this,'pakistani film full movie urdu')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:20px;padding:9px 16px">Pakistani Film</button>
+<button class="drama-chip" onclick="dramaCat(this,'indian film full movie hindi')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:20px;padding:9px 16px">Indian Film</button>
+<button class="drama-chip" onclick="dramaCat(this,'hollywood movie urdu dubbed full')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:20px;padding:9px 16px">Hollywood Urdu</button>
+<button class="drama-chip" onclick="dramaCat(this,'punjabi film full movie')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:20px;padding:9px 16px">Punjabi Film</button>
+<button class="drama-chip" onclick="dramaCat(this,'indian drama episode hindi')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:20px;padding:9px 16px">Indian Drama</button>
+<button class="drama-chip" onclick="dramaCat(this,'turkish drama urdu dubbed episode')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:20px;padding:9px 16px">Turkish Urdu</button>
+<button class="drama-chip" onclick="dramaCat(this,'cartoon urdu full episode')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:20px;padding:9px 16px">Cartoon</button>
+<button class="drama-chip" onclick="dramaCat(this,'pakistani drama short scene')" style="flex:0 0 auto;background:#f5f5f5;border:none;border-radius:20px;padding:9px 16px">Short Scene</button>
+</div>
+</div>
+<div style="padding:10px"><div id="dramaGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"></div></div>
+</div>
+<div id="dramaPlayer" style="display:none;position:fixed;inset:0;background:black;z-index:9999;flex-direction:column">
+<div style="display:flex;align-items:center;gap:10px;padding:12px">
+<button onclick="closeDramaPlayer()" style="background:none;border:none;color:white;font-size:26px;padding:0">←</button>
+<div id="dramaTitle" style="color:white;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+</div>
+<div style="flex:1;display:flex;align-items:center"><iframe id="dramaFrame" style="width:100%;aspect-ratio:16/9;border:none;background:black" allow="autoplay;encrypted-media;fullscreen" allowfullscreen></iframe></div>
+<div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 12px 28px">
+<button onclick="dramaVol(-20)" style="background:#222;color:white;border:none;border-radius:50%;width:48px;height:48px;font-size:18px">🔉</button>
+<button onclick="dramaMove(-1)" style="background:#222;color:white;border:none;border-radius:50%;width:54px;height:54px;font-size:20px">⏮</button>
+<button id="dramaPlayBtn" onclick="dramaPlayPause()" style="background:#f00016;color:white;border:none;border-radius:50%;width:64px;height:64px;font-size:24px">⏸</button>
+<button onclick="dramaMove(1)" style="background:#222;color:white;border:none;border-radius:50%;width:54px;height:54px;font-size:20px">⏭</button>
+<button onclick="dramaVol(20)" style="background:#222;color:white;border:none;border-radius:50%;width:48px;height:48px;font-size:18px">🔊</button>
+</div>
+</div>
 <!-- SEARCH RESULT PAGE -->
 <div id="page-searchresult" class="page" style="background:#f5f5f5;min-height:100vh">
 <div style="background:white;padding:12px;display:flex;align-items:center;gap:10px">
@@ -758,10 +797,11 @@ button:active{transform:scale(.97)}
 </div>
 <!-- LIVE & VIDEO - TIKTOK SYSTEM -->
 <div id="page-live" class="page" style="padding-bottom:0;background:#000">
-<div class="lv-top">
+<div class="lv-top" style="gap:24px">
 <button id="ltab2" onclick="showLiveTab(2)">Video</button>
 <button id="ltab1" onclick="showLiveTab(1)">Live</button>
 <button id="ltab3" class="active" onclick="showLiveTab(3)">For You</button>
+<button id="ltab4" onclick="showLiveTab(4)">Drama</button>
 </div>
 <div id="tiktokFeed" class="lv-swipe" onscroll="onLiveSwipe()"></div>
 </div>
@@ -963,13 +1003,14 @@ return true;
 }
 function showLiveTab(n){
 liveTab=n;
-[1,2,3].forEach(i=>{document.getElementById('ltab'+i).classList.toggle('active',i==n);});
+[1,2,3,4].forEach(i=>{let b=document.getElementById('ltab'+i);if(b)b.classList.toggle('active',i==n);});
 document.getElementById('tiktokFeed').scrollTo({left:(n-1)*document.getElementById('tiktokFeed').clientWidth,behavior:'smooth'});
+if(n==4)loadDramaShorts();
 }
 function onLiveSwipe(){
 let el=document.getElementById('tiktokFeed');
 let idx=Math.round(el.scrollLeft/el.clientWidth)+1;
-if(idx!=liveTab){liveTab=idx;[1,2,3].forEach(i=>{document.getElementById('ltab'+i).classList.toggle('active',i==idx);});}
+if(idx!=liveTab){liveTab=idx;[1,2,3,4].forEach(i=>{let b=document.getElementById('ltab'+i);if(b)b.classList.toggle('active',i==idx);});if(idx==4)loadDramaShorts();}
 }
 function renderLive(){
 let makeFeed=(filterType)=>{
@@ -1007,7 +1048,8 @@ let fl=makeFeed('live');let fv=makeFeed('video');let fa=makeFeed('all');
 if(!products.some(p=>p.isLive)) fl='<div class="tk-feed"><div style="color:white;text-align:center;padding:80px 20px">No Live Now</div></div>';
 if(!products.some(p=>p.videoUrl)) fv='<div class="tk-feed"><div style="color:white;text-align:center;padding:80px 20px">No Video Yet</div></div>';
 if(!products.some(p=>p.isLive||p.videoUrl)) fa='<div class="tk-feed"><div style="color:white;text-align:center;padding:80px 20px">No Live / Video Yet</div></div>';
-document.getElementById('tiktokFeed').innerHTML=`<div class="lv-page">${fl}</div><div class="lv-page">${fv}</div><div class="lv-page">${fa}</div>`;
+document.getElementById('tiktokFeed').innerHTML=`<div class="lv-page">${fl}</div><div class="lv-page">${fv}</div><div class="lv-page">${fa}</div><div class="lv-page"><div class="tk-feed" id="dramaShortFeed"><div style="color:white;text-align:center;padding:80px 20px">Drama araha hai...</div></div></div>`;
+if(liveTab==4)loadDramaShorts();
 document.getElementById('tiktokFeed').scrollLeft=(liveTab-1)*document.getElementById('tiktokFeed').clientWidth;
 setupAutoPlayVideos();
 function setupAutoPlayVideos(){
@@ -1227,6 +1269,73 @@ function aiQuick(t){
 document.getElementById('searchAIInput').value=t;
 doAISearch(true);
 }
+const YT_KEY='AIzaSyAyZwNuyWv45R_-CXCMtNP5Wo1vT19cfoU';
+let _shortList=[];
+let _shortLoading=false;
+let _shortVolume=80;
+async function loadDramaShorts(){
+let feed=document.getElementById('dramaShortFeed');
+if(!feed)return;
+if(_shortList.length){renderDramaShorts();return;}
+if(_shortLoading)return;
+_shortLoading=true;
+try{
+let url='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoDuration=short&maxResults=15&regionCode=PK&relevanceLanguage=ur&q='+encodeURIComponent('pakistani drama short scene #shorts')+'&key='+YT_KEY;
+let r=await fetch(url);
+let data=await r.json();
+if(data.error)throw new Error(data.error.message);
+_shortList=data.items.map(function(it){
+return {id:it.id.videoId,title:it.snippet.title,channel:it.snippet.channelTitle};
+});
+renderDramaShorts();
+}catch(e){
+feed.innerHTML='<div style="color:white;text-align:center;padding:80px 24px">Drama could not load<br><span style="font-size:12px;color:#aaa">'+e.message+'</span></div>';
+}
+_shortLoading=false;
+}
+function renderDramaShorts(){
+let feed=document.getElementById('dramaShortFeed');
+if(!feed||!_shortList.length)return;
+let btnStyle='width:48px;height:48px;background:rgba(0,0,0,.55);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center';
+feed.innerHTML=_shortList.map(function(v,i){
+return '<div class="tk-item" data-short="'+i+'">'
++'<iframe class="short-frame" data-id="'+v.id+'" style="width:100%;height:100%;border:none;background:#111;pointer-events:none" allow="autoplay;encrypted-media" allowfullscreen></iframe>'
++'<div style="position:absolute;left:12px;right:76px;bottom:18px;color:white;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none"><b style="font-size:15px">'+v.channel+'</b><div style="font-size:13px;line-height:18px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+v.title+'</div></div>'
++'<div style="position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:12px;z-index:5">'
++'<button onclick="dramaShortVol(20)" style="'+btnStyle+'"><svg width="23" height="23" viewBox="0 0 24 24" fill="white"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.8a4.5 4.5 0 010 6.4M18.5 6a8 8 0 010 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>'
++'<button onclick="dramaShortVol(-20)" style="'+btnStyle+'"><svg width="23" height="23" viewBox="0 0 24 24" fill="white"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>'
++'<button onclick="dramaShortMove(-1)" style="'+btnStyle+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 5l8 9H4z"/></svg></button>'
++'<button onclick="dramaShortMove(1)" style="'+btnStyle+'"><svg width="24" height="24" viewBox="0 0 24 24" fill="white"><path d="M12 19L4 10h16z"/></svg></button>'
++'</div></div>';
+}).join('');
+if(window._shortObs)window._shortObs.disconnect();
+window._shortObs=new IntersectionObserver(function(entries){
+entries.forEach(function(en){
+let frame=en.target.querySelector('.short-frame');
+if(!frame)return;
+if(en.isIntersecting){
+if(!frame.src)frame.src='https://www.youtube.com/embed/'+frame.dataset.id+'?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&loop=1&playlist='+frame.dataset.id+'&enablejsapi=1';
+setTimeout(function(){shortCmd(frame,'unMute');shortCmd(frame,'setVolume',[_shortVolume]);shortCmd(frame,'playVideo');},1200);
+}else if(frame.src){
+shortCmd(frame,'pauseVideo');
+}
+});
+},{root:feed,threshold:0.65});
+feed.querySelectorAll('.tk-item').forEach(function(it){window._shortObs.observe(it);});
+}
+function shortCmd(frame,func,args){
+if(frame&&frame.contentWindow)frame.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'*');
+}
+function dramaShortMove(step){
+let feed=document.getElementById('dramaShortFeed');
+if(!feed)return;
+feed.scrollBy({top:step*feed.clientHeight,behavior:'smooth'});
+}
+function dramaShortVol(step){
+_shortVolume=Math.max(0,Math.min(100,_shortVolume+step));
+document.querySelectorAll('.short-frame').forEach(function(f){shortCmd(f,'setVolume',[_shortVolume]);});
+showAppNotif('Volume: '+_shortVolume);
+}
 let _srQuery='';
 let _srFilter='';
 let _srLocal=false;
@@ -1281,7 +1390,7 @@ return '<div onclick="openDetail('+x.i+')" style="background:white;border-radius
 +'<div style="font-size:12px;color:#666;margin-top:7px"><span style="background:#fff7e0;padding:3px 6px;border-radius:4px">⭐ '+(p.rating||'4.8')+'</span> | '+(p.sold||'0 sold')+'</div>'
 +'<div style="font-size:12px;color:#0a8a7a;margin-top:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🚚 '+(p.deliveryDays||'3-6 Days')+' <span style="color:#999">| 📍 '+(p.city||p.sellerCity||'Pakistan')+'</span></div>'
 +'</div></div>';
-}).join(''):'<div style="grid-column:1/3;text-align:center;color:#888;padding:50px 10px">Is name ka product nahi mila</div>';
+}).join(''):'<div style="grid-column:1/3;text-align:center;color:#888;padding:50px 10px">No product found with this name</div>';
 }
 function getDisplayPrice(p){if(p.flashPrice && p.flashEnd && new Date(p.flashEnd)>new Date()){return p.flashPrice;}return p.price;}
 function sellerDP(name){return name? name[0].toUpperCase():'S';}
@@ -1870,7 +1979,34 @@ shuffleHomeOrder();
 renderHomeProducts();
 },15000);
 }
+function fixHomeIcons(){
+let q=document.querySelector('.icons');
+if(!q||q.dataset.fixed)return;
+q.dataset.fixed='1';
+q.style.display='flex';
+q.style.flexWrap='nowrap';
+q.style.overflowX='auto';
+q.style.scrollbarWidth='none';
+q.style.gap='4px';
+q.style.textAlign='center';
+let items=Array.from(q.children);
+items.forEach(function(it){
+it.style.flex='0 0 74px';
+if(it.innerText.trim().startsWith('Home'))it.remove();
+});
+let pay=items.find(function(it){return it.innerText.includes('JS Pay');});
+if(pay)q.insertBefore(pay,q.firstChild);
+let d=document.createElement('div');
+d.id='jsDramaIcon';
+d.style.flex='0 0 74px';
+d.style.cursor='pointer';
+d.onclick=openDramaPage;
+d.innerHTML='<svg class="ic" viewBox="0 0 24 24" style="stroke:none"><rect x="2" y="4" width="20" height="16" rx="4" fill="#f00016"/><path d="M10 8.5v7l6-3.5z" fill="white"/></svg>JS Drama';
+if(pay&&pay.nextSibling)q.insertBefore(d,pay.nextSibling);
+else q.appendChild(d);
+}
 function render(){
+fixHomeIcons();
 startHomeShuffle();
 renderHomeProducts();document.getElementById('products2').innerHTML=products.map((p,i)=>`<div class="card" onclick="openDetail(${i})"><img src="${p.img}"><div class="name">${p.name}</div><div class="p">Rs ${getDisplayPrice(p)}</div><div style="display:flex;gap:6px"><button onclick="event.stopPropagation();openChat('${p.seller||'Seller'}')" style="width:38px">💬</button><button onclick="event.stopPropagation();addCart(${i})" style="flex:1">Add to Cart</button></div></div>`).join('');
 let meBox=document.getElementById('meProducts');
