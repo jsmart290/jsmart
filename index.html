@@ -926,6 +926,11 @@ loaded.forEach(function(p){seen[String(p.id)]=1;});
 products.forEach(function(p){if(!seen[String(p.id)]) loaded.unshift(p);});
 products=loaded;
 myProds=products.filter(function(p){return p.seller_uid==myUID;});
+if(U.province){
+let _fix=false;
+products.forEach(function(p){if(p.seller_uid==myUID&&!p.province){p.province=U.province;_fix=true;}});
+if(_fix){try{await r2SaveAll(products);}catch(e){}}
+}
 try{localStorage.setItem("JS_PRODUCTS_BACKUP",JSON.stringify(products));}catch(e){}
 render();
 }catch(e){
@@ -1568,15 +1573,25 @@ _dramaPlaying=true;
 let old=document.getElementById('dramaPlayBtn');
 if(old){old.innerHTML=SVG_PAUSE;if(old.parentElement)old.parentElement.style.display='none';}
 let frame=document.getElementById('dramaFrame');
-frame.style.pointerEvents='auto';
-let _touch=document.getElementById('dramaTouch');
-if(_touch)_touch.remove();
+frame.style.pointerEvents='none';
 _ytTime=0;_ytDur=0;
-frame.src='https://www.youtube.com/embed/'+v.id+'?autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1&fs=1';
-setTimeout(function(){dramaCmd('unMute');dramaCmd('setVolume',[_dramaVolume]);dramaCmd('playVideo');},1200);
+try{if(window.JSApp&&JSApp.dramaPlayer)JSApp.dramaPlayer('1');}catch(e){}
+frame.src='https://www.youtube.com/embed/'+v.id+'?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1&fs=0&cc_load_policy=0&iv_load_policy=3&disablekb=1';
+dramaOverlay();
+let _mb=document.getElementById('dramaMoreBox');
+if(_mb)_mb.style.display='none';
+let _ct=document.getElementById('dramaCtrl');
+if(_ct)_ct.style.display='block';
+setTimeout(function(){
+try{frame.contentWindow.postMessage(JSON.stringify({event:'listening',id:'drama'}),'*');}catch(e){}
+dramaCmd('unMute');dramaCmd('setVolume',[_dramaVolume]);dramaCmd('playVideo');
+},1200);
 if(!_wasOpen){try{history.pushState({drama:1},'');window._dramaHist=true;}catch(e){}}
 }
 function closeDramaPlayer(){
+try{if(window.JSApp&&JSApp.dramaPlayer)JSApp.dramaPlayer('0');}catch(e){}
+try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+try{screen.orientation.unlock();}catch(e){}
 document.getElementById('dramaFrame').src='';
 document.getElementById('dramaPlayer').style.display='none';
 if(window._dramaHist){window._dramaHist=false;window._dramaClosing=true;history.back();}
@@ -1962,6 +1977,7 @@ U.sellerStatus=d.seller_status||'none';
 U.isSeller=d.is_seller||false;
 U.shopName=d.shop_name||U.shopName;
 U.shopCity=d.shop_city||U.shopCity;
+U.province=d.province||U.province||'';
 saveU();save();fillSettings();render();
 }
 }catch(e){}
@@ -2140,6 +2156,7 @@ U.sellerStatus=d.seller_status||'none';
 U.isSeller=d.is_seller||false;
 U.shopName=d.shop_name||U.shopName;
 U.shopCity=d.shop_city||U.shopCity;
+U.province=d.province||U.province||'';
 saveU();save();fillSettings();render();
 }
 }catch(e){}
@@ -2214,7 +2231,8 @@ let _row=_locEl;
 while(_row.parentElement&&_row.parentElement.children.length<3)_row=_row.parentElement;
 let _pr=document.createElement('div');
 _pr.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;border-top:1px solid #f2f2f2';
-_pr.innerHTML='<div><div style="font-size:13px;color:#888">Province</div><b id="vProvince" style="font-size:16px;color:#111"></b></div><span style="color:#bbb;font-size:15px">Locked</span>';
+_pr.onclick=function(){openChange('province');};
+_pr.innerHTML='<div><div style="font-size:13px;color:#888">Province</div><b id="vProvince" style="font-size:16px;color:#111"></b></div><span style="color:#e60016;font-size:15px">Change ›</span>';
 _row.parentNode.insertBefore(_pr,_row.nextSibling);
 }
 setTxt('vProvince',U.province||'-');
@@ -2233,10 +2251,20 @@ if(f=='address'){t.innerText='Change Address';h.innerText='New Address';s.innerT
 if(f=='pin'){t.innerText='Change Pin';h.innerText='New JS Pay Pin';s.innerText='4 digit PIN';i.placeholder='New Pin';i.type='password';i.maxLength=4;i2.style.display='block';i2.placeholder='Enter PIN again';i2.type='password';i2.maxLength=4;}
 if(f=='shopname'){t.innerText='Change Shop Name';h.innerText='New Shop Name';s.innerText='You can change after 7 days';i.placeholder='New Shop Name';i.value=U.shopName||'';}
 if(f=='location'){t.innerText='Change Location';h.innerText='New Location';s.innerText='You can change after 2 months';i.placeholder='New Location';i.value=U.shopCity||'';}
+let _ps=document.getElementById('changeProvince');
+if(f=='province'){
+t.innerText='Change Province';h.innerText='Select Province';s.innerText='Search me yehi Province dikhega';
+i.style.display='none';
+if(!_ps){_ps=document.createElement('select');_ps.id='changeProvince';_ps.style.cssText='width:100%;padding:11px;margin:8px 0;border:1px solid #ddd;border-radius:8px;background:white';_ps.innerHTML='<option value="">Select Province</option><option>Punjab</option><option>Sindh</option><option>Khyber Pakhtunkhwa</option><option>Balochistan</option><option>Gilgit-Baltistan</option><option>Azad Kashmir</option><option>Islamabad</option>';i.parentNode.insertBefore(_ps,i.nextSibling);}
+_ps.style.display='block';_ps.value=U.province||'';
+}else{
+i.style.display='block';
+if(_ps)_ps.style.display='none';
+}
 showPage('change');
 }
 async function confirmChange(){
-let v=document.getElementById('changeInput').value.trim();
+let v=curChange=='province'?document.getElementById('changeProvince').value:document.getElementById('changeInput').value.trim();
 let v2=document.getElementById('changeInput2').value.trim();
 let m=document.getElementById('changeMsg');
 m.style.color='#e60016';
@@ -2253,6 +2281,7 @@ if(curChange=='address'){upd={address:v};}
 if(curChange=='pin'){upd={pin:v};}
 if(curChange=='shopname'){upd={shop_name:v};}
 if(curChange=='location'){upd={shop_city:v};}
+if(curChange=='province'){upd={province:v};}
 try{
 let r=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(upd)});
 if(!r.ok){m.innerText='Could not save to database.';return;}
@@ -2263,6 +2292,13 @@ if(curChange=='address'){U.addr=v;}
 if(curChange=='pin'){U.payPin=v;U.pin=v;}
 if(curChange=='shopname'){U.shopName=v;U.shopChangedAt=Date.now();localStorage.setItem('js_shop_changed',Date.now());let s=document.getElementById('sellerShopName');if(s)s.innerText=v;}
 if(curChange=='location'){U.shopCity=v;U.shopLocChangedAt=Date.now();localStorage.setItem('js_shop_loc_changed',Date.now());}
+if(curChange=='province'){
+U.province=v;
+let _changed=false;
+products.forEach(function(p){if(p.seller_uid==myUID&&p.province!=v){p.province=v;_changed=true;}});
+myProds.forEach(function(p){p.province=v;});
+if(_changed){try{await r2SaveAll(products);}catch(e){}}
+}
 saveU();
 m.style.color='#2e7d32';m.innerText='Done!';
 setTimeout(()=>{fillSettings();render();goBack();},600);
@@ -3537,6 +3573,7 @@ if(isOldUser){
       U.addr = d.address || U.addr || '';
       U.shopName = d.shop_name || U.shopName || '';
       U.shopCity = d.shop_city || U.shopCity || '';
+      U.province = d.province || U.province || '';
       U.isSeller = d.is_seller || false;
       U.sellerStatus = d.seller_status || 'none';
       if(d.balance != null) balance = parseFloat(d.balance) || 0;
