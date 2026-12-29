@@ -278,7 +278,8 @@ button:active{transform:scale(.97)}
 <button onclick="closeDramaPlayer()" style="background:none;border:none;color:white;font-size:26px;padding:0">←</button>
 <div id="dramaTitle" style="color:white;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
 </div>
-<div style="flex:1;display:flex;align-items:center"><iframe id="dramaFrame" style="width:100%;aspect-ratio:16/9;border:none;background:black" allow="autoplay;encrypted-media;fullscreen" allowfullscreen></iframe></div>
+<div style="display:flex;align-items:center"><iframe id="dramaFrame" style="width:100%;aspect-ratio:16/9;border:none;background:black" allow="autoplay;encrypted-media;fullscreen" allowfullscreen></iframe></div>
+<div id="dramaMoreList" style="flex:1;overflow-y:auto;padding:10px;background:black"></div>
 <div style="display:flex;align-items:center;justify-content:center;gap:14px;padding:18px 12px 28px">
 <button onclick="dramaVol(-20)" style="background:#222;border:none;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center"><svg width="23" height="23" viewBox="0 0 24 24" fill="white"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>
 <button onclick="dramaMove(-1)" style="background:#222;border:none;border-radius:50%;width:54px;height:54px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="white"><path d="M6 5h2v14H6zM20 5v14L9.5 12z"/></svg></button>
@@ -398,7 +399,7 @@ button:active{transform:scale(.97)}
 <div class="me-top" style="padding:30px 18px 48px"><div style="display:flex;align-items:center;gap:16px"><div class="dp" id="meDP" onclick="document.getElementById('dpInput').click()" style="width:62px;height:62px;font-size:26px">G</div><div style="flex:1;min-width:0"><div id="userPhone" style="font-size:24px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Guest</div><div id="meUserID" style="font-size:14px;color:#ffb4b4;margin-top:4px">ID: JS-0000</div></div><div style="display:flex;gap:10px;flex-shrink:0"><div onclick="showPage('cart')" style="width:46px;height:46px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative"><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#e60016;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2.5 12h11L21 7H6"/></svg><span id="meCartCount" style="position:absolute;top:-4px;right:-4px;background:#080808;color:white;font-size:10px;min-width:16px;height:16px;border-radius:10px;display:flex;align-items:center;justify-content:center">0</span></div><div onclick="showPage('chats')" style="width:46px;height:46px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#e60016;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M21 12a8 8 0 0 1-11.5 7L4 21l2-5.5A8 8 0 1 1 21 12z"/><path d="M8 10h8M8 13h5"/></svg></div><div onclick="showPage('settings')" style="width:46px;height:46px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg viewBox="0 0 24 24" style="width:24px;height:24px;stroke:#e60016;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 1-.1 1.2l2 1.6-2 3.4-2.4-1a7 7 0 0 1-2 1.2L14 21h-4l-.5-2.6a7 7 0 0 1-2-1.2l-2.4 1-2-3.4 2-1.6A7 7 0 0 1 5 12a7 7 0 0 1 .1-1.2l-2-1.6 2-3.4 2.4 1a7 7 0 0 1 2-1.2L10 3h4l.5 2.6a7 7 0 0 1 2 1.2l2.4-1 2 3.4-2 1.6c.1.4.1.8.1 1.2z"/></svg></div></div></div></div>
 <div class="me-card">
 <div onclick="showPage('jspay')"><b><span style="color:#080808">J</span><span style="color:#f00016">S</span></b>JS Pay<div id="mePayBal" style="font-size:10px;color:#e60016;font-weight:bold">Rs 0</div></div>
-<div onclick="showPage('cart')"><svg class="ic-s" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 3h2l2.5 12h11L21 7H6"/></svg>My Orders</div>
+<div onclick="openDramaPage()"><svg class="ic-s" viewBox="0 0 100 100" style="stroke:none;width:26px;height:26px"><rect x="3" y="3" width="94" height="94" rx="22" fill="#080808" stroke="#ff2424" stroke-width="5"/><text x="12" y="72" font-size="62" font-weight="900" fill="white">J</text><text x="46" y="72" font-size="62" font-weight="900" fill="#ff1717">S</text></svg>JS Drama</div>
 <div onclick="alert('Coupons: 2 Coupons Available')"><svg class="ic-s" viewBox="0 0 24 24"><path d="M3 8V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2a2 2 0 0 0 0 4v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2a2 2 0 0 0 0-4z"/><path d="M13 8v8"/></svg>Coupons</div>
 <div onclick="showPage('jscenter')"><svg class="ic-s" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3z"/><path d="M9 20v-6h6v6"/></svg>JS Center</div>
 </div>
@@ -1061,14 +1062,19 @@ let fl=makeFeed('live');let fv=makeFeed('video');let fa=makeFeed('all');
 if(!products.some(p=>p.isLive)) fl='<div class="tk-feed"><div style="color:white;text-align:center;padding:80px 20px">No Live Now</div></div>';
 if(!products.some(p=>p.videoUrl)) fv='<div class="tk-feed"><div style="color:white;text-align:center;padding:80px 20px">No Video Yet</div></div>';
 if(!products.some(p=>p.isLive||p.videoUrl)) fa='<div class="tk-feed"><div style="color:white;text-align:center;padding:80px 20px">No Live / Video Yet</div></div>';
+let _oldShortFeed=document.getElementById('dramaShortFeed');
+let _keepShort=_oldShortFeed&&_oldShortFeed.querySelector('.short-frame')?_oldShortFeed:null;
 document.getElementById('tiktokFeed').innerHTML=`<div class="lv-page">${fl}</div><div class="lv-page">${fv}</div><div class="lv-page">${fa}</div><div class="lv-page"><div class="tk-feed" id="dramaShortFeed"><div style="color:white;text-align:center;padding:80px 20px">Drama araha hai...</div></div></div>`;
-if(liveTab==4)loadDramaShorts();
+if(_keepShort){
+let _newShortFeed=document.getElementById('dramaShortFeed');
+_newShortFeed.parentNode.replaceChild(_keepShort,_newShortFeed);
+}else if(liveTab==4)loadDramaShorts();
 document.getElementById('tiktokFeed').scrollLeft=(liveTab-1)*document.getElementById('tiktokFeed').clientWidth;
 setupAutoPlayVideos();
 function setupAutoPlayVideos(){
 let feed=document.getElementById('tiktokFeed');if(!feed)return;
 let vids=feed.querySelectorAll('video');
-vids.forEach(v=>{v.muted=false;v.volume=1;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});});
+vids.forEach(v=>{v.muted=true;v.pause();});
 if(window._vidObs)window._vidObs.disconnect();
 window._vidObs=new IntersectionObserver((entries)=>{
 entries.forEach(en=>{
@@ -1335,7 +1341,7 @@ entries.forEach(function(en){
 let frame=en.target.querySelector('.short-frame');
 if(!frame)return;
 if(en.isIntersecting){
-if(!frame.src)frame.src='https://www.youtube.com/embed/'+frame.dataset.id+'?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&loop=1&playlist='+frame.dataset.id+'&enablejsapi=1';
+if(!frame.src)frame.src='https://www.youtube.com/embed/'+frame.dataset.id+'?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&loop=1&playlist='+frame.dataset.id+'&enablejsapi=1&vq=small&iv_load_policy=3';
 setTimeout(function(){shortCmd(frame,'unMute');shortCmd(frame,'setVolume',[_shortVolume]);shortCmd(frame,'playVideo');},1200);
 }else if(frame.src){
 shortCmd(frame,'pauseVideo');
@@ -1372,7 +1378,11 @@ const SVG_PLAY='<svg width="30" height="30" viewBox="0 0 24 24" fill="white"><pa
 const SVG_PAUSE='<svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
 function openDramaPage(){
 showPage('drama');
-if(!_dramaList.length)searchDrama('pakistani drama episode');
+let grid=document.getElementById('dramaGrid');
+if(!window._dramaOpened&&!_dramaList.length&&!(grid&&grid.children.length)){
+window._dramaOpened=true;
+searchDrama('pakistani drama episode');
+}
 }
 function dramaCat(btn,q){
 document.querySelectorAll('.drama-chip').forEach(function(b){
@@ -1386,10 +1396,19 @@ return list.map(function(v,k){
 let i=start+k;
 return '<div onclick="playDrama('+i+')" style="background:white;border-radius:10px;overflow:hidden;cursor:pointer">'
 +'<div style="position:relative"><img loading="lazy" src="'+v.img+'" style="width:100%;height:105px;object-fit:cover;display:block;background:#111">'
-+'<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="width:42px;height:42px;background:rgba(0,0,0,.55);border-radius:50%;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></span></span></div>'
++'<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="width:42px;height:42px;background:rgba(0,0,0,.55);border-radius:50%;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></span></span>'
++(v.dur?'<span style="position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:white;font-size:11px;font-weight:bold;padding:2px 6px;border-radius:5px">'+v.dur+'</span>':'')
++'</div>'
 +'<div style="padding:8px"><div style="font-size:13px;line-height:17px;height:51px;overflow:hidden">'+v.title+'</div>'
 +'<div style="font-size:11px;color:#888;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+v.channel+'</div></div></div>';
 }).join('');
+}
+function dramaDurFmt(iso){
+let m=String(iso||'').match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+if(!m)return '';
+let h=parseInt(m[1]||0),mi=parseInt(m[2]||0),s=parseInt(m[3]||0);
+if(h)return h+':'+String(mi).padStart(2,'0')+':'+String(s).padStart(2,'0');
+return mi+':'+String(s).padStart(2,'0');
 }
 async function fetchDramaPage(){
 let url='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&regionCode=PK&relevanceLanguage=ur&q='+encodeURIComponent(_dramaQuery)+'&key='+YT_KEY+(_dramaNext?'&pageToken='+_dramaNext:'');
@@ -1397,9 +1416,18 @@ let r=await fetch(url);
 let data=await r.json();
 if(data.error)throw new Error(data.error.message);
 _dramaNext=data.nextPageToken||'';
-return data.items.map(function(it){
-return {id:it.id.videoId,title:it.snippet.title,img:it.snippet.thumbnails.medium.url,channel:it.snippet.channelTitle};
+let list=data.items.map(function(it){
+return {id:it.id.videoId,title:it.snippet.title,img:it.snippet.thumbnails.medium.url,channel:it.snippet.channelTitle,dur:''};
 });
+try{
+let ids=list.map(function(v){return v.id;}).join(',');
+let r2=await fetch('https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id='+ids+'&key='+YT_KEY);
+let d2=await r2.json();
+let map={};
+(d2.items||[]).forEach(function(it){map[it.id]=dramaDurFmt(it.contentDetails.duration);});
+list.forEach(function(v){v.dur=map[v.id]||'';});
+}catch(e){}
+return list;
 }
 async function searchDrama(q){
 q=(q||'').trim();
@@ -1507,27 +1535,44 @@ loadMoreDrama().then(function(){if(box.style.display=='block'){box.style.display
 }
 };
 }
+function renderDramaMoreList(){
+let box=document.getElementById('dramaMoreList');
+if(!box)return;
+box.innerHTML='<div style="color:white;font-weight:bold;margin-bottom:10px">More videos</div>'
++_dramaList.map(function(v,i){
+if(i==_dramaIdx)return '';
+return '<div onclick="playDrama('+i+')" style="display:flex;gap:10px;margin-bottom:12px;cursor:pointer">'
++'<div style="position:relative;flex:0 0 150px"><img loading="lazy" src="'+v.img+'" style="width:150px;height:85px;object-fit:cover;border-radius:8px;display:block;background:#222">'
++(v.dur?'<span style="position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.8);color:white;font-size:11px;font-weight:bold;padding:2px 6px;border-radius:5px">'+v.dur+'</span>':'')
++'</div><div style="flex:1;min-width:0"><div style="color:white;font-size:13px;line-height:17px">'+v.title+'</div>'
++'<div style="color:#aaa;font-size:11px;margin-top:5px">'+v.channel+'</div></div></div>';
+}).join('');
+box.onscroll=function(){
+if(this.scrollTop+this.clientHeight>=this.scrollHeight-400){
+let st=this.scrollTop;
+loadMoreDrama().then(function(){renderDramaMoreList();box.scrollTop=st;});
+}
+};
+}
 function playDrama(i){
 _dramaIdx=i;
 let v=_dramaList[i];
 if(!v)return;
 document.getElementById('dramaTitle').innerText=v.title;
+renderDramaMoreList();
+let _ml=document.getElementById('dramaMoreList');
+if(_ml)_ml.scrollTop=0;
 let _wasOpen=document.getElementById('dramaPlayer').style.display=='flex';
 document.getElementById('dramaPlayer').style.display='flex';
 _dramaPlaying=true;
 let old=document.getElementById('dramaPlayBtn');
 if(old){old.innerHTML=SVG_PAUSE;if(old.parentElement)old.parentElement.style.display='none';}
 let frame=document.getElementById('dramaFrame');
-frame.style.pointerEvents='none';
-dramaOverlay();
-let mb=document.getElementById('dramaMoreBox');if(mb)mb.style.display='none';
-let c=document.getElementById('dramaCtrl');if(c)c.style.display='block';
-let b2=document.getElementById('dramaPlayBtn2');if(b2)b2.innerHTML=SVG_PAUSE;
+frame.style.pointerEvents='auto';
+let _touch=document.getElementById('dramaTouch');
+if(_touch)_touch.remove();
 _ytTime=0;_ytDur=0;
-frame.onload=function(){
-try{frame.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');}catch(e){}
-};
-frame.src='https://www.youtube.com/embed/'+v.id+'?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1';
+frame.src='https://www.youtube.com/embed/'+v.id+'?autoplay=1&mute=1&controls=1&rel=0&playsinline=1&enablejsapi=1&fs=1';
 setTimeout(function(){dramaCmd('unMute');dramaCmd('setVolume',[_dramaVolume]);dramaCmd('playVideo');},1200);
 if(!_wasOpen){try{history.pushState({drama:1},'');window._dramaHist=true;}catch(e){}}
 }
@@ -1644,6 +1689,7 @@ let list=_searchList(_normTxt(_srQuery));
 if(_srFilter=='promo')list=list.filter(function(x){return (x.p.oldPrice||x.p.mrp||0)>getDisplayPrice(x.p)||x.p.flashPrice;});
 if(_srFilter=='mall')list=list.filter(function(x){return x.p.sellerVerified||x.p.isMall;});
 if(_srDays>=0)list=list.filter(function(x){return deliveryInfo(x.p).days<=_srDays;});
+if(typeof _srProvince!='undefined'&&_srProvince)list=list.filter(function(x){return (x.p.province||x.p.sellerProvince||'')==_srProvince;});
 list=list.slice().sort(function(a,b){return deliveryInfo(a.p).days-deliveryInfo(b.p).days;});
 if(_srSort)list=list.slice().sort(function(a,b){return _srSort*(getDisplayPrice(a.p)-getDisplayPrice(b.p));});
 let grid=document.getElementById('srGrid');
@@ -2152,15 +2198,26 @@ myUID=d.uid||myUID;
 U.name=d.name||U.name;U.email=d.email||U.email;U.dp=(U.dp&&U.dp.includes('r2.dev'))?U.dp:(d.dp||U.dp);
 U.phone=d.phone||U.phone||'';U.addr=d.address||U.addr||'';
 U.shopName=d.shop_name||U.shopName||'';U.shopCity=d.shop_city||U.shopCity||'';
+U.province=d.province||U.province||'';
 localStorage.setItem('JS_UID',myUID);
 saveU();
 }
 }catch(e){}
 }
-let email=U.email||'Facebook / Google';
+let email=U.email||'Google';
 let phone=U.phone||U.payPhone||'-';
 setTxt('vBuyerName',U.name||'-');setTxt('vBuyerID','ID: '+myUID);setTxt('vBuyerEmail',email+' | Sign: '+(U.loginFrom||'google'));setTxt('vBuyerPhone',phone);setTxt('vBuyerAddr',U.addr||'-');
 setTxt('vShopName',U.shopName||'My Shop');setTxt('vSellerID','ID: '+myUID);setTxt('vSellerEmail',email);setTxt('vSellerPhone',phone);setTxt('vShopLoc',U.shopCity||'Peshawar');
+let _locEl=document.getElementById('vShopLoc');
+if(_locEl&&!document.getElementById('vProvince')){
+let _row=_locEl;
+while(_row.parentElement&&_row.parentElement.children.length<3)_row=_row.parentElement;
+let _pr=document.createElement('div');
+_pr.style.cssText='display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px;border-top:1px solid #f2f2f2';
+_pr.innerHTML='<div><div style="font-size:13px;color:#888">Province</div><b id="vProvince" style="font-size:16px;color:#111"></b></div><span style="color:#bbb;font-size:15px">Locked</span>';
+_row.parentNode.insertBefore(_pr,_row.nextSibling);
+}
+setTxt('vProvince',U.province||'-');
 setTxt('userPhone',U.name||'Guest');setTxt('meUserID','ID: '+myUID);
 setTxt('sellerShopName',U.shopName||'My Shop');setTxt('sellerID','ID: '+myUID);
 setTxt('jspayAccount',U.payPhone||U.phone||'0300-XXXXXXX');
@@ -2278,6 +2335,29 @@ d.onclick=openDramaPage;
 d.innerHTML='<svg class="ic" viewBox="0 0 100 100" style="stroke:none;width:30px;height:30px"><rect x="3" y="3" width="94" height="94" rx="22" fill="#080808" stroke="#ff2424" stroke-width="5"/><text x="12" y="72" font-size="62" font-weight="900" fill="white">J</text><text x="46" y="72" font-size="62" font-weight="900" fill="#ff1717">S</text></svg>JS Drama';
 if(pay&&pay.nextSibling)q.insertBefore(d,pay.nextSibling);
 else q.appendChild(d);
+}
+let _srProvince='';
+function openProvincePage(){
+let old=document.getElementById('provinceBox');
+if(old)old.remove();
+let box=document.createElement('div');
+box.id='provinceBox';
+box.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
+let list=['All Pakistan','Punjab','Sindh','Khyber Pakhtunkhwa','Balochistan','Gilgit-Baltistan','Azad Kashmir','Islamabad'];
+box.innerHTML='<div style="background:white;width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:16px"><b style="font-size:16px">Select Province</b>'
++list.map(function(p){
+let val=p=='All Pakistan'?'':p;
+return '<div onclick="setProvince(\''+val+'\')" style="padding:14px 4px;border-bottom:1px solid #f2f2f2;font-size:15px;cursor:pointer">'+p+(_srProvince==val?' <span style="color:#f00016;float:right">✓</span>':'')+'</div>';
+}).join('')
++'<button onclick="document.getElementById(\'provinceBox\').remove()" style="width:100%;margin-top:12px;background:#f5f5f5;border:none;padding:12px;border-radius:8px;font-weight:bold">Close</button></div>';
+document.body.appendChild(box);
+}
+function setProvince(p){
+_srProvince=p;
+let box=document.getElementById('provinceBox');
+if(box)box.remove();
+showAppNotif(p?'Province: '+p:'All Pakistan');
+if(document.getElementById('srGrid'))renderSearchResult();
 }
 function render(){
 fixHomeIcons();
