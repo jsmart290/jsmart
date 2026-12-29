@@ -215,6 +215,8 @@ button:active{transform:scale(.97)}
 .nt-tabs button.active{color:#f00016;font-weight:bold;border-bottom-color:#f00016}
 .nt-empty{text-align:center;padding:45px 20px;color:#888;background:white;border-radius:12px}
 .nt-card>*{position:relative;z-index:1}
+#tiktokFeed .lv-page:last-child iframe{transform:scale(1.35);transform-origin:center}
+#tiktokFeed .lv-page:last-child .vd-bottom{display:none}
 </style>
 </head>
 <body>
@@ -1174,6 +1176,14 @@ function goBack(){
   else if(currentPage!='home'&&currentPage!='signup')showPage('home');
 }
 window.addEventListener('popstate',function(){
+  if(window._dramaClosing){window._dramaClosing=false;return;}
+  let dp=document.getElementById('dramaPlayer');
+  if(dp&&dp.style.display=='flex'){
+    window._dramaHist=false;
+    document.getElementById('dramaFrame').src='';
+    dp.style.display='none';
+    return;
+  }
   let dep=document.getElementById('depFrameBox');
   if(dep&&dep.style.display=='flex'){
     closeDepositInApp();
@@ -1311,7 +1321,7 @@ let btnStyle='width:48px;height:48px;background:rgba(0,0,0,.55);border:none;bord
 feed.innerHTML=_shortList.map(function(v,i){
 return '<div class="tk-item" data-short="'+i+'">'
 +'<iframe class="short-frame" data-id="'+v.id+'" style="width:100%;height:100%;border:none;background:#111;pointer-events:none" allow="autoplay;encrypted-media" allowfullscreen></iframe>'
-+'<div style="position:absolute;left:12px;right:76px;bottom:18px;color:white;text-shadow:0 1px 6px rgba(0,0,0,.8);pointer-events:none"><b style="font-size:15px">'+v.channel+'</b><div style="font-size:13px;line-height:18px;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">'+v.title+'</div></div>'
++''
 +'<div style="position:absolute;right:10px;bottom:90px;display:flex;flex-direction:column;gap:12px;z-index:5">'
 +'<button onclick="dramaShortVol(20)" style="'+btnStyle+'"><svg width="23" height="23" viewBox="0 0 24 24" fill="white"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 8.8a4.5 4.5 0 010 6.4M18.5 6a8 8 0 010 12" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>'
 +'<button onclick="dramaShortVol(-20)" style="'+btnStyle+'"><svg width="23" height="23" viewBox="0 0 24 24" fill="white"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"/></svg></button>'
@@ -1349,6 +1359,13 @@ showAppNotif('Volume: '+_shortVolume);
 }
 let _dramaList=[];
 let _dramaIdx=0;
+let _dramaQuery='pakistani drama episode';
+let _dramaNext='';
+let _dramaBusy=false;
+window.addEventListener('scroll',function(){
+if(typeof currentPage=='undefined'||currentPage!='drama')return;
+if(window.innerHeight+window.scrollY>=document.body.scrollHeight-700)loadMoreDrama();
+},{passive:true});
 let _dramaVolume=80;
 let _dramaPlaying=true;
 const SVG_PLAY='<svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>';
@@ -1364,58 +1381,172 @@ b.style.background='#f5f5f5';b.style.color='#222';b.style.fontWeight='normal';
 btn.style.background='#ffe9ea';btn.style.color='#f00016';btn.style.fontWeight='bold';
 searchDrama(q);
 }
-async function searchDrama(q){
-q=(q||'').trim();
-if(!q)q='pakistani drama episode';
-let grid=document.getElementById('dramaGrid');
-grid.innerHTML='<div style="grid-column:1/3;text-align:center;color:#888;padding:40px">Loading...</div>';
-try{
-let url='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&regionCode=PK&relevanceLanguage=ur&q='+encodeURIComponent(q)+'&key='+YT_KEY;
-let r=await fetch(url);
-let data=await r.json();
-if(data.error)throw new Error(data.error.message);
-_dramaList=data.items.map(function(it){
-return {id:it.id.videoId,title:it.snippet.title,img:it.snippet.thumbnails.high?it.snippet.thumbnails.high.url:it.snippet.thumbnails.medium.url,channel:it.snippet.channelTitle};
-});
-grid.innerHTML=_dramaList.length?_dramaList.map(function(v,i){
+function dramaCards(list,start){
+return list.map(function(v,k){
+let i=start+k;
 return '<div onclick="playDrama('+i+')" style="background:white;border-radius:10px;overflow:hidden;cursor:pointer">'
-+'<div style="position:relative"><img src="'+v.img+'" style="width:100%;height:105px;object-fit:cover;display:block;background:#111">'
++'<div style="position:relative"><img loading="lazy" src="'+v.img+'" style="width:100%;height:105px;object-fit:cover;display:block;background:#111">'
 +'<span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><span style="width:42px;height:42px;background:rgba(0,0,0,.55);border-radius:50%;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg></span></span></div>'
 +'<div style="padding:8px"><div style="font-size:13px;line-height:17px;height:51px;overflow:hidden">'+v.title+'</div>'
 +'<div style="font-size:11px;color:#888;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+v.channel+'</div></div></div>';
-}).join(''):'<div style="grid-column:1/3;text-align:center;color:#888;padding:40px">Nothing found</div>';
+}).join('');
+}
+async function fetchDramaPage(){
+let url='https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&regionCode=PK&relevanceLanguage=ur&q='+encodeURIComponent(_dramaQuery)+'&key='+YT_KEY+(_dramaNext?'&pageToken='+_dramaNext:'');
+let r=await fetch(url);
+let data=await r.json();
+if(data.error)throw new Error(data.error.message);
+_dramaNext=data.nextPageToken||'';
+return data.items.map(function(it){
+return {id:it.id.videoId,title:it.snippet.title,img:it.snippet.thumbnails.medium.url,channel:it.snippet.channelTitle};
+});
+}
+async function searchDrama(q){
+q=(q||'').trim();
+if(!q)q='pakistani drama episode';
+_dramaQuery=q;
+_dramaNext='';
+_dramaList=[];
+let grid=document.getElementById('dramaGrid');
+grid.innerHTML='<div style="grid-column:1/3;text-align:center;color:#888;padding:40px">Loading...</div>';
+try{
+_dramaList=await fetchDramaPage();
+grid.innerHTML=_dramaList.length?dramaCards(_dramaList,0):'<div style="grid-column:1/3;text-align:center;color:#888;padding:40px">Nothing found</div>';
 }catch(e){
 grid.innerHTML='<div style="grid-column:1/3;text-align:center;color:#f00016;padding:40px 16px">Could not load<br><span style="font-size:12px;color:#888">'+e.message+'</span></div>';
 }
+}
+async function loadMoreDrama(){
+if(_dramaBusy||!_dramaNext)return;
+_dramaBusy=true;
+try{
+let more=await fetchDramaPage();
+let start=_dramaList.length;
+_dramaList=_dramaList.concat(more);
+document.getElementById('dramaGrid').innerHTML+=dramaCards(more,start);
+}catch(e){}
+_dramaBusy=false;
+}
+let _ytTime=0,_ytDur=0,_dramaTap=0,_dramaTapTimer=null;
+window.addEventListener('message',function(e){
+try{
+let d=typeof e.data=='string'?JSON.parse(e.data):e.data;
+if(d&&d.info){
+if(d.info.currentTime!=null)_ytTime=d.info.currentTime;
+if(d.info.duration)_ytDur=d.info.duration;
+let bar=document.getElementById('dramaBar');
+if(bar&&_ytDur&&document.activeElement!=bar)bar.value=Math.floor(_ytTime/_ytDur*1000);
+let tm=document.getElementById('dramaTime');
+if(tm)tm.innerText=dramaFmt(_ytTime)+' / '+dramaFmt(_ytDur);
+}
+}catch(x){}
+});
+function dramaFmt(s){s=Math.floor(s||0);let h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0');}
+function dramaCmd(func,args){
+let f=document.getElementById('dramaFrame');
+if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'*');
+}
+function dramaOverlay(){
+let frame=document.getElementById('dramaFrame');
+let wrap=frame.parentElement;
+if(document.getElementById('dramaTouch'))return;
+if(getComputedStyle(wrap).position=='static')wrap.style.position='relative';
+let d=document.createElement('div');
+d.id='dramaTouch';
+d.style.cssText='position:absolute;inset:0;z-index:5';
+d.innerHTML='<div id="dramaCtrl" style="position:absolute;left:0;right:0;bottom:0;padding:8px 12px;background:linear-gradient(transparent,rgba(0,0,0,.8));color:white">'
++'<input id="dramaBar" type="range" min="0" max="1000" value="0" style="width:100%;accent-color:#f00016">'
++'<div style="display:flex;align-items:center;gap:16px">'
++'<span id="dramaPlayBtn2" style="display:flex">'+SVG_PAUSE+'</span>'
++'<span id="dramaTime" style="font-size:12px;flex:1">00:00 / 00:00</span>'
++'<span onclick="event.stopPropagation();dramaMore()" style="font-size:12px">More videos</span>'
++'<span onclick="event.stopPropagation();toggleDramaFS()" style="font-size:18px;font-weight:bold">&lt;&gt;</span>'
++'</div></div>'
++'<div id="dramaMoreBox" style="display:none;position:absolute;top:0;right:0;bottom:0;width:72%;max-width:340px;background:rgba(0,0,0,.94);overflow-y:auto;padding:10px;z-index:6"></div>'
++'<div id="dramaSeekMsg" style="position:absolute;top:45%;left:0;right:0;color:white;font-size:22px;font-weight:bold;text-shadow:0 1px 8px #000;pointer-events:none"></div>';
+wrap.appendChild(d);
+document.getElementById('dramaBar').addEventListener('input',function(){
+if(_ytDur)dramaCmd('seekTo',[_ytDur*this.value/1000,true]);
+});
+document.getElementById('dramaPlayBtn2').onclick=function(e){e.stopPropagation();dramaPlayPause();};
+d.addEventListener('click',function(e){
+if(e.target.closest('#dramaCtrl')||e.target.closest('#dramaMoreBox'))return;
+let now=Date.now();
+let right=e.clientX>window.innerWidth/2;
+if(now-_dramaTap<350){
+clearTimeout(_dramaTapTimer);
+_dramaTap=0;
+dramaCmd('seekBy',[right?10:-10,true]);
+let m=document.getElementById('dramaSeekMsg');
+m.innerText=right?'10 seconds »':'« 10 seconds';
+m.style.textAlign=right?'right':'left';
+m.style.padding=right?'0 40px 0 0':'0 0 0 40px';
+setTimeout(function(){m.innerText='';},600);
+return;
+}
+_dramaTap=now;
+_dramaTapTimer=setTimeout(function(){
+let c=document.getElementById('dramaCtrl');
+c.style.display=c.style.display=='none'?'block':'none';
+},360);
+});
+}
+function dramaMore(){
+let box=document.getElementById('dramaMoreBox');
+if(box.style.display=='block'){box.style.display='none';return;}
+box.innerHTML='<div style="color:white;font-weight:bold;margin-bottom:8px">More videos <span style="float:right;font-size:20px" onclick="document.getElementById(\'dramaMoreBox\').style.display=\'none\'">×</span></div>'
++_dramaList.map(function(v,i){
+if(i==_dramaIdx)return '';
+return '<div onclick="playDrama('+i+')" style="display:flex;gap:8px;margin-bottom:10px;cursor:pointer"><img loading="lazy" src="'+v.img+'" style="width:130px;height:74px;object-fit:cover;border-radius:8px"><div style="color:white;font-size:12px;line-height:16px">'+v.title+'<div style="color:#aaa;margin-top:4px">'+v.channel+'</div></div></div>';
+}).join('');
+box.style.display='block';
+box.onscroll=function(){
+if(this.scrollTop+this.clientHeight>=this.scrollHeight-400){
+let st=this.scrollTop;
+loadMoreDrama().then(function(){if(box.style.display=='block'){box.style.display='none';dramaMore();box.scrollTop=st;}});
+}
+};
 }
 function playDrama(i){
 _dramaIdx=i;
 let v=_dramaList[i];
 if(!v)return;
 document.getElementById('dramaTitle').innerText=v.title;
+let _wasOpen=document.getElementById('dramaPlayer').style.display=='flex';
 document.getElementById('dramaPlayer').style.display='flex';
 _dramaPlaying=true;
-document.getElementById('dramaPlayBtn').innerHTML=SVG_PAUSE;
+let old=document.getElementById('dramaPlayBtn');
+if(old){old.innerHTML=SVG_PAUSE;if(old.parentElement)old.parentElement.style.display='none';}
 let frame=document.getElementById('dramaFrame');
 frame.style.pointerEvents='none';
+dramaOverlay();
+let mb=document.getElementById('dramaMoreBox');if(mb)mb.style.display='none';
+let c=document.getElementById('dramaCtrl');if(c)c.style.display='block';
+let b2=document.getElementById('dramaPlayBtn2');if(b2)b2.innerHTML=SVG_PAUSE;
+_ytTime=0;_ytDur=0;
+frame.onload=function(){
+try{frame.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*');}catch(e){}
+};
 frame.src='https://www.youtube.com/embed/'+v.id+'?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1';
 setTimeout(function(){dramaCmd('unMute');dramaCmd('setVolume',[_dramaVolume]);dramaCmd('playVideo');},1200);
+if(!_wasOpen){try{history.pushState({drama:1},'');window._dramaHist=true;}catch(e){}}
 }
 function closeDramaPlayer(){
 document.getElementById('dramaFrame').src='';
 document.getElementById('dramaPlayer').style.display='none';
-}
-function dramaCmd(func,args){
-let f=document.getElementById('dramaFrame');
-if(f&&f.contentWindow)f.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'*');
+if(window._dramaHist){window._dramaHist=false;window._dramaClosing=true;history.back();}
 }
 function dramaPlayPause(){
 _dramaPlaying=!_dramaPlaying;
 dramaCmd(_dramaPlaying?'playVideo':'pauseVideo');
-document.getElementById('dramaPlayBtn').innerHTML=_dramaPlaying?SVG_PAUSE:SVG_PLAY;
+let b=document.getElementById('dramaPlayBtn2');
+if(b)b.innerHTML=_dramaPlaying?SVG_PAUSE:SVG_PLAY;
+let old=document.getElementById('dramaPlayBtn');
+if(old)old.innerHTML=_dramaPlaying?SVG_PAUSE:SVG_PLAY;
 }
-function dramaMove(step){
+async function dramaMove(step){
 let n=_dramaIdx+step;
+if(step>0&&n>=_dramaList.length)await loadMoreDrama();
 if(n<0||n>=_dramaList.length)return;
 playDrama(n);
 }
@@ -1424,6 +1555,17 @@ _dramaVolume=Math.max(0,Math.min(100,_dramaVolume+step));
 dramaCmd('unMute');
 dramaCmd('setVolume',[_dramaVolume]);
 showAppNotif('Volume: '+_dramaVolume);
+}
+function toggleDramaFS(){
+let wrap=document.getElementById('dramaFrame').parentElement;
+if(document.fullscreenElement){
+document.exitFullscreen();
+try{screen.orientation.unlock();}catch(e){}
+}else if(wrap.requestFullscreen){
+wrap.requestFullscreen().then(function(){
+try{screen.orientation.lock('landscape');}catch(e){}
+}).catch(function(){});
+}
 }
 let _srQuery='';
 let _srFilter='';
@@ -1498,13 +1640,9 @@ b.style.background=on?'#ffe9ea':'#f5f5f5';
 b.style.color=on?'#f00016':'#222';
 b.style.fontWeight=on?'bold':'normal';
 });
-let lb=document.getElementById('srLocalBtn');
-lb.style.background=_srLocal?'#ffe9ea':'#f5f5f5';
-lb.style.color=_srLocal?'#f00016':'#222';
 let list=_searchList(_normTxt(_srQuery));
 if(_srFilter=='promo')list=list.filter(function(x){return (x.p.oldPrice||x.p.mrp||0)>getDisplayPrice(x.p)||x.p.flashPrice;});
 if(_srFilter=='mall')list=list.filter(function(x){return x.p.sellerVerified||x.p.isMall;});
-if(_srLocal&&currentUser&&currentUser.city)list=list.filter(function(x){return (x.p.city||x.p.sellerCity||'')==currentUser.city;});
 if(_srDays>=0)list=list.filter(function(x){return deliveryInfo(x.p).days<=_srDays;});
 list=list.slice().sort(function(a,b){return deliveryInfo(a.p).days-deliveryInfo(b.p).days;});
 if(_srSort)list=list.slice().sort(function(a,b){return _srSort*(getDisplayPrice(a.p)-getDisplayPrice(b.p));});
@@ -1661,6 +1799,7 @@ U.payActive=!!(d.phone&&d.pin);
 U.addr=d.address||'';
 U.shopName=d.shop_name||'';
 U.shopCity=d.shop_city||'';
+U.province=d.province||'';
 U.isSeller=d.is_seller||false;
 U.sellerStatus=d.seller_status||'none';
 if(d.balance!=null)balance=parseFloat(d.balance)||0;
@@ -1704,7 +1843,7 @@ if(!dbUser&&_googleMode=='login'){alert('This Google account is not registered. 
 if(dbUser){
 myUID=dbUser.uid;U.name=dbUser.name||g.name;U.email=dbUser.email||g.email;U.dp=dbUser.dp||g.pic||U.dp;
 U.phone=dbUser.phone||'';U.payPhone=dbUser.phone||'';U.pin=dbUser.pin||'';U.payPin=dbUser.pin||'';
-U.payActive=!!(dbUser.phone&&dbUser.pin);U.addr=dbUser.address||'';U.shopName=dbUser.shop_name||'';U.shopCity=dbUser.shop_city||'';
+U.payActive=!!(dbUser.phone&&dbUser.pin);U.addr=dbUser.address||'';U.shopName=dbUser.shop_name||'';U.shopCity=dbUser.shop_city||'';U.province=dbUser.province||'';
 U.isSeller=dbUser.is_seller||false;U.sellerStatus=dbUser.seller_status||'none';
 if(dbUser.balance!=null)balance=parseFloat(dbUser.balance)||0;
 }else{
@@ -1906,11 +2045,13 @@ return SUPABASE_URL+'/storage/v1/object/public/seller-docs/'+fileName;
 async function submitSellerRequest(){
 let shop=document.getElementById('sellerShopNameInput').value.trim();
 let loc=document.getElementById('sellerShopLoc').value.trim();
+let province=document.getElementById('sellerProvince').value;
 let msg=document.getElementById('sellerReqMsg');
 let btn=document.querySelector('#page-seller-shopinfo button[onclick="submitSellerRequest()"]');
 if(!sellerCnicFront||!sellerCnicBack){msg.innerText='Please scan CNIC front and back.';return;}
 if(!sellerLivePic){msg.innerText='Please take a live picture.';return;}
 if(!shop||!loc){msg.innerText='Please enter shop name and location.';return;}
+if(!province){msg.innerText='Please select your province.';return;}
 if(btn){btn.disabled=true;btn.style.opacity='0.6';btn.innerText='Processing...';}
 msg.innerText='';
 try{
@@ -1920,9 +2061,9 @@ uploadToSupabaseStorage(sellerCnicBack,'cnic-back-'+myUID+'.jpg'),
 uploadToSupabaseStorage(sellerLivePic,'live-'+myUID+'.jpg')
 ]);
 let head={'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'};
-let r=await fetch(SUPABASE_URL+'/rest/v1/seller_requests',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,google_id:U.googleId||'',name:U.name||'',shop_name:shop,shop_location:loc,cnic_front:urls[0],cnic_back:urls[1],live_pic:urls[2],status:'pending'})});
+let r=await fetch(SUPABASE_URL+'/rest/v1/seller_requests',{method:'POST',headers:{...head,'Prefer':'return=minimal'},body:JSON.stringify({uid:myUID,google_id:U.googleId||'',name:U.name||'',shop_name:shop,shop_location:loc,province:province,cnic_front:urls[0],cnic_back:urls[1],live_pic:urls[2],status:'pending'})});
 if(!r.ok)throw new Error('request');
-let r2=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:head,body:JSON.stringify({seller_status:'pending',shop_name:shop,shop_city:loc})});
+let r2=await fetch(SUPABASE_URL+'/rest/v1/users?uid=eq.'+myUID,{method:'PATCH',headers:head,body:JSON.stringify({seller_status:'pending',shop_name:shop,shop_city:loc,province:province})});
 if(!r2.ok)throw new Error('user');
 }catch(e){
 if(btn){btn.disabled=false;btn.style.opacity='1';btn.innerText='Submit';}
@@ -1932,6 +2073,7 @@ return;
 U.sellerStatus='pending';
 U.shopName=shop;
 U.shopCity=loc;
+U.province=province;
 saveU();save();
 fillSettings();
 setTxt('pendingShopName',shop);
@@ -2133,7 +2275,7 @@ d.id='jsDramaIcon';
 d.style.flex='0 0 74px';
 d.style.cursor='pointer';
 d.onclick=openDramaPage;
-d.innerHTML='<svg class="ic" viewBox="0 0 24 24" style="stroke:none"><rect x="2" y="4" width="20" height="16" rx="4" fill="#f00016"/><path d="M10 8.5v7l6-3.5z" fill="white"/></svg>JS Drama';
+d.innerHTML='<svg class="ic" viewBox="0 0 100 100" style="stroke:none;width:30px;height:30px"><rect x="3" y="3" width="94" height="94" rx="22" fill="#080808" stroke="#ff2424" stroke-width="5"/><text x="12" y="72" font-size="62" font-weight="900" fill="white">J</text><text x="46" y="72" font-size="62" font-weight="900" fill="#ff1717">S</text></svg>JS Drama';
 if(pay&&pay.nextSibling)q.insertBefore(d,pay.nextSibling);
 else q.appendChild(d);
 }
@@ -3224,7 +3366,7 @@ let btn=document.querySelector('#page-seller-add button[onclick="sellerAddProduc
 if(btn) lockBtn(btn);
 let n=document.getElementById('sName').value;let pr=parseInt(document.getElementById('sPrice').value);if(!n||!pr){alert('Enter Name And Price');if(btn) unlockBtn(btn,'Add Product');lockOff();return;}let finalPrice=calcFinalPrice(pr);let flashFinal=0;if(document.getElementById('isFlash').checked){let fp=parseInt(document.getElementById('flashPrice').value||0);flashFinal=calcFinalPrice(fp);}let nid=Date.now().toString()+Math.floor(Math.random()*1000);
 let p={id:nid,name:n,price:finalPrice,origPrice:pr,sold:"0 Sold",stock:parseInt(document.getElementById('sStock').value||0),cat:document.getElementById('sCat').value,brand:document.getElementById('sBrand').value,desc:document.getElementById('sDesc').value||'',img:compressedImgs[0]||"",imgs:compressedImgs,flashPrice:flashFinal||0,flashEnd:document.getElementById('isFlash').checked?document.getElementById('flashEnd').value:'',seller:U.name||'Seller',sellerDP:U.dp||'',
-seller_uid:myUID,sellerLoc:U.shopCity||'',
+seller_uid:myUID,sellerLoc:U.shopCity||'',province:U.province||'',
 sellerOnline:true,videoUrl:selVideoUrl||'',isLive:false,likes:0,views:0};if(editIdx>=0){let oldP=myProds[editIdx];for(let u of (oldP.imgs||[])){if(!compressedImgs.includes(u))await deleteFromR2(u);}if(oldP.videoUrl&&oldP.videoUrl!=selVideoUrl)await deleteFromR2(oldP.videoUrl);if(oldP.img&&oldP.img!=p.img&&!compressedImgs.includes(oldP.img))await deleteFromR2(oldP.img);let oldId=oldP.id;p.id=oldId;p.isLive=myProds[editIdx].isLive||false;p.liveTitle=myProds[editIdx].liveTitle||'';p.likes=myProds[editIdx].likes||0;p.views=myProds[editIdx].views||0;let pi=products.findIndex(x=>String(x.id)===String(oldId));if(pi>=0)products[pi]=p;myProds[editIdx]=p;editIdx=-1;}else{products.unshift(p);myProds.unshift(p);}
 let ok = await d1Save('products',p);
 if(!ok){ alert('Not saved in R2, try again - Product stayed local'); }
@@ -3281,6 +3423,7 @@ U.phone=d.phone||'';U.payPhone=d.phone||'';
 U.pin=d.pin||'';U.payPin=d.pin||'';
 U.payActive=!!(d.phone&&d.pin);
 U.addr=d.address||'';U.shopName=d.shop_name||'';U.shopCity=d.shop_city||'';
+U.province=d.province||'';
 U.isSeller=d.is_seller||false;U.sellerStatus=d.seller_status||'none';
 U.loginFrom=d.login_from||'google';U.logged=true;
 localStorage.setItem('JS_UID',myUID);
@@ -3744,6 +3887,45 @@ setInterval(autoCleanNotif,60000);
 setInterval(checkNotifEvents,10000);
 setInterval(()=>{if(currentPage=='notif'&&!_ntLoading)renderNotifications();},30000);
 let _notifSwiped=false;
+function dramaShortCmd(frame,func,args){
+try{frame.contentWindow.postMessage(JSON.stringify({event:'command',func:func,args:args||[]}),'*');}catch(e){}
+}
+function stopAllShorts(){
+document.querySelectorAll('#tiktokFeed iframe').forEach(function(f){
+dramaShortCmd(f,'pauseVideo');
+dramaShortCmd(f,'mute');
+});
+document.querySelectorAll('#tiktokFeed video').forEach(function(v){
+v.pause();
+v.muted=true;
+});
+}
+let _shortWasOff=false;
+let _shortWatch=setInterval(function(){
+if(typeof currentPage=='undefined')return;
+if(currentPage!='live'||liveTab!=4){
+_shortWasOff=true;
+document.querySelectorAll('.short-frame').forEach(function(f){
+dramaShortCmd(f,'pauseVideo');
+dramaShortCmd(f,'mute');
+});
+}else if(_shortWasOff){
+_shortWasOff=false;
+let feed=document.getElementById('dramaShortFeed');
+if(!feed)return;
+feed.querySelectorAll('.tk-item').forEach(function(it){
+let f=it.querySelector('.short-frame');
+if(!f||!f.src)return;
+let r=it.getBoundingClientRect();
+let fr=feed.getBoundingClientRect();
+if(r.top<fr.bottom-100&&r.bottom>fr.top+100){
+dramaShortCmd(f,'unMute');
+dramaShortCmd(f,'setVolume',[_shortVolume]);
+dramaShortCmd(f,'playVideo');
+}
+});
+}
+},700);
 async function getBuyerAddressFromMap(){
   if(!navigator.geolocation){ alert('Please turn on location.'); return; }
   navigator.geolocation.getCurrentPosition(async (p)=>{
